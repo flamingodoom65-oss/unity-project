@@ -26,7 +26,8 @@ public class PlayerController : MonoBehaviour
 
     void OnCollisionEnter(Collision collision)
     {
-        if (collision.gameObject)
+        // The bouncing ball is not ground, especially if it hits us mid-jump.
+        if (collision.gameObject && collision.gameObject.GetComponent<BouncyBall>() == null)
         {
             isGrounded = true;
         }
