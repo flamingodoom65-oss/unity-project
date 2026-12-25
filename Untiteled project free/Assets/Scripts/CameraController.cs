@@ -2,26 +2,53 @@ using UnityEngine;
 
 public class CameraController : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     public float sensitivity = 400f;
 
-    float xRotation = 0f;
+    // Ignore tiny residual input without affecting normal mouse movement.
+    private const float MouseDeadZone = 0.02f;
+
+    private Transform player;
+    private float xRotation;
+    private float yaw;
 
     void Start()
     {
         Cursor.lockState = CursorLockMode.Locked;
+        player = transform.parent;
+        xRotation = Mathf.Clamp(Mathf.DeltaAngle(0f, transform.localEulerAngles.x), -90f, 90f);
+        yaw = player.eulerAngles.y;
+
+        // Physics contacts must not rotate the player/camera. Mouse look still
+        // controls the player's facing direction explicitly below.
+        if (player.TryGetComponent<Rigidbody>(out var body))
+        {
+            body.angularVelocity = Vector3.zero;
+            body.freezeRotation = true;
+        }
     }
 
     void Update()
     {
-        float mouseX = Input.GetAxis("Mouse X") * sensitivity * Time.deltaTime;
-        float mouseY = Input.GetAxis("Mouse Y") * sensitivity * Time.deltaTime;
+        if (!Application.isFocused || Cursor.lockState != CursorLockMode.Locked)
+            return;
 
-        xRotation -= mouseY;
-        xRotation = Mathf.Clamp(xRotation, -90f, 90f);
+        float mouseX = Input.GetAxisRaw("Mouse X");
+        float mouseY = Input.GetAxisRaw("Mouse Y");
+
+        if (Mathf.Abs(mouseX) < MouseDeadZone)
+            mouseX = 0f;
+        if (Mathf.Abs(mouseY) < MouseDeadZone)
+            mouseY = 0f;
+
+        float lookScale = sensitivity * Time.deltaTime;
+
+        xRotation = Mathf.Clamp(xRotation - mouseY * lookScale, -90f, 90f);
+        yaw = Mathf.Repeat(yaw + mouseX * lookScale, 360f);
 
         transform.localRotation = Quaternion.Euler(xRotation, 0f, 0f);
-        
-        transform.parent.Rotate(Vector3.up * mouseX);
+
+        // Use the stored mouse-controlled yaw instead of accumulating rotation
+        // from the player's current (potentially physics-affected) transform.
+        player.rotation = Quaternion.Euler(0f, yaw, 0f);
     }
 }

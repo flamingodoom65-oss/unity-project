@@ -959,7 +959,7 @@ Rigidbody:
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
-  m_Constraints: 80
+  m_Constraints: 112
   m_CollisionDetection: 1
 --- !u!114 &1210992167
 MonoBehaviour:
@@ -1857,9 +1857,9 @@ MonoBehaviour:
   chaseSpeed: 5.2
   chaseAcceleration: 14
   reboundSpeed: 8.5
-  reboundUpSpeed: 4.2
-  reboundDuration: 0.65
-  groundHopSpeed: 3.2
+  reboundUpSpeed: 7.5
+  reboundDuration: 1
+  groundHopSpeed: 6.8
   minSpawnDistance: 8
   maxSpawnDistance: 18
   fallDepth: 4

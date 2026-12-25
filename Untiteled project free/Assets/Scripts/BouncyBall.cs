@@ -11,9 +11,9 @@ public class BouncyBall : MonoBehaviour
     [SerializeField, Min(0.1f)] private float chaseSpeed = 5.2f;
     [SerializeField, Min(0.1f)] private float chaseAcceleration = 14f;
     [SerializeField, Min(0.1f)] private float reboundSpeed = 8.5f;
-    [SerializeField, Min(0.1f)] private float reboundUpSpeed = 4.2f;
-    [SerializeField, Min(0f)] private float reboundDuration = 0.65f;
-    [SerializeField, Min(0.1f)] private float groundHopSpeed = 3.2f;
+    [SerializeField, Min(0.1f)] private float reboundUpSpeed = 7.5f;
+    [SerializeField, Min(0f)] private float reboundDuration = 1.0f;
+    [SerializeField, Min(0.1f)] private float groundHopSpeed = 6.8f;
 
     [Header("Spawn")]
     [SerializeField, Min(0f)] private float minSpawnDistance = 8f;
@@ -202,7 +202,7 @@ public class BouncyBall : MonoBehaviour
             return;
         }
 
-        // A small repeated hop on the platform gives the ball its bouncy feel.
+        // Higher hops let the ball travel farther before touching the platform.
         if (collision.collider != platform || Time.fixedTime < nextGroundHop)
             return;
 
