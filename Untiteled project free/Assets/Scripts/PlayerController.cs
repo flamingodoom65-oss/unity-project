@@ -16,6 +16,8 @@ public class PlayerController : MonoBehaviour
     float jumpUntil = -1, groundedUntil = -1;
     Rigidbody body;
     SurvivalStats stats;
+    PlayerSounds sounds;
+    bool onFloor;
     CapsuleCollider capsule;
     PhysicsMaterial slide;
     Vector3 standingScale;
@@ -31,6 +33,7 @@ public class PlayerController : MonoBehaviour
         body = GetComponent<Rigidbody>();
         body.sleepThreshold = 0f;
         stats = GetComponent<SurvivalStats>();
+        sounds = GetComponent<PlayerSounds>();
         capsule = GetComponent<CapsuleCollider>();
         standingScale = transform.localScale;
         standingHeight = capsule.bounds.size.y;
@@ -75,6 +78,8 @@ public class PlayerController : MonoBehaviour
         wallCount = 0;
         velocity.y = VerticalSpeed(body.linearVelocity.y);
         body.linearVelocity = velocity;
+        if (sounds) sounds.Step(body.position, onFloor && move != Vector2.zero, sprint, crouched);
+        onFloor = false;
     }
 
     float VerticalSpeed(float vertical)
@@ -86,6 +91,8 @@ public class PlayerController : MonoBehaviour
             // Half-step correction for the physics integrator.
             vertical = gravity * (timeToApex + .5f * dt);
             jumpUntil = groundedUntil = -1;
+            onFloor = false;
+            if (sounds) sounds.Jump();
         }
         if (vertical <= 0f) gravity *= fallMultiplier;
         // Unity applies its own gravity after FixedUpdate.
@@ -103,6 +110,7 @@ public class PlayerController : MonoBehaviour
         transform.localScale = scale;
         body.position += Vector3.up * shift;
         crouched = wantsCrouch;
+        if (sounds) sounds.ChangeStance();
     }
 
     bool CanStand()
@@ -130,7 +138,11 @@ public class PlayerController : MonoBehaviour
             Vector3 normal = hit.GetContact(i).normal;
             if (normal.y > GroundNormal)
             {
-                if (body.linearVelocity.y <= .1f) groundedUntil = Time.time + Grace;
+                if (body.linearVelocity.y <= .1f)
+                {
+                    groundedUntil = Time.time + Grace;
+                    onFloor = true;
+                }
             }
             else if (normal.y > -GroundNormal && wallCount < walls.Length)
             {

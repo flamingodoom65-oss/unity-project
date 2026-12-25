@@ -907,6 +907,7 @@ GameObject:
   - component: {fileID: 1210992168}
   - component: {fileID: 1210992169}
   - component: {fileID: 1210992170}
+  - component: {fileID: 1210992171}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -1982,6 +1983,23 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::HallwayModel
   modelName: OakTable
+--- !u!114 &1210992171
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210992161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a19f88d5db49511bb4be5797e4d3d534, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSounds
+  sfxVolume: 0.35
+  walk: {fileID: 8300000, guid: bda9fc8e3813561abb4e2ea105c6d572, type: 3}
+  run: {fileID: 8300000, guid: d5e43d03c5605a51820d8d14d7ebf65d, type: 3}
+  jump: {fileID: 8300000, guid: 269e5cad832b5000ae9ab8fbc30a6b96, type: 3}
+  crouch: {fileID: 8300000, guid: e7b86361359c5add91e92bd53f290bc3, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

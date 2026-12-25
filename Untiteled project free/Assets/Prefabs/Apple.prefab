@@ -130,6 +130,7 @@ MonoBehaviour:
   meter: 1
   amount: 20
   respawnDelay: 1.5
+  consumeSound: {fileID: 8300000, guid: 37a97da0d0ba550f8a31fc15c35675a0, type: 3}
 --- !u!114 &8445785298358900066
 MonoBehaviour:
   m_ObjectHideFlags: 0
