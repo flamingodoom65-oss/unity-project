@@ -40,7 +40,7 @@ public class CameraController : MonoBehaviour
         if (Mathf.Abs(mouseY) < MouseDeadZone)
             mouseY = 0f;
 
-        float lookScale = sensitivity * Time.deltaTime;
+        float lookScale = sensitivity / 60f; // Mouse deltas already include frame time.
 
         xRotation = Mathf.Clamp(xRotation - mouseY * lookScale, -90f, 90f);
         yaw = Mathf.Repeat(yaw + mouseX * lookScale, 360f);

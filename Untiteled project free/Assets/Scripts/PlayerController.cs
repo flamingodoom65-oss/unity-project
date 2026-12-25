@@ -1,108 +1,63 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Rigidbody), typeof(SurvivalStats))]
 public class PlayerController : MonoBehaviour
 {
-    private float speed = 7.5f;
-    private float jumpForce = 200f;
-    private bool isGrounded = false;
-    private float sprintVal = 1f;
-    public float stamina = 100;
-    public float staminaDrain = 10f;
-    public float hunger = 100;
-    public float hungerDrain = 2f;
-    public float thirst = 100;
-    public float thirstDrain = 3f;
-    public Canvas canvas;
-    public TextMeshProUGUI staminaText;
-    public TextMeshProUGUI hungerText;
-    public TextMeshProUGUI thirstText;
+    [SerializeField] float speed = 7.5f;
+    [SerializeField] float sprintMultiplier = 1.5f;
+    [SerializeField, Min(0)] float jumpHeight = 1.65f;
+    [SerializeField, Min(1)] float fallMultiplier = 1.7f;
 
-    private Rigidbody rb;
+    const float Grace = .11f;
+    float jumpUntil = -1, groundedUntil = -1;
+    Rigidbody body;
+    SurvivalStats stats;
+    Vector2 move;
+    bool sprint;
 
-    
-    
-
-    void OnCollisionEnter(Collision collision)
+    void Awake()
     {
-        // The bouncing ball is not ground, especially if it hits us mid-jump.
-        if (collision.gameObject && collision.gameObject.GetComponent<BouncyBall>() == null)
-        {
-            isGrounded = true;
-        }
-        
-    }
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        canvas.gameObject.SetActive(true);
-        rb = GetComponent<Rigidbody>();
-        
+        body = GetComponent<Rigidbody>();
+        body.sleepThreshold = 0f; // Keep ground contact callbacks active while standing still.
+        stats = GetComponent<SurvivalStats>();
     }
 
-    // Update is called once per frame
     void Update()
     {
-        staminaText.text = "Stamina: " + Mathf.Round(stamina);
-        hungerText.text = "Hunger: " + Mathf.Round(hunger);
-        thirstText.text = "Thirst: " + Mathf.Round(thirst);
-        if (hunger > 0)
-        {
-            hunger-=Time.deltaTime*hungerDrain;
-        }
-        if (thirst > 0)
-        {
-            thirst -= Time.deltaTime*thirstDrain;
-        }
+        move = new Vector2(Axis(KeyCode.D, KeyCode.A), Axis(KeyCode.W, KeyCode.S)).normalized;
+        sprint = stats.Tick(Input.GetKey(KeyCode.LeftShift) && move != Vector2.zero, Time.deltaTime);
+        if (Input.GetKeyDown(KeyCode.Space)) jumpUntil = Time.time + Grace;
+    }
 
-       
-        if (Input.GetKey(KeyCode.LeftShift)&&stamina>0&&(Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.D)))
+    static int Axis(KeyCode positive, KeyCode negative) =>
+        (Input.GetKey(positive) ? 1 : 0) - (Input.GetKey(negative) ? 1 : 0);
+
+    void FixedUpdate()
+    {
+        Vector3 velocity = (transform.right * move.x + transform.forward * move.y)
+            * speed * (sprint ? sprintMultiplier : 1f);
+        velocity.y = body.linearVelocity.y;
+        if (Time.time <= jumpUntil && Time.time <= groundedUntil)
         {
-            sprintVal = 1.5f;
-            stamina -= Time.deltaTime*staminaDrain;
+            velocity.y = Mathf.Sqrt(-2f * Physics.gravity.y * jumpHeight);
+            jumpUntil = groundedUntil = -1;
         }
-        else
-        {
-            sprintVal = 1f;
-            if (stamina < 100)
+        else if (velocity.y < 0)
+            velocity.y += Physics.gravity.y * (fallMultiplier - 1) * Time.fixedDeltaTime;
+        body.linearVelocity = velocity;
+    }
+
+    void OnCollisionEnter(Collision hit) => CheckGround(hit);
+    void OnCollisionStay(Collision hit) => CheckGround(hit);
+
+    void CheckGround(Collision hit)
+    {
+        if (body.linearVelocity.y > .1f || hit.gameObject.TryGetComponent<BouncyBall>(out _)) return;
+        for (int i = 0; i < hit.contactCount; i++)
+            if (hit.GetContact(i).normal.y > .65f)
             {
-                stamina+=Time.deltaTime*staminaDrain/4;               
+                groundedUntil = Time.time + Grace;
+                return;
             }
-            
-        }
-        if (sprintVal < 0)
-        {
-            sprintVal = 0f;
-
-        }
-        if (Input.GetKey(KeyCode.Space)&&isGrounded)
-        {
-            
-            rb.AddForce(0,jumpForce,0);
-            isGrounded = false;
-
-            
-        }
-        Vector3 move = Vector3.zero;
-
-        if (Input.GetKey(KeyCode.W))
-            move += transform.forward;
-
-        if (Input.GetKey(KeyCode.S))
-            move -= transform.forward;
-
-        if (Input.GetKey(KeyCode.D))
-            move += transform.right;
-
-        if (Input.GetKey(KeyCode.A))
-            move -= transform.right;
-
-        move.Normalize();
-
-        transform.position += move * speed * Time.deltaTime*sprintVal;
-        
-        
-        
     }
 }

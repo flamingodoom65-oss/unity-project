@@ -199,9 +199,12 @@ GameObject:
   - component: {fileID: 79992922}
   - component: {fileID: 79992921}
   - component: {fileID: 79992920}
-  - component: {fileID: 79992924}
+  - component: {fileID: 79992925}
+  - component: {fileID: 79992926}
+  - component: {fileID: 79992927}
+  - component: {fileID: 79992928}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Oak Table
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -226,8 +229,92 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 1, y: 0.144, z: 1}
+  m_Center: {x: 0, y: 0.428, z: 0}
+--- !u!65 &79992925
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 79992919}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.057, y: 0.856, z: 0.094}
+  m_Center: {x: -0.422, y: -0.072, z: -0.402}
+--- !u!65 &79992926
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 79992919}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.057, y: 0.856, z: 0.094}
+  m_Center: {x: -0.422, y: -0.072, z: 0.402}
+--- !u!65 &79992927
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 79992919}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.057, y: 0.856, z: 0.094}
+  m_Center: {x: 0.422, y: -0.072, z: -0.402}
+--- !u!65 &79992928
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 79992919}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.057, y: 0.856, z: 0.094}
+  m_Center: {x: 0.422, y: -0.072, z: 0.402}
 --- !u!23 &79992921
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -253,7 +340,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: c22ecfd594d455046a2a90ce5523e737, type: 2}
+  - {fileID: 2100000, guid: 3475aebea9425b3eae3a9cc16cf8396d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -284,7 +371,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 79992919}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 4300000, guid: f20da1eba7ad5a25a09cbc259f824596, type: 3}
 --- !u!4 &79992923
 Transform:
   m_ObjectHideFlags: 0
@@ -300,20 +387,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &79992924
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 79992919}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 719ad51ee97e05548bda32a77bc1f46c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
-  appleHungerGain: 20
-  waterThristGain: 30
 --- !u!1 &97078760
 GameObject:
   m_ObjectHideFlags: 0
@@ -323,11 +396,12 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 97078764}
+  - component: {fileID: 97078765}
   - component: {fileID: 97078763}
   - component: {fileID: 97078762}
   - component: {fileID: 97078761}
   m_Layer: 5
-  m_Name: DisplayTemp
+  m_Name: Survival HUD
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -362,12 +436,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1440, y: 900}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -382,8 +456,8 @@ Canvas:
   m_GameObject: {fileID: 97078760}
   m_Enabled: 1
   serializedVersion: 3
-  m_RenderMode: 1
-  m_Camera: {fileID: 1534336284}
+  m_RenderMode: 0
+  m_Camera: {fileID: 0}
   m_PlaneDistance: 1
   m_PixelPerfect: 0
   m_ReceivesEvents: 1
@@ -500,7 +574,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 86ff4b9215c3c6c4cb723c1c119eca75, type: 2}
+  - {fileID: 2100000, guid: 6bd07d9cb30c5100ae984cdeb3147350, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -757,7 +831,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1026768835
 RectTransform:
   m_ObjectHideFlags: 0
@@ -831,6 +905,7 @@ GameObject:
   - component: {fileID: 1210992167}
   - component: {fileID: 1210992168}
   - component: {fileID: 1210992169}
+  - component: {fileID: 1210992170}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -973,16 +1048,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca8357f8a723cf14d93c61c40c1cd80a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  stamina: 100
-  staminaDrain: 10
-  hunger: 100
-  hungerDrain: 2
-  thirst: 100
-  thirstDrain: 3
-  canvas: {fileID: 97078763}
-  staminaText: {fileID: 1410886799}
-  hungerText: {fileID: 2060699715}
-  thirstText: {fileID: 1996110547}
+  speed: 7.5
+  sprintMultiplier: 1.5
+  jumpHeight: 1.65
+  fallMultiplier: 1.7
 --- !u!143 &1210992168
 CharacterController:
   m_ObjectHideFlags: 0
@@ -1019,10 +1088,10 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4028dad6bb40aad4f89e78381f382492, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Player
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInteractor
   playerCamera: {fileID: 1534336281}
   interactionDistance: 3
-  interactionReference: {fileID: 1781555164194001046, guid: 052faaac586de48259a63d0c4782560b, type: 3}
+  hud: {fileID: 97078765}
 --- !u!1 &1410886797
 GameObject:
   m_ObjectHideFlags: 0
@@ -1040,7 +1109,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1410886798
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1328,7 +1397,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1996110546
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1465,7 +1534,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2060699714
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1603,7 +1672,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8375979164934186023, guid: 15eeffa03f46ffd4fa0adc3870678cbb, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.07
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 8375979164934186023, guid: 15eeffa03f46ffd4fa0adc3870678cbb, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1656,7 +1725,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2456911758323181495, guid: a6f15ccf3b8f2314ea9b6826bf42bb8c, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.36
+      value: 2.25
       objectReference: {fileID: 0}
     - target: {fileID: 2456911758323181495, guid: a6f15ccf3b8f2314ea9b6826bf42bb8c, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1864,6 +1933,38 @@ MonoBehaviour:
   minSpawnDistance: 8
   maxSpawnDistance: 18
   fallDepth: 4
+--- !u!114 &1210992170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1210992161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddf38121f7214b08a2b9c9b155a1056e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalStats
+  stamina: 100
+  staminaDrain: 10
+  hunger: 100
+  hungerDrain: 2
+  thirst: 100
+  thirstDrain: 3
+--- !u!114 &97078765
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 97078760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 93864dd35fc04588806ec971a6bb7c07, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SurvivalHud
+  stats: {fileID: 1210992170}
+  font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

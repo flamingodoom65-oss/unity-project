@@ -1,0 +1,22 @@
+fileFormatVersion: 2
+guid: 6c08cd5bc9b55150808039123a9cf599
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable:
+  - first:
+      43: 4300000
+    second: OrchardApple
+  externalObjects: {}
+  materials:
+    materialImportMode: 0
+  meshes:
+    globalScale: 1
+    fileIdsGeneration: 1
+    useFileScale: 0
+    weldVertices: 1
+    generateMeshLods: 0
+  tangentSpace:
+    normalSmoothAngle: 55
+    normalImportMode: 1
+    tangentImportMode: 3
+  importAnimation: 0

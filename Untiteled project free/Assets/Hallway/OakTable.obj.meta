@@ -1,0 +1,22 @@
+fileFormatVersion: 2
+guid: f20da1eba7ad5a25a09cbc259f824596
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable:
+  - first:
+      43: 4300000
+    second: OakTable
+  externalObjects: {}
+  materials:
+    materialImportMode: 0
+  meshes:
+    globalScale: 1
+    fileIdsGeneration: 1
+    useFileScale: 0
+    weldVertices: 1
+    generateMeshLods: 0
+  tangentSpace:
+    normalSmoothAngle: 55
+    normalImportMode: 1
+    tangentImportMode: 3
+  importAnimation: 0

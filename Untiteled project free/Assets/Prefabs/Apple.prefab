@@ -29,7 +29,7 @@ Transform:
   m_GameObject: {fileID: 3094664976668982072}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.26, y: 2.07, z: 4.38}
+  m_LocalPosition: {x: -1.26, y: 2, z: 4.38}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -42,7 +42,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3094664976668982072}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 4300000, guid: 6c08cd5bc9b55150808039123a9cf599, type: 3}
 --- !u!23 &8038781309866816584
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -68,7 +68,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 56d552e26edab054b99da1b25f8355d3, type: 2}
+  - {fileID: 2100000, guid: 3475aebea9425b3eae3a9cc16cf8396d, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -124,6 +124,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 719ad51ee97e05548bda32a77bc1f46c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
-  appleHungerGain: 20
-  waterThristGain: 30
+  m_EditorClassIdentifier: Assembly-CSharp::Interactable
+  prompt: Eat apple
+  meter: 1
+  amount: 20

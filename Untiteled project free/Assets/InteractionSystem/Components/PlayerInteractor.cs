@@ -1,37 +1,28 @@
-using System;
-using System.Data;
 using UnityEngine;
-using UnityEngine.InputSystem;
-public class Player : MonoBehaviour
+
+[RequireComponent(typeof(SurvivalStats))]
+public class PlayerInteractor : MonoBehaviour
 {
-    [SerializeField] private Transform playerCamera;
-    [SerializeField] private float interactionDistance;
-    [SerializeField] private InputActionReference interactionReference;
+    [SerializeField] Transform playerCamera;
+    [SerializeField, Min(0)] float interactionDistance = 3;
+    [SerializeField] SurvivalHud hud;
+    SurvivalStats stats;
 
-    private void OnEnable()
-    {
-        interactionReference.action.Enable();
-        interactionReference.action.started += PlayerInteracted;
+    void Awake() => stats = GetComponent<SurvivalStats>();
 
+    void LateUpdate()
+    {
+        IInteractable target = null;
+        if (Cursor.lockState == CursorLockMode.Locked && Application.isFocused &&
+            Physics.Raycast(playerCamera.position, playerCamera.forward, out var hit,
+                interactionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            target = hit.collider.GetComponentInParent<IInteractable>();
 
-        
-    }
-    private void OnDiable()
-    {
-        interactionReference.action.started -= PlayerInteracted;
-        interactionReference.action.Disable();
-    }
-    private void PlayerInteracted(InputAction.CallbackContext context)
-    {
-        if (context.started)
+        if (target != null && Input.GetKeyDown(KeyCode.E))
         {
-            Ray ray = new Ray(playerCamera.position,playerCamera.forward);
-            if(!Physics.Raycast(ray, out RaycastHit hitInfo, interactionDistance)) return;
-            if(hitInfo.collider.gameObject.TryGetComponent(out IInteractable interactableObject))
-            {
-                interactableObject.Interact();
-            }
-            
+            target.Interact(stats);
+            target = null;
         }
+        hud.Focus(target?.Prompt);
     }
 }

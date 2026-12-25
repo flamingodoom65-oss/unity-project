@@ -1,7 +1,5 @@
-
-public interface IInteractable 
+public interface IInteractable
 {
-    void Interact();
-    
-    
+    string Prompt { get; }
+    void Interact(SurvivalStats user);
 }
