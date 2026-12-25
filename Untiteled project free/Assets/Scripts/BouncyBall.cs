@@ -7,6 +7,10 @@ public class BouncyBall : MonoBehaviour
     [SerializeField] private CapsuleCollider player;
     [SerializeField] private Collider platform;
 
+    [Header("Bounce control")]
+    [Min(0f), Tooltip("Multiplier for vertical bounce speed. 1 = normal, 0 = no upward bounce.")]
+    public float bounceStrength = 1f;
+
     [Header("Movement")]
     [SerializeField, Min(0.1f)] private float chaseSpeed = 5.2f;
     [SerializeField, Min(0.1f)] private float chaseAcceleration = 14f;
@@ -179,6 +183,8 @@ public class BouncyBall : MonoBehaviour
         if (!ready || waitingForRespawn)
             return;
 
+        float bounceScale = Mathf.Max(0f, bounceStrength);
+
         if (collision.collider == player)
         {
             if (Time.fixedTime < reboundUntil)
@@ -197,7 +203,7 @@ public class BouncyBall : MonoBehaviour
                 away.y = 0f;
             }
 
-            body.linearVelocity = away.normalized * reboundSpeed + Vector3.up * reboundUpSpeed;
+            body.linearVelocity = away.normalized * reboundSpeed + Vector3.up * (reboundUpSpeed * bounceScale);
             reboundUntil = Time.fixedTime + reboundDuration;
             return;
         }
@@ -212,7 +218,7 @@ public class BouncyBall : MonoBehaviour
                 continue;
 
             Vector3 velocity = body.linearVelocity;
-            velocity.y = Mathf.Max(velocity.y, groundHopSpeed);
+            velocity.y = Mathf.Max(velocity.y, groundHopSpeed * bounceScale);
             body.linearVelocity = velocity;
             nextGroundHop = Time.fixedTime + 0.15f;
             break;

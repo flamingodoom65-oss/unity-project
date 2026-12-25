@@ -1854,6 +1854,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BouncyBall
   player: {fileID: 1210992162}
   platform: {fileID: 389040310}
+  bounceStrength: 1
   chaseSpeed: 5.2
   chaseAcceleration: 14
   reboundSpeed: 8.5
