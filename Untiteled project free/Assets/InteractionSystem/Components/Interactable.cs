@@ -1,15 +1,42 @@
+using System.Collections;
 using UnityEngine;
 
+[RequireComponent(typeof(MeshRenderer), typeof(BoxCollider))]
 public class Interactable : MonoBehaviour, IInteractable
 {
     [SerializeField] string prompt = "Eat apple";
     [SerializeField] SurvivalStats.Meter meter = SurvivalStats.Meter.Hunger;
     [SerializeField, Min(0)] float amount = 20;
+    [SerializeField, Min(0)] float respawnDelay = 1.5f;
     public string Prompt => prompt;
+
+    MeshRenderer visual;
+    BoxCollider pickup;
+
+    void Awake()
+    {
+        visual = GetComponent<MeshRenderer>();
+        pickup = GetComponent<BoxCollider>();
+    }
 
     public void Interact(SurvivalStats user)
     {
+        if (!pickup.enabled) return;
         user.Restore(meter, amount);
-        gameObject.SetActive(false);
+        StartCoroutine(Respawn());
+    }
+
+    IEnumerator Respawn()
+    {
+        // Keep the host active so its timer can finish.
+        pickup.enabled = visual.enabled = false;
+        yield return new WaitForSeconds(respawnDelay);
+        pickup.enabled = visual.enabled = true;
+    }
+
+    void OnDisable()
+    {
+        StopAllCoroutines();
+        if (pickup && visual) pickup.enabled = visual.enabled = true;
     }
 }

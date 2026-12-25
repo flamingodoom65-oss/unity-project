@@ -1051,8 +1051,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   speed: 7.5
   sprintMultiplier: 1.5
-  jumpHeight: 1.65
-  fallMultiplier: 1.7
+  jumpHeight: 2
+  timeToApex: 0.36
+  fallMultiplier: 1.35
+  crouchRatio: 0.47
+  crouchSpeed: 0.5
 --- !u!143 &1210992168
 CharacterController:
   m_ObjectHideFlags: 0

@@ -1,31 +1,61 @@
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody), typeof(SurvivalStats))]
+[RequireComponent(typeof(Rigidbody), typeof(SurvivalStats), typeof(CapsuleCollider))]
 public class PlayerController : MonoBehaviour
 {
     [SerializeField] float speed = 7.5f;
     [SerializeField] float sprintMultiplier = 1.5f;
-    [SerializeField, Min(0)] float jumpHeight = 1.65f;
-    [SerializeField, Min(1)] float fallMultiplier = 1.7f;
+    [SerializeField, Min(.1f)] float jumpHeight = 2f;
+    [SerializeField, Min(.1f)] float timeToApex = .36f;
+    [SerializeField, Min(1)] float fallMultiplier = 1.35f;
+    [SerializeField, Range(.4f, .9f)] float crouchRatio = .47f;
+    [SerializeField, Range(.1f, 1f)] float crouchSpeed = .5f;
 
     const float Grace = .11f;
+    const float GroundNormal = .65f;
     float jumpUntil = -1, groundedUntil = -1;
     Rigidbody body;
     SurvivalStats stats;
+    CapsuleCollider capsule;
+    PhysicsMaterial slide;
+    Vector3 standingScale;
+    float standingHeight;
     Vector2 move;
-    bool sprint;
+    bool sprint, wantsCrouch, crouched;
+    readonly Collider[] overhead = new Collider[16];
+    readonly Vector3[] walls = new Vector3[8];
+    int wallCount;
 
     void Awake()
     {
         body = GetComponent<Rigidbody>();
-        body.sleepThreshold = 0f; // Keep ground contact callbacks active while standing still.
+        body.sleepThreshold = 0f;
         stats = GetComponent<SurvivalStats>();
+        capsule = GetComponent<CapsuleCollider>();
+        standingScale = transform.localScale;
+        standingHeight = capsule.bounds.size.y;
+
+        // Put friction control on the player so new scenery needs no setup.
+        slide = new PhysicsMaterial("Player slide")
+        {
+            staticFriction = 0f,
+            dynamicFriction = 0f,
+            frictionCombine = PhysicsMaterialCombine.Minimum
+        };
+        capsule.sharedMaterial = slide;
+    }
+
+    void OnDestroy()
+    {
+        if (slide) Destroy(slide);
     }
 
     void Update()
     {
         move = new Vector2(Axis(KeyCode.D, KeyCode.A), Axis(KeyCode.W, KeyCode.S)).normalized;
-        sprint = stats.Tick(Input.GetKey(KeyCode.LeftShift) && move != Vector2.zero, Time.deltaTime);
+        wantsCrouch = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+        bool run = !wantsCrouch && !crouched && Input.GetKey(KeyCode.LeftShift);
+        sprint = stats.Tick(run && move != Vector2.zero, Time.deltaTime);
         if (Input.GetKeyDown(KeyCode.Space)) jumpUntil = Time.time + Grace;
     }
 
@@ -34,30 +64,79 @@ public class PlayerController : MonoBehaviour
 
     void FixedUpdate()
     {
+        UpdateStance();
+        float multiplier = crouched ? crouchSpeed : sprint ? sprintMultiplier : 1f;
         Vector3 velocity = (transform.right * move.x + transform.forward * move.y)
-            * speed * (sprint ? sprintMultiplier : 1f);
-        velocity.y = body.linearVelocity.y;
-        if (Time.time <= jumpUntil && Time.time <= groundedUntil)
-        {
-            velocity.y = Mathf.Sqrt(-2f * Physics.gravity.y * jumpHeight);
-            jumpUntil = groundedUntil = -1;
-        }
-        else if (velocity.y < 0)
-            velocity.y += Physics.gravity.y * (fallMultiplier - 1) * Time.fixedDeltaTime;
+            * speed * multiplier;
+
+        // Remove only the part pressing into a wall. Keep lateral and vertical motion.
+        for (int i = 0; i < wallCount; i++)
+            velocity -= walls[i] * Mathf.Min(0, Vector3.Dot(velocity, walls[i]));
+        wallCount = 0;
+        velocity.y = VerticalSpeed(body.linearVelocity.y);
         body.linearVelocity = velocity;
     }
 
-    void OnCollisionEnter(Collision hit) => CheckGround(hit);
-    void OnCollisionStay(Collision hit) => CheckGround(hit);
-
-    void CheckGround(Collision hit)
+    float VerticalSpeed(float vertical)
     {
-        if (body.linearVelocity.y > .1f || hit.gameObject.TryGetComponent<BouncyBall>(out _)) return;
+        float dt = Time.fixedDeltaTime;
+        float gravity = 2f * jumpHeight / (timeToApex * timeToApex);
+        if (Time.time <= jumpUntil && Time.time <= groundedUntil)
+        {
+            // Half-step correction for the physics integrator.
+            vertical = gravity * (timeToApex + .5f * dt);
+            jumpUntil = groundedUntil = -1;
+        }
+        if (vertical <= 0f) gravity *= fallMultiplier;
+        // Unity applies its own gravity after FixedUpdate.
+        return vertical - (gravity + Physics.gravity.y) * dt;
+    }
+
+    void UpdateStance()
+    {
+        if (wantsCrouch == crouched || (!wantsCrouch && !CanStand())) return;
+        float height = wantsCrouch ? standingHeight * crouchRatio : standingHeight;
+        float shift = (height - capsule.bounds.size.y) * .5f;
+        // The centered capsule, player mesh and child camera move together.
+        Vector3 scale = standingScale;
+        scale.y *= height / standingHeight;
+        transform.localScale = scale;
+        body.position += Vector3.up * shift;
+        crouched = wantsCrouch;
+    }
+
+    bool CanStand()
+    {
+        Bounds bounds = capsule.bounds;
+        float radius = bounds.extents.x;
+        Vector3 top = bounds.center + Vector3.up * (bounds.extents.y - radius);
+        Vector3 goal = top + Vector3.up * (standingHeight - bounds.size.y);
+        int count = Physics.OverlapCapsuleNonAlloc(top, goal, radius - .005f, overhead,
+            Physics.AllLayers, QueryTriggerInteraction.Ignore);
+        if (count == overhead.Length) return false;
+        for (int i = 0; i < count; i++)
+            if (overhead[i].attachedRigidbody != body) return false;
+        return true;
+    }
+
+    void OnCollisionEnter(Collision hit) => CheckContacts(hit);
+    void OnCollisionStay(Collision hit) => CheckContacts(hit);
+
+    void CheckContacts(Collision hit)
+    {
+        if (hit.gameObject.TryGetComponent<BouncyBall>(out _)) return;
         for (int i = 0; i < hit.contactCount; i++)
-            if (hit.GetContact(i).normal.y > .65f)
+        {
+            Vector3 normal = hit.GetContact(i).normal;
+            if (normal.y > GroundNormal)
             {
-                groundedUntil = Time.time + Grace;
-                return;
+                if (body.linearVelocity.y <= .1f) groundedUntil = Time.time + Grace;
             }
+            else if (normal.y > -GroundNormal && wallCount < walls.Length)
+            {
+                normal.y = 0;
+                walls[wallCount++] = normal.normalized;
+            }
+        }
     }
 }
