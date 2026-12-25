@@ -203,6 +203,7 @@ GameObject:
   - component: {fileID: 79992926}
   - component: {fileID: 79992927}
   - component: {fileID: 79992928}
+  - component: {fileID: 79992929}
   m_Layer: 0
   m_Name: Oak Table
   m_TagString: Untagged
@@ -371,7 +372,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 79992919}
-  m_Mesh: {fileID: 4300000, guid: f20da1eba7ad5a25a09cbc259f824596, type: 3}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!4 &79992923
 Transform:
   m_ObjectHideFlags: 0
@@ -381,7 +382,7 @@ Transform:
   m_GameObject: {fileID: 79992919}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.875, z: 5}
+  m_LocalPosition: {x: 0, y: 0.875, z: 3.65}
   m_LocalScale: {x: 5, y: 1.75, z: 3}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1668,15 +1669,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8375979164934186023, guid: 15eeffa03f46ffd4fa0adc3870678cbb, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.26
+      value: -0.58
       objectReference: {fileID: 0}
     - target: {fileID: 8375979164934186023, guid: 15eeffa03f46ffd4fa0adc3870678cbb, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2
+      value: 1.997
       objectReference: {fileID: 0}
     - target: {fileID: 8375979164934186023, guid: 15eeffa03f46ffd4fa0adc3870678cbb, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 4.38
+      value: 2.73
       objectReference: {fileID: 0}
     - target: {fileID: 8375979164934186023, guid: 15eeffa03f46ffd4fa0adc3870678cbb, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1729,7 +1730,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2456911758323181495, guid: a6f15ccf3b8f2314ea9b6826bf42bb8c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 4.29
+      value: 2.73
       objectReference: {fileID: 0}
     - target: {fileID: 2456911758323181495, guid: a6f15ccf3b8f2314ea9b6826bf42bb8c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1946,11 +1947,11 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalStats
   stamina: 100
-  staminaDrain: 10
+  staminaDrain: 9.5
   hunger: 100
-  hungerDrain: 2
+  hungerDrain: 1.9
   thirst: 100
-  thirstDrain: 3
+  thirstDrain: 2.85
 --- !u!114 &97078765
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1965,6 +1966,19 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalHud
   stats: {fileID: 1210992170}
   font: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+--- !u!114 &79992929
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 79992919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da7a00d614b94fbc96b891993249f899, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HallwayModel
+  modelName: OakTable
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

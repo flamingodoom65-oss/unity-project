@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 8038781309866816584}
   - component: {fileID: 6198125582753358524}
   - component: {fileID: 8445785298358900065}
+  - component: {fileID: 8445785298358900066}
   m_Layer: 0
   m_Name: Apple
   m_TagString: Untagged
@@ -29,7 +30,7 @@ Transform:
   m_GameObject: {fileID: 3094664976668982072}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.26, y: 2, z: 4.38}
+  m_LocalPosition: {x: -0.58, y: 1.997, z: 2.73}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -42,7 +43,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3094664976668982072}
-  m_Mesh: {fileID: 4300000, guid: 6c08cd5bc9b55150808039123a9cf599, type: 3}
+  m_Mesh: {fileID: 10207, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!23 &8038781309866816584
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -128,3 +129,16 @@ MonoBehaviour:
   prompt: Eat apple
   meter: 1
   amount: 20
+--- !u!114 &8445785298358900066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3094664976668982072}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da7a00d614b94fbc96b891993249f899, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HallwayModel
+  modelName: OrchardApple
