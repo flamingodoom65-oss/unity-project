@@ -1,0 +1,54 @@
+using UnityEngine;
+
+// The prefab's local origin is the hinge. The collider and all door parts turn together.
+[RequireComponent(typeof(BoxCollider))]
+public sealed class HingedDoor : MonoBehaviour, IInteractable
+{
+    [SerializeField] Transform model;
+    [SerializeField] string[] parts;
+    [SerializeField] float openDegrees = -90f;
+    [SerializeField, Min(1)] float degreesPerSecond = 135f;
+
+    BoxCollider panel;
+    CapsuleCollider player;
+    Quaternion closed, open;
+    bool opening, moving;
+
+    public string Prompt => opening ? "Close door" : "Open door";
+
+    void Awake()
+    {
+        panel = GetComponent<BoxCollider>();
+        closed = transform.localRotation;
+        open = closed * Quaternion.Euler(0, openDegrees, 0);
+        foreach (string part in parts)
+        {
+            Transform mesh = model.Find(part);
+            if (mesh) mesh.SetParent(transform, true);
+            else Debug.LogError($"Missing door part {part} on {model.name}", this);
+        }
+    }
+
+    public void Interact(SurvivalStats user)
+    {
+        player = user.GetComponent<CapsuleCollider>();
+        opening = !opening;
+        moving = true;
+    }
+
+    void FixedUpdate()
+    {
+        if (!moving) return;
+        var target = opening ? open : closed;
+        var next = Quaternion.RotateTowards(transform.localRotation, target,
+            degreesPerSecond * Time.fixedDeltaTime);
+        var worldRotation = transform.parent.rotation * next;
+
+        // Wait for the player to move clear instead of pushing them through a jamb.
+        if (player && Physics.ComputePenetration(panel, transform.position, worldRotation,
+            player, player.transform.position, player.transform.rotation, out _, out _)) return;
+
+        transform.localRotation = next;
+        moving = next != target;
+    }
+}

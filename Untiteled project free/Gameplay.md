@@ -1,7 +1,10 @@
 # Gameplay foundation
 
 Open `Assets/Scenes/Gameplay.unity` to play the campaign prototype. Builds start here.
-The platform and table are temporary. Food and water are single-use in this scene.
+You start beside the bed in Room 13. Look at the bedroom door and press E to open it.
+Cross the hall to the kitchen for the single-use apple and water on the counter.
+E also operates the bathroom door and the switches in the bedroom, entry and kitchen.
+Step clear of a swinging door if it stops. The front door stays shut until the landing is built.
 The original `SampleScene` still has the chasing ball and repeatable pickups.
 Both scenes include the session and menus. Check for the day timer in the top right after pressing Play.
 
@@ -13,6 +16,18 @@ these preferences between launches. The day timer shows elapsed minutes and seco
 In the Unity editor or a development build, F1 opens Run Tools. You can also choose
 Run Tools from the Esc menu if the keyboard or editor intercepts F1.
 Run data stays in memory during the session. There is no disk checkpoint yet.
+
+## Room 13
+
+The scene uses `Assets/Prefabs/Room13Apartment.prefab`. The nested `room13.fbx` instance
+is scaled uniformly to 0.08 and raised by 0.063541 so the floor is at Y = 0. The player
+stays 3 units tall. The bedroom doorway has about 3.53 units of headroom, the chair seat is
+about 1.08 units high and the kitchen counter is 1.38 units high.
+
+Keep the wrapper at unit scale when editing the room. Box colliders, hinges, switches
+and lights are separate from the model. If the FBX changes, check the door part names and
+the fit of those colliders. Play Mode disables the imported fridge light and handles legacy
+materials on this instance. The original model and its import settings stay shared.
 
 ## Building another gameplay scene
 
@@ -38,5 +53,8 @@ affect only the visible meter.
    time stays fixed. Preview thirst at 5 and check the real meter in the panel. Clear the preview.
 5. Eat an apple and restart with the same seed. Check for Day 1, fresh meters and pickups,
    the same seed, one listener, a single HUD and a working cursor.
-6. In SampleScene, repeat the Esc and F1 checks. Also open Run Tools from the pause menu.
+6. In Gameplay, walk from the bed through the bedroom door without crouching. Operate
+   each switch, try blocking the bathroom door and step clear. Walk back to the bedroom.
+   Check the camera near the ceiling when jumping and near furniture when crouching.
+7. In SampleScene, repeat the Esc and F1 checks. Also open Run Tools from the pause menu.
    Check the ball, 1.5-second pickup respawn and original movement.
