@@ -27,7 +27,9 @@ public class SurvivalHud : MonoBehaviour
     readonly int[] last = { -1, -1, -1, -1 };
     readonly TMP_Text[] captions = new TMP_Text[4];
     readonly string[] names = { "STAMINA", "HUNGER", "THIRST", "SANITY" };
-    TMP_Text extra;
+    TMP_Text extra, bag;
+    int lastCount = -1;
+    bool isolationWarning;
     int rows, lastComfort = -1, lastSocial = -1, lastLock = -1;
     GameObject hint;
     TMP_Text action;
@@ -60,6 +62,9 @@ public class SurvivalHud : MonoBehaviour
             extra = Label(rect, "", 0, -74, 232, TextAlignmentOptions.Left);
             extra.fontSize = 15;
             extra.color = FocusColor;
+            var pocket = Box(rect, "Pockets", 0, 120, 268, 38, Ink);
+            bag = Label(pocket.transform, "", 0, 0, 244, TextAlignmentOptions.Left);
+            bag.fontSize = 15;
         }
 
         for (int i = 0; i < 4; i++)
@@ -98,6 +103,16 @@ public class SurvivalHud : MonoBehaviour
         int locked = (int)System.Math.Ceiling(stats.Current.LockSeconds);
         if (extra)
         {
+            var home = GameSession.Current.Run.Home;
+            int count = home.Stock.Count;
+            bool warning = home.IsolatedDays >= 8 || home.Isolation;
+            if (lastCount != count || isolationWarning != warning)
+            {
+                lastCount = count;
+                isolationWarning = warning;
+                bag.text = warning ? $"[I]  {count}     !  ISOLATION" : $"[I]   POCKETS      /      {count} ITEMS";
+                bag.color = warning ? FocusColor : Color.white;
+            }
             int comfort = (int)System.Math.Ceiling(stats.Current.Comfort);
             int social = (int)stats.Current.Social;
             if (comfort != lastComfort || social != lastSocial)

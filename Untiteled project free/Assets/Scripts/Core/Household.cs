@@ -19,6 +19,10 @@ public class Transaction
 [Serializable]
 public sealed class Household
 {
+    public Supplies Stock = new Supplies();
+    public int IsolatedDays, SocialGain;
+    public bool Isolation, HadContact;
+    public List<string> FriendsToday = new List<string>();
     public HomeChange Changes;
     public int LastRestDay, Cash = 150, NextRent = 30, Arrears;
     public List<Transaction> Ledger = new List<Transaction>();
@@ -35,8 +39,48 @@ public sealed class Household
         return true;
     }
 
+    public bool CollectStarter(Supply item)
+    {
+        var change = item == Supply.Water ? HomeChange.WaterTaken : HomeChange.MealTaken;
+        if (item == Supply.Cheap || Changed(change)) return false;
+        Set(change, true);
+        Stock.Bag[(int)item]++;
+        return true;
+    }
+
+    public bool Buy(Supply item, int day)
+    {
+        var food = Food.For(item);
+        if (!Post(day, -food.Price, food.Name)) return false;
+        Stock.Fridge[(int)item]++;
+        return true;
+    }
+
+    // Future NPC dialogue and ordinary work share the same daily limits.
+    public void Contact(Vitals stats, string person, bool friendly)
+    {
+        HadContact = true;
+        int gain = Math.Min(6 - SocialGain, friendly ? 3 : 1);
+        stats.Social = Vitals.Clamp(stats.Social + gain);
+        SocialGain += gain;
+        if (!friendly || FriendsToday.Count >= 4 || FriendsToday.Contains(person)) return;
+        FriendsToday.Add(person);
+        stats.Sanity = Vitals.Clamp(stats.Sanity + .5);
+    }
+
     public void StartDay(int day, Vitals stats)
     {
+        if (stats != null)
+        {
+            if (!HadContact) stats.Social = Vitals.Clamp(stats.Social - 3);
+            IsolatedDays = stats.Social < 30 ? IsolatedDays + 1 : 0;
+            if (IsolatedDays >= 10) Isolation = true;
+            if (stats.Social > 50) Isolation = false;
+            if (Isolation) stats.Sanity = Vitals.Clamp(stats.Sanity - 3 * stats.SleepModifier);
+        }
+        HadContact = false;
+        SocialGain = 0;
+        FriendsToday.Clear();
         if (day >= NextRent)
         {
             Arrears += 300;
@@ -51,6 +95,8 @@ public sealed class Household
 
     public bool Valid(int day)
     {
+        if (Stock == null || !Stock.Valid() || FriendsToday == null || SocialGain < 0 || SocialGain > 6)
+            return false;
         if (Cash < 0 || LastRestDay < 0 || LastRestDay > day || NextRent <= day ||
             NextRent % 30 != 0 || Arrears < 0 || Ledger == null) return false;
         long balance = 150;

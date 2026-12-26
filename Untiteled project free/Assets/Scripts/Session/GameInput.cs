@@ -3,6 +3,7 @@ using UnityEngine;
 // Keep the existing desktop bindings in one place. Menu keys work even while paused.
 public static class GameInput
 {
+    public static bool BagPressed => Input.GetKeyDown(KeyCode.I);
     public static bool PausePressed => Input.GetKeyDown(KeyCode.Escape);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     public static bool DeveloperPressed => Input.GetKeyDown(KeyCode.F1);

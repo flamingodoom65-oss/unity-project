@@ -28,6 +28,8 @@ public class CheckpointTests
     {
         run.Tick(420);
         run.Home.Set(HomeChange.KitchenLightOff | HomeChange.WaterTaken | HomeChange.BedroomDoor, true);
+        run.Home.CollectStarter(Supply.Healthy);
+        run.Home.Buy(Supply.Water,1);
         run.Events.Next();
         run.Roles.Next();
         run.Sleep(6);
@@ -40,6 +42,9 @@ public class CheckpointTests
         Assert.AreEqual(95, wake.Stats.Sanity);
         Assert.AreEqual(100, wake.Stats.Stamina);
         Assert.AreEqual(run.Home.Changes, wake.Home.Changes);
+        Assert.False(wake.Home.CollectStarter(Supply.Healthy));
+        Assert.AreEqual(1, wake.Home.Stock.Bag[0]);
+        Assert.AreEqual(1, wake.Home.Stock.Fridge[2]);
         Assert.AreEqual(run.Events.Next(), wake.Events.Next());
         Assert.AreEqual(run.Roles.Next(), wake.Roles.Next());
         Assert.AreEqual(run.Cosmetics.Next(), wake.Cosmetics.Next());

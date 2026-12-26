@@ -4,7 +4,7 @@ using UnityEngine;
 public sealed class PlayerSounds : MonoBehaviour
 {
     [Range(0f, 1f)] public float sfxVolume = .35f;
-    [SerializeField] AudioClip walk, run, jump, crouch;
+    [SerializeField] AudioClip walk, run, jump, crouch, eat, drink;
 
     AudioSource feet, actions;
     FootstepSurface surface;
@@ -74,6 +74,8 @@ public sealed class PlayerSounds : MonoBehaviour
         feet.Stop();
         Play(jump);
     }
+
+    public void Consume(Supply item) => Play(item == Supply.Water ? drink : eat);
 
     public void ChangeStance() => Play(crouch, .65f);
 

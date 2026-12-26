@@ -66,6 +66,11 @@ public sealed partial class SessionMenu : MonoBehaviour
     void Update()
     {
         if (transition) return;
+        if (session.Campaign && GameInput.BagPressed && !GameInput.Blocked)
+        {
+            Inventory(false);
+            return;
+        }
         if (GameInput.PausePressed)
         {
             if (session.Run.Paused) Resume();

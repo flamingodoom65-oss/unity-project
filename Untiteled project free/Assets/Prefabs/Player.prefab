@@ -213,6 +213,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSounds
   sfxVolume: 0.35
+  eat: {fileID: 8300000, guid: 37a97da0d0ba550f8a31fc15c35675a0, type: 3}
+  drink: {fileID: 8300000, guid: d49bef867d2d5c6795db46703ce9f050, type: 3}
   walk: {fileID: 8300000, guid: bda9fc8e3813561abb4e2ea105c6d572, type: 3}
   run: {fileID: 8300000, guid: d5e43d03c5605a51820d8d14d7ebf65d, type: 3}
   jump: {fileID: 8300000, guid: 269e5cad832b5000ae9ab8fbc30a6b96, type: 3}
