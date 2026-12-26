@@ -6,8 +6,8 @@ public class SurvivalHud : MonoBehaviour
 {
     [SerializeField] SurvivalStats stats;
     [SerializeField] TMP_FontAsset font;
-    static readonly Color Ink = new Color(.035f,.055f,.08f,.88f);
-    static readonly Color FocusColor = new Color(.5f,1f,.8f);
+    static readonly Color Ink = new Color(.047f,.043f,.035f,.86f);
+    static readonly Color FocusColor = new Color(.97f,.84f,.55f);
     readonly Image[] marks = new Image[5];
     readonly Image[] bars = new Image[3];
     readonly TMP_Text[] numbers = new TMP_Text[3];
@@ -19,11 +19,12 @@ public class SurvivalHud : MonoBehaviour
     void Awake()
     {
         var panel = Box(transform, "Vitals", 158, 85, 268, 120, Ink);
+        Box(panel.transform, "Brass edge", -133, 0, 2, 120, FocusColor);
         var rect = panel.rectTransform;
         rect.anchorMin = rect.anchorMax = Vector2.zero;
-        Row(rect, 0, "STAMINA", new Color(.45f,.9f,.65f));
-        Row(rect, 1, "HUNGER", new Color(1f,.69f,.32f));
-        Row(rect, 2, "THIRST", new Color(.39f,.79f,1f));
+        Row(rect, 0, "STAMINA", new Color(.69f,.76f,.48f));
+        Row(rect, 1, "HUNGER", new Color(.91f,.62f,.35f));
+        Row(rect, 2, "THIRST", new Color(.49f,.73f,.74f));
 
         for (int i = 0; i < 4; i++)
         {
@@ -84,6 +85,7 @@ public class SurvivalHud : MonoBehaviour
         var label = Element<TextMeshProUGUI>(parent, "Label",x,y,width,26);
         label.font = font;
         label.fontSize = 17;
+        label.color = new Color(.96f,.92f,.8f);
         label.fontStyle = FontStyles.Bold;
         label.alignment = align;
         label.text = text;
