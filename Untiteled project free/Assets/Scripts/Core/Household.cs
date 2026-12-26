@@ -19,6 +19,7 @@ public class Transaction
 [Serializable]
 public sealed class Household
 {
+    public Desk Desk = new Desk();
     public Supplies Stock = new Supplies();
     public int IsolatedDays, SocialGain;
     public bool Isolation, HadContact;
@@ -70,6 +71,7 @@ public sealed class Household
 
     public void StartDay(int day, Vitals stats)
     {
+        Desk.EndDay(day - 1);
         if (stats != null)
         {
             if (!HadContact) stats.Social = Vitals.Clamp(stats.Social - 3);
@@ -95,6 +97,7 @@ public sealed class Household
 
     public bool Valid(int day)
     {
+        if (Desk == null || !Desk.Valid()) return false;
         if (Stock == null || !Stock.Valid() || FriendsToday == null || SocialGain < 0 || SocialGain > 6)
             return false;
         if (Cash < 0 || LastRestDay < 0 || LastRestDay > day || NextRent <= day ||

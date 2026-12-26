@@ -21,7 +21,7 @@ public sealed partial class SessionMenu
         Serving effect = stock.Preview(selected, Run.Stats);
         string restore = selected == Supply.Water ? $"+{effect.Thirst:0.##} thirst"
             : $"+{effect.Hunger:0.##} hunger   /   +{effect.Comfort:0.##} comfort";
-        if (effect.Penalty > 0) restore += $"   /   -{effect.Penalty:0.##} sanity";
+        if (effect.Penalty > 0 && effect.Useful) restore += $"   /   -{effect.Penalty:0.##} sanity";
         Line(restore, -41, true);
         Line(notice != "" ? notice : selected == Supply.Cheap ? "The fifth cheap meal costs 2 sanity, then 1 per meal."
             : selected == Supply.Healthy ? "The apple resets the cheap meal streak. Comfort fades."

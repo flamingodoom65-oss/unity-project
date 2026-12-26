@@ -17,6 +17,7 @@ public sealed partial class SessionMenu
     void SetupCampaign(Transform root)
     {
         file = new CheckpointFile(Application.persistentDataPath);
+        BuildAccount();
         rent = hud.Label(root, "", 0, -89, 458, TextAlignmentOptions.Center);
         rent.color = FocusColor;
         ButtonAt(root, "CONTINUE", -113, -205, 214, Continue);
@@ -65,7 +66,7 @@ public sealed partial class SessionMenu
             : "Poor rest   /   1.25x sanity drain until good sleep", 8, true);
         Line("Stamina refills. Hunger and thirst stay put.", -26);
         Line(Run.GoodRest ? Run.Home.RentNotice(Run.Clock.Day) : "Keep hunger and thirst at 10 or higher.", -62);
-        Line("Sleeping replaces your checkpoint.", -111);
+        Line(file.Exists ? "Sleeping replaces your checkpoint." : "Sleeping creates your first checkpoint.", -111);
         ButtonAt(root, "CANCEL", -117,-178,216,Resume);
         ButtonAt(root, "SLEEP AND SAVE", 117,-178,216, () =>
         {

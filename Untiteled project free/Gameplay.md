@@ -1,8 +1,8 @@
-# Gameplay foundation
+# Room 13 playtest
 
 Open `Assets/Scenes/Gameplay.unity` to play the campaign prototype. Builds start here.
 You start beside the bed in Room 13. Look at the bedroom door and press E to open it.
-Cross the hall to the kitchen for the single-use apple and water on the counter.
+Cross the hall and press E to take the apple and water on the kitchen counter. Press I to inspect or consume them.
 E also operates the bathroom door and the switches in the bedroom, entry and kitchen.
 Step clear of a swinging door if it stops. The front door stays shut until the landing is built.
 The original `SampleScene` still has the chasing ball and repeatable pickups.
@@ -17,7 +17,45 @@ At 0% all three are off. The world stays at 240p and text stays at native resolu
 Resume to save these preferences between launches. The day timer shows elapsed minutes and seconds.
 In the Unity editor or a development build, F1 opens Run Tools. You can also choose
 Run Tools from the Esc menu if the keyboard or editor intercepts F1.
-Run data stays in memory during the session. There is no disk checkpoint yet.
+The pause menu, bed, computer, fridge and pockets freeze both clocks. Press Esc to close them.
+Only the Gameplay scene has apartment progression. A new play session starts fresh.
+Choose Esc, Continue, Load to restore a previous wake-up before making a new checkpoint.
+
+## One day in Room 13
+
+1. Aim at the desk or laptop and press E. Sort three parcels by street initial for $16 once
+   per day. Use the ledger to check the opening $150 and every payment or purchase.
+2. Night Windows asks you to copy a row of lit windows. Click the bottom row to change
+   a window and its neighbours. Submit once. Start charges suspicion even if you leave.
+   The first three attempts cost 5, 10 and 20. Further attempts cost 20 each.
+   Wins pay $20 to $100 and add 5 mastery. A day without attempts clears 3 suspicion.
+   At 50 mastery recovery doubles. At 80 the specialty shop offers a seven-day privacy
+   subscription. At 100 payouts increase by 25%, rounded down to whole dollars.
+   High risk gives warnings. A later investigation system will handle case outcomes.
+3. Press E at the fridge. Click an item to see its current benefit. Buy puts one in storage,
+   Take moves one to your pockets and Store puts one back. The counter apple counts as
+   a healthy meal. The fridge offers supplies until the downstairs shop is available.
+4. The day lasts 12 minutes. Press E at the bed and select 3 to 6 minutes. Check the
+   wake day and time before confirming. Sleep skips world time without ticking active
+   needs. It refills stamina. With both hunger and thirst at least 10 it restores up to 2
+   base sanity once per day. Poor sleep increases critical and isolation drain by 25%.
+5. Sleep saves the resulting wake-up in room13.xml in Application.persistentDataPath.
+   A validated replacement keeps the previous checkpoint in room13.xml.bak. Continue
+   tries the backup if needed. Quitting discards changes made since the last sleep.
+   Rent of $300 is due every 30 days starting on Day 30. Unpaid rent carries forward.
+   The game retries payment at the next day change.
+
+### Survival
+
+The HUD warns at 35. Below 10, hunger costs 0.5 sanity and thirst costs 1 sanity per active
+minute. Sprinting lasts 14 seconds from full stamina. Each two seconds spent sprinting costs
+1 extra thirst. Exhaustion costs 5 more and locks sprint for 20 seconds while stamina recovers.
+A healthy meal costs $8 and restores 35 hunger and 5 comfort. Comfort caps at 25 and fades
+by 1 per active minute. Water costs $4 and restores up to 100 thirst. A $5 cheap meal restores
+50 hunger. The fifth in a row costs 2 sanity, then each additional one costs 1. A healthy meal
+resets the streak. A day without contact costs 3 social points. Parcel work counts as contact.
+The HUD warns on day eight below 30 social. After ten such days, isolation costs 3 sanity per
+day until social exceeds 50.
 
 ## Room 13
 
@@ -54,7 +92,7 @@ Set Seconds Per Day (default 720) and Fixed Seed (0 for random) before pressing 
 The Player prefab drains 7 hunger and 9 thirst per active minute. Its Inspector rates are per second.
 
 Use Run.Clock for world time and ActiveMinuteCompleted for events. SkipWorldTime advances
-only the calendar. Choose Run.Roles, Run.Events or Run.Cosmetics for random draws so changes
+only the calendar. Choose Run.Roles, Run.Events, Run.Work or Run.Cosmetics for random draws so changes
 to decor cannot change the mystery. Use SurvivalStats.Value for game decisions. HUD previews
 affect only the visible meter.
 
@@ -78,3 +116,9 @@ affect only the visible meter.
    Check the interaction prompts at both settings and verify the saved value after a restart.
 9. In SampleScene, repeat the Esc and F1 checks. Also open Run Tools from the pause menu.
    Check the ball, 1.5-second pickup respawn and original movement.
+10. In Gameplay, play Night Windows. In editor and development builds use Test Match or
+    Test Miss before Submit to check rewards and failure. Start another attempt and leave.
+    Confirm the risk remains and that a day without attempts lowers it.
+11. Open a door, switch off a light, eat a meal and store water. Sleep into Day 2, note
+    your balances, change a few things and use Continue. Confirm that the room and
+    supplies match the checkpoint, including the absence of collected counter items.

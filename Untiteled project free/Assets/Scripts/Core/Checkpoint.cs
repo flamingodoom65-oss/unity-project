@@ -8,7 +8,7 @@ public sealed class Checkpoint
 {
     public int Version, Seed;
     public double World, Active, DayLength;
-    public uint Roles, Events, Cosmetics;
+    public uint Roles, Events, Cosmetics, Work;
     public Vitals Stats;
     public Household Home;
 
@@ -25,6 +25,7 @@ public sealed class Checkpoint
         Events = run.Events.State;
         Cosmetics = run.Cosmetics.State;
         Stats = run.Stats;
+        Work = run.Work.State;
         Home = run.Home;
     }
 

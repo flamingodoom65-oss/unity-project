@@ -7,6 +7,7 @@ public sealed class Vitals
     public double LockSeconds, SprintSeconds;
     public bool PoorSleep;
     public const int Warning = 35, Critical = 10;
+    public double EffectiveSanity => Clamp(Sanity + Comfort);
     public double SleepModifier => PoorSleep ? 1.25 : 1;
 
     public Vitals() : this(100, 100, 100) { }

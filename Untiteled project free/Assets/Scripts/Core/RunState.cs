@@ -24,6 +24,7 @@ public sealed class RunState
     public RunClock Clock { get; }
     public RunRandom Roles { get; private set; }
     public RunRandom Events { get; private set; }
+    public RunRandom Work { get; private set; }
     public RunRandom Cosmetics { get; private set; }
     public bool Paused { get; set; }
     public Vitals Stats { get; private set; }
@@ -37,6 +38,7 @@ public sealed class RunState
         Roles = new RunRandom((uint)seeds.Next());
         Events = new RunRandom((uint)seeds.Next());
         Cosmetics = new RunRandom((uint)seeds.Next());
+        Work = new RunRandom((uint)seeds.Next());
         Clock.DayStarted += day => Home.StartDay(day, Stats);
     }
 
@@ -46,6 +48,7 @@ public sealed class RunState
         Roles = new RunRandom(data.Roles);
         Events = new RunRandom(data.Events);
         Cosmetics = new RunRandom(data.Cosmetics);
+        if (data.Work != 0) Work = new RunRandom(data.Work);
         Home = data.Home;
         Stats = data.Stats;
     }

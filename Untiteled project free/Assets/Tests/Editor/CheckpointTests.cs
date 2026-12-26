@@ -51,6 +51,44 @@ public class CheckpointTests
     }
 
     [Test]
+    public void WorkSuppliesSleepAndContinueMatchUninterruptedPlay()
+    {
+        var desk = run.Home.Desk;
+        Assert.True(desk.FinishJob(run));
+        DeskTests.Match(desk.Begin(run));
+        Assert.Greater(desk.Submit(run),0);
+        run.Home.CollectStarter(Supply.Healthy);
+        run.Home.Stock.Consume(Supply.Healthy,run.Stats);
+        run.Home.Buy(Supply.Water,1);
+        run.Tick(420);
+        run.Stats.Advance(420);
+        run.Sleep(6);
+        Assert.AreEqual(2,run.Clock.Day);
+        Assert.False(desk.JobDone);
+        Assert.AreEqual(0,desk.Attempts);
+        file.Save(run);
+        var copy = file.Load(out _);
+        Assert.AreEqual(run.Home.Cash,copy.Home.Cash);
+        Assert.AreEqual(run.Home.Ledger.Count,copy.Home.Ledger.Count);
+        Assert.AreEqual(run.Home.Desk.Mastery,copy.Home.Desk.Mastery);
+        Assert.AreEqual(desk.Suspicion,copy.Home.Desk.Suspicion);
+        Assert.AreEqual(run.Stats.Thirst,copy.Stats.Thirst);
+        Assert.AreEqual(run.Stats.Social,copy.Stats.Social);
+        Assert.AreEqual(1,copy.Home.Stock.Fridge[2]);
+        Assert.AreEqual(0,copy.Home.Stock.Count);
+        Assert.False(copy.Home.CollectStarter(Supply.Healthy));
+        Assert.AreEqual(run.Events.Next(),copy.Events.Next());
+        Assert.AreEqual(desk.Begin(run).Target,copy.Home.Desk.Begin(copy).Target);
+        Assert.True(copy.Home.Desk.FinishJob(copy));
+        copy.Sleep(3);
+        file.Save(copy);
+        var again = file.Load(out _);
+        Assert.False(again.Home.Desk.FinishJob(again));
+        Assert.AreEqual(1,again.Home.Desk.Attempts);
+        Assert.AreEqual(copy.Home.Cash,again.Home.Cash);
+    }
+
+    [Test]
     public void BadSaveFallsBackAndStaysRecoverable()
     {
         Assert.IsNull(file.Load(out _));

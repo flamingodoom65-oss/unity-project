@@ -85,6 +85,7 @@ public sealed partial class SessionMenu : MonoBehaviour
 #endif
         var clock = session.Run.Clock;
         int second = (int)clock.WorldSeconds;
+        if (session.Campaign) UpdateAccount();
         if (lastSecond == second) return;
         lastSecond = second;
         status.text = $"DAY {clock.Day:00}    /    {Minutes(clock.SecondsToday)}";
@@ -100,7 +101,11 @@ public sealed partial class SessionMenu : MonoBehaviour
     void Show(GameObject page)
     {
         session.SetPaused(true);
-        if (page != modal) ClearPage();
+        if (page != modal)
+        {
+            Run.Home.Desk.Abandon();
+            ClearPage();
+        }
         if (page == options && rent) rent.text = session.Run.Home.RentNotice(session.Run.Clock.Day);
         options.SetActive(page == options);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -111,6 +116,7 @@ public sealed partial class SessionMenu : MonoBehaviour
 
     void Resume()
     {
+        Run.Home.Desk.Abandon();
         ClearPage();
         overlay.SetActive(false);
         session.SetPaused(false);
@@ -187,7 +193,7 @@ public sealed partial class SessionMenu : MonoBehaviour
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     GameObject developer;
-    TMP_Text timing, meters, preview;
+    TMP_Text timing, meters, preview, detail;
     bool showingPreview;
 
     void ShowDeveloperPanel()
@@ -198,11 +204,17 @@ public sealed partial class SessionMenu : MonoBehaviour
 
     void BuildDeveloperPanel()
     {
-        developer = Panel("RUN TOOLS");
+        developer = Panel("RUN TOOLS", session.Campaign ? 534 : 410);
         var root = developer.transform;
         timing = hud.Label(root, "", 0, 89, 460, TextAlignmentOptions.Center);
         meters = hud.Label(root, "", 0, 54, 460, TextAlignmentOptions.Center);
         timing.fontSize = meters.fontSize = 15;
+        if (session.Campaign)
+        {
+            detail = hud.Label(root, "", 0, 130, 466, TextAlignmentOptions.Center);
+            detail.fontSize = 15;
+            detail.color = FocusColor;
+        }
         ButtonAt(root, "+1 WORLD MIN", -113, 6, 214, () =>
         {
             session.Run.Clock.SkipWorldTime(60);
@@ -236,6 +248,7 @@ public sealed partial class SessionMenu : MonoBehaviour
     {
         var run = session.Run;
         var v = run.Stats;
+        if (detail) detail.text = $"SAN {v.Sanity:0.#} + {v.Comfort:0.#}    /    SOCIAL {v.Social:0}    /    RISK {run.Home.Desk.Suspicion:0.#}    /    ${run.Home.Cash}";
         timing.text = $"SEED  {run.Seed}     /     ACTIVE  {Minutes(run.Clock.ActiveSeconds)}";
         meters.text = $"REAL     STAMINA {v.Stamina:0}     HUNGER {v.Hunger:0}     THIRST {v.Thirst:0}";
     }
