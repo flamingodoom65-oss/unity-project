@@ -1,24 +1,53 @@
 using System;
 
-// A run owns its data across scene changes. Player preferences live outside it.
+// Small deterministic game streams. Each checkpoint records the next draw directly.
+public sealed class RunRandom
+{
+    public uint State { get; private set; }
+
+    public RunRandom(uint state) => State = state == 0 ? 1u : state;
+
+    public int Next()
+    {
+        uint x = State;
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        State = x;
+        return (int)(x >> 1);
+    }
+}
+
 public sealed class RunState
 {
     public int Seed { get; }
     public RunClock Clock { get; }
-    public Random Roles { get; }
-    public Random Events { get; }
-    public Random Cosmetics { get; }
+    public RunRandom Roles { get; private set; }
+    public RunRandom Events { get; private set; }
+    public RunRandom Cosmetics { get; private set; }
     public bool Paused { get; set; }
     public Vitals Stats { get; private set; }
+    public Household Home { get; private set; } = new Household();
 
     public RunState(int seed, double dayLength = 720)
     {
         Seed = seed;
         Clock = new RunClock(dayLength);
         var seeds = new Random(seed);
-        Roles = new Random(seeds.Next());
-        Events = new Random(seeds.Next());
-        Cosmetics = new Random(seeds.Next());
+        Roles = new RunRandom((uint)seeds.Next());
+        Events = new RunRandom((uint)seeds.Next());
+        Cosmetics = new RunRandom((uint)seeds.Next());
+        Clock.DayStarted += day => Home.StartDay(day, Stats);
+    }
+
+    internal RunState(Checkpoint data) : this(data.Seed, data.DayLength)
+    {
+        Clock.Restore(data.World, data.Active);
+        Roles = new RunRandom(data.Roles);
+        Events = new RunRandom(data.Events);
+        Cosmetics = new RunRandom(data.Cosmetics);
+        Home = data.Home;
+        Stats = data.Stats;
     }
 
     public Vitals BindStats(float stamina, float hunger, float thirst) =>
@@ -27,5 +56,20 @@ public sealed class RunState
     public void Tick(double seconds)
     {
         if (!Paused) Clock.Tick(seconds);
+    }
+
+    public bool GoodRest => Stats.Hunger >= Vitals.Critical && Stats.Thirst >= Vitals.Critical;
+    public double RestGain => GoodRest && Home.LastRestDay != Clock.Day
+        ? Math.Min(2, 100 - Stats.Sanity) : 0;
+
+    public void Sleep(int minutes)
+    {
+        if (minutes < 3 || minutes > 6) throw new ArgumentOutOfRangeException(nameof(minutes));
+        Stats.PoorSleep = !GoodRest;
+        Stats.Sanity += RestGain;
+        if (GoodRest) Home.LastRestDay = Clock.Day;
+        Stats.Stamina = 100;
+        Stats.LockSeconds = 0;
+        Clock.SkipWorldTime(minutes * 60);
     }
 }

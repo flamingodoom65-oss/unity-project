@@ -19,6 +19,13 @@ public sealed class RunClock
         DayLength = dayLength;
     }
 
+    internal void Restore(double world, double active)
+    {
+        WorldSeconds = world;
+        ActiveSeconds = active;
+        Day = (int)(world / DayLength) + 1;
+    }
+
     public void Tick(double seconds)
     {
         if (seconds <= 0) return;

@@ -9,6 +9,13 @@ public sealed class Vitals
     public const int Warning = 35, Critical = 10;
     public double SleepModifier => PoorSleep ? 1.25 : 1;
 
+    public Vitals() : this(100, 100, 100) { }
+
+    public bool Valid() => Stamina == Clamp(Stamina) && Hunger == Clamp(Hunger)
+        && Thirst == Clamp(Thirst) && Sanity == Clamp(Sanity) && Social == Clamp(Social)
+        && Comfort >= 0 && Comfort <= 25 && LockSeconds >= 0 && LockSeconds <= 20
+        && SprintSeconds >= 0 && SprintSeconds < 2;
+
     public Vitals(float stamina, float hunger, float thirst)
     {
         Stamina = Clamp(stamina);

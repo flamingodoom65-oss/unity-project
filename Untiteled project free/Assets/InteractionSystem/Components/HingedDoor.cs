@@ -7,6 +7,7 @@ public sealed class HingedDoor : MonoBehaviour, IInteractable
     [SerializeField] Transform model;
     [SerializeField] string[] parts;
     [SerializeField] SpatialSound latch;
+    [SerializeField] HomeChange state;
     [SerializeField] float openDegrees = -90f;
     [SerializeField, Min(1)] float degreesPerSecond = 135f;
 
@@ -27,6 +28,15 @@ public sealed class HingedDoor : MonoBehaviour, IInteractable
             Transform mesh = model.Find(part);
             if (mesh) mesh.SetParent(transform, true);
             else Debug.LogError($"Missing door part {part} on {model.name}", this);
+        }
+    }
+
+    void Start()
+    {
+        if (GameSession.Current && GameSession.Current.Run.Home.Changed(state))
+        {
+            opening = true;
+            transform.localRotation = open;
         }
     }
 
@@ -54,6 +64,7 @@ public sealed class HingedDoor : MonoBehaviour, IInteractable
         bool wasClosed = transform.localRotation == closed;
         transform.localRotation = next;
         moving = next != target;
+        if (!moving && GameSession.Current) GameSession.Current.Run.Home.Set(state, opening);
         if (latch && wasClosed != (next == closed))
             latch.Play(opening ? 1.12f : .91f);
     }

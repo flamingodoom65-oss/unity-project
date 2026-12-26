@@ -6,7 +6,7 @@ using static SurvivalHud;
 
 // Handle pause before the clock, movement, mouse look or interactions see this frame.
 [DefaultExecutionOrder(-600), RequireComponent(typeof(SurvivalHud))]
-public sealed class SessionMenu : MonoBehaviour
+public sealed partial class SessionMenu : MonoBehaviour
 {
     GameSession session;
     SurvivalHud hud;
@@ -25,6 +25,7 @@ public sealed class SessionMenu : MonoBehaviour
             enabled = false;
             return;
         }
+        Current = this;
         hud = GetComponent<SurvivalHud>();
         // Allow pause and run tools even when the camera is outside the player hierarchy.
         world = hud.Stats ? hud.Stats.GetComponentInChildren<Camera>() : null;
@@ -41,18 +42,20 @@ public sealed class SessionMenu : MonoBehaviour
         shade.rectTransform.anchorMax = Vector2.one;
         overlay = shade.gameObject;
 
-        options = Panel("PAUSED");
+        int shift = session.Campaign ? 52 : 0;
+        options = Panel("PAUSED", 410 + 2 * shift);
         var root = options.transform;
-        volume = Setting(root, "MASTER VOLUME", 80, session.Profile.ChangeVolume);
-        look = Setting(root, "MOUSE SENSITIVITY", 24, session.Profile.ChangeLook);
-        fov = Setting(root, "FIELD OF VIEW", -32, session.Profile.ChangeFov);
-        distortion = Setting(root, "PS1 DISTORTION", -88, session.Profile.ChangeDistortion);
+        volume = Setting(root, "MASTER VOLUME", 80 + shift, session.Profile.ChangeVolume);
+        look = Setting(root, "MOUSE SENSITIVITY", 24 + shift, session.Profile.ChangeLook);
+        fov = Setting(root, "FIELD OF VIEW", -32 + shift, session.Profile.ChangeFov);
+        distortion = Setting(root, "PS1 DISTORTION", -88 + shift, session.Profile.ChangeDistortion);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         ButtonAt(root, "RESUME  /  ESC", -113, -149, 214, Resume);
         ButtonAt(root, "RUN TOOLS  /  F1", 113, -149, 214, ShowDeveloperPanel);
 #else
         ButtonAt(root, "RESUME     /     ESC", 0, -149, 440, Resume);
 #endif
+        if (session.Campaign) SetupCampaign(root);
         ApplySettings();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         BuildDeveloperPanel();
@@ -62,6 +65,7 @@ public sealed class SessionMenu : MonoBehaviour
 
     void Update()
     {
+        if (transition) return;
         if (GameInput.PausePressed)
         {
             if (session.Run.Paused) Resume();
@@ -91,6 +95,8 @@ public sealed class SessionMenu : MonoBehaviour
     void Show(GameObject page)
     {
         session.SetPaused(true);
+        if (page != modal) ClearPage();
+        if (page == options && rent) rent.text = session.Run.Home.RentNotice(session.Run.Clock.Day);
         options.SetActive(page == options);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         developer.SetActive(page == developer);
@@ -100,10 +106,13 @@ public sealed class SessionMenu : MonoBehaviour
 
     void Resume()
     {
+        ClearPage();
         overlay.SetActive(false);
         session.SetPaused(false);
         SaveSettings();
     }
+
+    void OnDestroy() { if (Current == this) Current = null; }
 
     void OnDisable()
     {
@@ -118,15 +127,15 @@ public sealed class SessionMenu : MonoBehaviour
         changed = false;
     }
 
-    GameObject Panel(string title)
+    GameObject Panel(string title, int height = 410, int width = 508)
     {
-        var panel = Box(overlay.transform, title, 0, 0, 508, 410, new Color(.078f,.081f,.073f,.99f));
+        var panel = Box(overlay.transform, title, 0, 0, width, height, new Color(.078f,.081f,.073f,.99f));
         var root = panel.transform;
-        Box(root, "Edge", 0, 203, 508, 4, FocusColor);
-        var heading = hud.Label(root, title, 0, 153, 440, TextAlignmentOptions.Left);
+        Box(root, "Edge", 0, height / 2 - 2, width, 4, FocusColor);
+        var heading = hud.Label(root, title, 0, height / 2 - 52, width - 68, TextAlignmentOptions.Left);
         heading.fontSize = 26;
         heading.color = FocusColor;
-        Box(root, "Rule", 0, 117, 440, 1, new Color(1,1,1,.21f));
+        Box(root, "Rule", 0, height / 2 - 88, width - 68, 1, new Color(1,1,1,.21f));
         return panel.gameObject;
     }
 

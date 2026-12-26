@@ -21,12 +21,25 @@ public class Interactable : MonoBehaviour, IInteractable
         pickup = GetComponent<BoxCollider>();
     }
 
+    HomeChange PickupId => meter == SurvivalStats.Meter.Thirst
+        ? HomeChange.WaterTaken : HomeChange.MealTaken;
+
+    void Start()
+    {
+        if (singleUse && GameSession.Current && GameSession.Current.Run.Home.Changed(PickupId))
+            gameObject.SetActive(false);
+    }
+
     public void Interact(SurvivalStats user)
     {
         if (!pickup.enabled) return;
         user.Restore(meter, amount);
         if (user.TryGetComponent<PlayerSounds>(out var sounds)) sounds.Play(consumeSound);
-        if (singleUse) gameObject.SetActive(false);
+        if (singleUse)
+        {
+            if (GameSession.Current) GameSession.Current.Run.Home.Set(PickupId, true);
+            gameObject.SetActive(false);
+        }
         else StartCoroutine(Respawn());
     }
 

@@ -11,6 +11,7 @@ public sealed class GameSession : MonoBehaviour
     int fixedSeed;
 
     public static GameSession Current { get; private set; }
+    public string WakeMessage { get; set; }
     public RunState Run { get; private set; }
     public PlayerProfile Profile { get; private set; }
     public event System.Action<float> ActiveTick;
@@ -70,14 +71,17 @@ public sealed class GameSession : MonoBehaviour
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-    public void Restart(int seed)
+    public void Restart(int seed) => Wake(NewRun(seed), "");
+#endif
+
+    public void Wake(RunState next, string message)
     {
         SetPaused(false);
-        Run = NewRun(seed);
+        WakeMessage = message;
+        Run = next;
         var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         UnityEngine.SceneManagement.SceneManager.LoadScene(scene.buildIndex);
     }
-#endif
 
     void OnDestroy()
     {
