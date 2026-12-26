@@ -12,7 +12,7 @@ public sealed class SessionMenu : MonoBehaviour
     SurvivalHud hud;
     Camera world;
     GameObject overlay, options;
-    TMP_Text status, volume, look, fov;
+    TMP_Text status, volume, look, fov, distortion;
     int lastSecond = -1;
     bool changed;
 
@@ -43,9 +43,10 @@ public sealed class SessionMenu : MonoBehaviour
 
         options = Panel("PAUSED");
         var root = options.transform;
-        volume = Setting(root, "MASTER VOLUME", 68, session.Profile.ChangeVolume);
-        look = Setting(root, "MOUSE SENSITIVITY", 4, session.Profile.ChangeLook);
-        fov = Setting(root, "FIELD OF VIEW", -60, session.Profile.ChangeFov);
+        volume = Setting(root, "MASTER VOLUME", 80, session.Profile.ChangeVolume);
+        look = Setting(root, "MOUSE SENSITIVITY", 24, session.Profile.ChangeLook);
+        fov = Setting(root, "FIELD OF VIEW", -32, session.Profile.ChangeFov);
+        distortion = Setting(root, "PS1 DISTORTION", -88, session.Profile.ChangeDistortion);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         ButtonAt(root, "RESUME  /  ESC", -113, -149, 214, Resume);
         ButtonAt(root, "RUN TOOLS  /  F1", 113, -149, 214, ShowDeveloperPanel);
@@ -152,6 +153,7 @@ public sealed class SessionMenu : MonoBehaviour
         volume.text = $"{Mathf.RoundToInt(profile.Volume * 100)}%";
         look.text = $"{Mathf.RoundToInt(profile.LookScale * 100)}%";
         fov.text = profile.FieldOfView.ToString();
+        distortion.text = $"{profile.Distortion}%";
     }
 
     TMP_Text ButtonAt(Transform root, string caption, float x, float y, float width, UnityAction click)

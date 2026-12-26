@@ -64,14 +64,17 @@ public sealed class RetroDisplay : MonoBehaviour
             screen.texture = frame;
             if (old) Destroy(old);
         }
-        palette.SetVector("_Look", new Vector4(dithering, vignette, grade, 0));
-        Shader.SetGlobalVector("_HallRetro", new Vector4(width, height, vertexSnap, affineWarp));
+        // Leave contrast, brightness, pixel resolution and the native HUD alone.
+        float strength = GameSession.Current ? GameSession.Current.Profile.Distortion * .01f : 1f;
+        palette.SetVector("_Look", new Vector4(dithering * strength, vignette, grade, 0));
+        Shader.SetGlobalVector("_HallRetro",
+            new Vector4(width, height, vertexSnap * strength, affineWarp * strength));
     }
 
     void OnDisable()
     {
         if (world && world.targetTexture == frame) world.targetTexture = original;
-        Shader.SetGlobalVector("_HallRetro", Vector4.zero);
+        if (palette) Shader.SetGlobalVector("_HallRetro", Vector4.zero);
         if (screen)
         {
             var overlay = screen.transform.parent.gameObject;

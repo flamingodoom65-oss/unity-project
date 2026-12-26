@@ -7,6 +7,7 @@ public sealed class PlayerSounds : MonoBehaviour
     [SerializeField] AudioClip walk, run, jump, crouch;
 
     AudioSource feet, actions;
+    FootstepSurface surface;
     Vector3 previous;
     float stride;
     bool alternate;
@@ -33,6 +34,16 @@ public sealed class PlayerSounds : MonoBehaviour
             feet.volume = actions.volume = sfxVolume;
     }
 
+    void OnTriggerEnter(Collider other)
+    {
+        if (other.TryGetComponent<FootstepSurface>(out var floor)) surface = floor;
+    }
+
+    void OnTriggerExit(Collider other)
+    {
+        if (surface && other.gameObject == surface.gameObject) surface = null;
+    }
+
     public void Step(Vector3 position, bool movingOnGround, bool running, bool low)
     {
         Vector3 delta = position - previous;
@@ -50,10 +61,12 @@ public sealed class PlayerSounds : MonoBehaviour
         if (stride < .5f) return;
         stride -= 1f;
         alternate = !alternate;
-        feet.pitch = alternate ? .965f : 1.035f;
-        AudioClip step = running ? run : walk;
+        AudioClip step = surface && surface.isActiveAndEnabled ? surface.Step(alternate) : null;
+        bool surfaceRun = step && running;
+        if (!step) step = running ? run : walk;
+        feet.pitch = (alternate ? .965f : 1.035f) * (surfaceRun ? 1.12f : 1f);
         feet.volume = sfxVolume;
-        if (step) feet.PlayOneShot(step, low ? .45f : .85f);
+        if (step) feet.PlayOneShot(step, low ? .45f : surfaceRun ? 1f : .85f);
     }
 
     public void Jump()

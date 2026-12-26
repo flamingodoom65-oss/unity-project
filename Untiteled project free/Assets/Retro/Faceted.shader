@@ -13,6 +13,7 @@ Shader "Apartment/Faceted Props"
         Pass
         {
             Tags { "LightMode"="UniversalForwardOnly" }
+            Cull [_Cull]
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex vert
@@ -21,10 +22,11 @@ Shader "Apartment/Faceted Props"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_BaseMap);
-            SAMPLER(sampler_BaseMap);
+            SAMPLER(room_point_repeat_sampler);
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 half4 _BaseColor;
@@ -37,6 +39,7 @@ Shader "Apartment/Faceted Props"
                 float3 uvWeight : TEXCOORD1;
                 half3 normalWS : TEXCOORD2;
                 half fog : TEXCOORD3;
+                float2 uv : TEXCOORD4;
             };
             Varyings vert(float3 positionOS : POSITION, float3 normalOS : NORMAL, float2 uv : TEXCOORD0)
             {
@@ -50,8 +53,9 @@ Shader "Apartment/Faceted Props"
                     float2 snapped = round(p.xy / p.w * grid) / grid * p.w;
                     p.xy = lerp(p.xy, snapped, _HallRetro.z);
                 }
-                float weight = lerp(1, max(p.w,.01), _HallRetro.w);
-                o.uvWeight = float3(TRANSFORM_TEX(uv,_BaseMap)*weight, weight);
+                o.uv = TRANSFORM_TEX(uv, _BaseMap);
+                float weight = max(p.w, .01);
+                o.uvWeight = float3(o.uv * weight, weight);
                 o.positionCS = p;
                 o.fog = ComputeFogFactor(p.z);
                 return o;
@@ -63,8 +67,12 @@ Shader "Apartment/Faceted Props"
             }
             half4 frag(Varyings i) : SV_Target
             {
-                float2 uv = i.uvWeight.xy / max(i.uvWeight.z,.001);
-                half3 albedo = SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,uv).rgb * _BaseColor.rgb;
+                // Long walls can span the camera plane. Limit drift in screen pixels
+                // so lettering and small details stay anchored as the camera turns.
+                float2 affine = i.uvWeight.xy / max(i.uvWeight.z, .001);
+                float2 limit = min(2.0 * fwidth(i.uv), .012);
+                float2 uv = i.uv + clamp(affine - i.uv, -limit, limit) * _HallRetro.w;
+                half3 albedo = SAMPLE_TEXTURE2D(_BaseMap, room_point_repeat_sampler, uv).rgb * _BaseColor.rgb;
                 half3 n = normalize(i.normalWS);
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.positionWS));
                 half3 illumination = SampleSH(n) + diffuseLight(sun,n);
@@ -74,7 +82,7 @@ Shader "Apartment/Faceted Props"
                     inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
                     uint count = GetAdditionalLightsCount();
                     LIGHT_LOOP_BEGIN(count)
-                        Light lamp = GetAdditionalLight(lightIndex, i.positionWS);
+                        Light lamp = GetAdditionalLight(lightIndex, i.positionWS, half4(1,1,1,1));
                         illumination += diffuseLight(lamp, n);
                     LIGHT_LOOP_END
                 #endif

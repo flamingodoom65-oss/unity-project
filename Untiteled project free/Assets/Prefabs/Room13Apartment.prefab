@@ -55,6 +55,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Room13Interior
   model: {fileID: 610000101}
   litShader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+  roomShader: {fileID: 4800000, guid: 890e17ba25af56c8b3d4b3110603a790, type: 3}
 --- !u!1 &610001000
 GameObject:
   m_ObjectHideFlags: 0
@@ -85,7 +86,10 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 610009001}
+  - {fileID: 610009011}
+  - {fileID: 610009021}
   m_Father: {fileID: 610000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &610001002
@@ -984,6 +988,7 @@ GameObject:
   m_Component:
   - component: {fileID: 610005181}
   - component: {fileID: 610005182}
+  - component: {fileID: 610005183}
   m_Layer: 0
   m_Name: Fridge
   m_TagString: Untagged
@@ -1027,6 +1032,22 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.43, y: 3.36, z: 1.17}
   m_Center: {x: 0.0, y: 0.0, z: 0.0}
+--- !u!114 &610005183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610005180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16e2324c4e4b5213b79ad4a7412414d4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SpatialSound
+  clip: {fileID: 8300000, guid: 1f8fa4853e8c556898c436e568c09606, type: 3}
+  volume: 0.105
+  range: 7.8
+  loop: 1
 --- !u!1 &610005190
 GameObject:
   m_ObjectHideFlags: 0
@@ -1176,7 +1197,8 @@ Transform:
   m_LocalPosition: {x: -5.727, y: 0, z: 3.932}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 610008001}
   m_Father: {fileID: 610000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &610006002
@@ -1218,6 +1240,7 @@ MonoBehaviour:
   - door_handel.006
   openDegrees: -90
   degreesPerSecond: 140
+  latch: {fileID: 610008002}
 --- !u!1 &610006010
 GameObject:
   m_ObjectHideFlags: 0
@@ -1248,7 +1271,8 @@ Transform:
   m_LocalPosition: {x: -6.206, y: 0, z: 14.393}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 610008011}
   m_Father: {fileID: 610000001}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &610006012
@@ -1289,6 +1313,7 @@ MonoBehaviour:
   - door_1.002
   openDegrees: -61
   degreesPerSecond: 78
+  latch: {fileID: 610008012}
 --- !u!1 &610007000
 GameObject:
   m_ObjectHideFlags: 0
@@ -1370,9 +1395,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 1, g: 0.81, b: 0.56, a: 1}
-  m_Intensity: 12
-  m_Range: 8.5
+  m_Color: {r: 1, g: 0.755, b: 0.505, a: 1}
+  m_Intensity: 10.2
+  m_Range: 7.6
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -1564,9 +1589,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 0.69, g: 0.85, b: 0.82, a: 1}
-  m_Intensity: 10
-  m_Range: 8.5
+  m_Color: {r: 0.56, g: 0.795, b: 0.91, a: 1}
+  m_Intensity: 8.6
+  m_Range: 7.45
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -1758,9 +1783,9 @@ Light:
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 2
-  m_Color: {r: 1, g: 0.86, b: 0.64, a: 1}
-  m_Intensity: 11
-  m_Range: 7.8
+  m_Color: {r: 1, g: 0.89, b: 0.73, a: 1}
+  m_Intensity: 9.75
+  m_Range: 7.4
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
@@ -2036,6 +2061,306 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &610008000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 610008001}
+  - component: {fileID: 610008002}
+  m_Layer: 2
+  m_Name: Bedroom latch
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &610008001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610008000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.233, y: 1.74, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 610006001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &610008002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610008000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16e2324c4e4b5213b79ad4a7412414d4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SpatialSound
+  clip: {fileID: 8300000, guid: e6fea93804ba53a3b07f82764229c065, type: 3}
+  volume: 0.21
+  range: 8.5
+  loop: 0
+--- !u!1 &610008010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 610008011}
+  - component: {fileID: 610008012}
+  m_Layer: 2
+  m_Name: Bathroom latch
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &610008011
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610008010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.74, z: -3.22}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 610006011}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &610008012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610008010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16e2324c4e4b5213b79ad4a7412414d4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SpatialSound
+  clip: {fileID: 8300000, guid: e6fea93804ba53a3b07f82764229c065, type: 3}
+  volume: 0.18
+  range: 8.5
+  loop: 0
+--- !u!1 &610009000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 610009001}
+  - component: {fileID: 610009002}
+  - component: {fileID: 610009003}
+  m_Layer: 2
+  m_Name: Bedroom rug
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &610009001
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610009000}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.212, y: 0, z: 0.4025}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 610001001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &610009002
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610009000}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 6.83, y: 0.12, z: 3.921}
+  m_Center: {x: 0.0, y: 0.0, z: 0.0}
+--- !u!114 &610009003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610009000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27bed430097d5c64a7bb4c98d5b9bf7e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FootstepSurface
+  left: {fileID: 8300000, guid: 23c5c8e8419f5592a5f8ecd5b7cf2473, type: 3}
+  right: {fileID: 8300000, guid: 7e41d01513ba5362b819777da6f81b73, type: 3}
+--- !u!1 &610009010
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 610009011}
+  - component: {fileID: 610009012}
+  - component: {fileID: 610009013}
+  m_Layer: 2
+  m_Name: Entry mat
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &610009011
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610009010}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.7835, y: 0, z: 6.6255}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 610001001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &610009012
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610009010}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.501, y: 0.12, z: 2.839}
+  m_Center: {x: 0.0, y: 0.0, z: 0.0}
+--- !u!114 &610009013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610009010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27bed430097d5c64a7bb4c98d5b9bf7e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FootstepSurface
+  left: {fileID: 8300000, guid: 23c5c8e8419f5592a5f8ecd5b7cf2473, type: 3}
+  right: {fileID: 8300000, guid: 7e41d01513ba5362b819777da6f81b73, type: 3}
+--- !u!1 &610009020
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 610009021}
+  - component: {fileID: 610009022}
+  - component: {fileID: 610009023}
+  m_Layer: 2
+  m_Name: Kitchen and bathroom tile
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &610009021
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610009020}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.27, y: 0, z: 12.52}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 610001001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &610009022
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610009020}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 11.62, y: 0.12, z: 4.32}
+  m_Center: {x: 0.0, y: 0.0, z: 0.0}
+--- !u!114 &610009023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610009020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27bed430097d5c64a7bb4c98d5b9bf7e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::FootstepSurface
+  left: {fileID: 8300000, guid: 1033ed2a4f51554daf6d833497db3d38, type: 3}
+  right: {fileID: 8300000, guid: 5968da71e40a525b9e13802725007310, type: 3}
 --- !u!1001 &610000100
 PrefabInstance:
   m_ObjectHideFlags: 0
