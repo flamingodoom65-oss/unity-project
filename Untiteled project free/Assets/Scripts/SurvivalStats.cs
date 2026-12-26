@@ -3,7 +3,7 @@ using UnityEngine.Serialization;
 
 public class SurvivalStats : MonoBehaviour
 {
-    public enum Meter { Stamina, Hunger, Thirst }
+    public enum Meter { Stamina, Hunger, Thirst, Sanity }
 
     [FormerlySerializedAs("stamina"), SerializeField, Range(0,100)] float initialStamina = 100;
     [FormerlySerializedAs("hunger"), SerializeField, Range(0,100)] float initialHunger = 100;
@@ -13,6 +13,9 @@ public class SurvivalStats : MonoBehaviour
     [Min(0)] public float staminaRecovery = 2.5f;
 
     Vitals values;
+    bool tired;
+    public bool Campaign => session && session.Campaign;
+    public Vitals Current => values;
     GameSession session;
 
     void Awake()
@@ -41,25 +44,27 @@ public class SurvivalStats : MonoBehaviour
 
     void DrainNeeds(float dt)
     {
-        values.Hunger = Mathf.Max(0, values.Hunger - hungerDrain * dt);
-        values.Thirst = Mathf.Max(0, values.Thirst - thirstDrain * dt);
+        values.Advance(dt, hungerDrain, thirstDrain);
     }
 
     public bool UpdateSprint(bool wantsSprint, float dt)
     {
-        if (values.Stamina <= 0) values.Exhausted = true;
-        if (values.Stamina >= 10) values.Exhausted = false;
-        bool running = wantsSprint && !values.Exhausted;
-        values.Stamina = Mathf.Clamp(values.Stamina + (running ? -staminaDrain : staminaRecovery) * dt, 0, 100);
+        if (GameInput.Blocked) return false;
+        if (Campaign) return values.Sprint(wantsSprint, dt, staminaDrain, staminaRecovery);
+        if (values.Stamina <= 0) tired = true;
+        if (values.Stamina >= 10) tired = false;
+        bool running = wantsSprint && !tired;
+        values.Stamina = Vitals.Clamp(values.Stamina + (running ? -staminaDrain : staminaRecovery) * dt);
         return running;
     }
 
-    public float Value(Meter meter) => meter switch
+    public float Value(Meter meter) => (float)(meter switch
     {
         Meter.Hunger => values.Hunger,
         Meter.Thirst => values.Thirst,
+        Meter.Sanity => values.Sanity,
         _ => values.Stamina
-    };
+    });
 
     public void Restore(Meter meter, float amount)
     {
@@ -68,6 +73,7 @@ public class SurvivalStats : MonoBehaviour
         {
             case Meter.Hunger: values.Hunger = value; break;
             case Meter.Thirst: values.Thirst = value; break;
+            case Meter.Sanity: values.Sanity = value; break;
             case Meter.Stamina: values.Stamina = value; break;
         }
     }

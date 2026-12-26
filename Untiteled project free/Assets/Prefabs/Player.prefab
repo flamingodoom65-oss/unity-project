@@ -194,12 +194,12 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::SurvivalStats
   initialStamina: 100
-  staminaDrain: 9.5
+  staminaDrain: 7.142857
   initialHunger: 100
   hungerDrain: 0.11666667
   initialThirst: 100
   thirstDrain: 0.15
-  staminaRecovery: 2.5
+  staminaRecovery: 5
 --- !u!114 &1210992171
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -4,6 +4,8 @@ using UnityEngine;
 [DefaultExecutionOrder(-500)]
 public sealed class GameSession : MonoBehaviour
 {
+    [SerializeField] bool campaign;
+    public bool Campaign => campaign;
     [SerializeField, Min(1)] float secondsPerDay = 720f;
     [SerializeField, Min(0), Tooltip("Zero picks a random seed for each new run.")]
     int fixedSeed;

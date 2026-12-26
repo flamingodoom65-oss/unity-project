@@ -22,9 +22,13 @@ public class SurvivalHud : MonoBehaviour
     static readonly Color Ink = new Color(.047f,.043f,.035f,.86f);
     internal static readonly Color FocusColor = new Color(.97f,.84f,.55f);
     readonly Image[] marks = new Image[5];
-    readonly Image[] bars = new Image[3];
-    readonly TMP_Text[] numbers = new TMP_Text[3];
-    readonly int[] last = { -1, -1, -1 };
+    readonly Image[] bars = new Image[4];
+    readonly TMP_Text[] numbers = new TMP_Text[4];
+    readonly int[] last = { -1, -1, -1, -1 };
+    readonly TMP_Text[] captions = new TMP_Text[4];
+    readonly string[] names = { "STAMINA", "HUNGER", "THIRST", "SANITY" };
+    TMP_Text extra;
+    int rows, lastComfort = -1, lastSocial = -1, lastLock = -1;
     GameObject hint;
     TMP_Text action;
     string current;
@@ -40,13 +44,23 @@ public class SurvivalHud : MonoBehaviour
             return;
         }
 
-        var panel = Box(transform, "Vitals", 158, 85, 268, 120, Ink);
-        Box(panel.transform, "Brass edge", -133, 0, 2, 120, FocusColor);
+        rows = GameSession.Current && GameSession.Current.Campaign ? 4 : 3;
+        int height = rows == 4 ? 190 : 120;
+        var panel = Box(transform, "Vitals", 158, 25 + height / 2, 268, height, Ink);
+        Box(panel.transform, "Brass edge", -133, 0, 2, height, FocusColor);
         var rect = panel.rectTransform;
         rect.anchorMin = rect.anchorMax = Vector2.zero;
         Row(rect, 0, "STAMINA", new Color(.69f,.76f,.48f));
         Row(rect, 1, "HUNGER", new Color(.91f,.62f,.35f));
         Row(rect, 2, "THIRST", new Color(.49f,.73f,.74f));
+
+        if (rows == 4)
+        {
+            Row(rect, 3, "SANITY", new Color(.76f,.64f,.83f));
+            extra = Label(rect, "", 0, -74, 232, TextAlignmentOptions.Left);
+            extra.fontSize = 15;
+            extra.color = FocusColor;
+        }
 
         for (int i = 0; i < 4; i++)
         {
@@ -70,8 +84,8 @@ public class SurvivalHud : MonoBehaviour
 
     void Row(Transform parent, int i, string name, Color color)
     {
-        float y = 40 - i * 36;
-        Label(parent, name,-56,y,120,TextAlignmentOptions.Left);
+        float y = (rows == 4 ? 72 : 40) - i * 36;
+        captions[i] = Label(parent, name,-35,y,162,TextAlignmentOptions.Left);
         numbers[i] = Label(parent, "",91,y,50,TextAlignmentOptions.Right);
         var track = Box(parent, name + " track",0,y-14,232,5,new Color(1,1,1,.16f));
         bars[i] = Box(track.transform, "Fill",0,0,232,5,color);
@@ -81,15 +95,34 @@ public class SurvivalHud : MonoBehaviour
 
     void Update()
     {
-        for (int i = 0; i < bars.Length; i++)
+        int locked = (int)System.Math.Ceiling(stats.Current.LockSeconds);
+        if (extra)
+        {
+            int comfort = (int)System.Math.Ceiling(stats.Current.Comfort);
+            int social = (int)stats.Current.Social;
+            if (comfort != lastComfort || social != lastSocial)
+            {
+                extra.text = $"COMFORT +{comfort}      SOCIAL {social}";
+                lastComfort = comfort;
+                lastSocial = social;
+            }
+        }
+        for (int i = 0; i < rows; i++)
         {
             var meter = (SurvivalStats.Meter)i;
-            int value = meter == previewMeter ? previewValue : Mathf.RoundToInt(stats.Value(meter));
-            if (value == last[i]) continue;
+            float actual = meter == previewMeter ? previewValue : stats.Value(meter);
+            int value = actual < Vitals.Critical ? (int)actual : (int)System.Math.Ceiling(actual);
+            if (value == last[i] && (i != 0 || locked == lastLock)) continue;
+            if (i == 0) lastLock = locked;
+            bool warning = value <= Vitals.Warning;
+            bool critical = value < Vitals.Critical;
+            captions[i].text = i == 0 && locked > 0 ? $"REST  {locked}s"
+                : (warning ? "!  " : "") + names[i];
+            captions[i].color = numbers[i].color = critical ? new Color(1,.42f,.34f)
+                : warning ? FocusColor : Color.white;
             last[i] = value;
             bars[i].rectTransform.localScale = new Vector3(value / 100f,1,1);
             numbers[i].SetText("{0}", value);
-            numbers[i].color = value <= 20 ? new Color(1,.46f,.4f) : Color.white;
         }
     }
 

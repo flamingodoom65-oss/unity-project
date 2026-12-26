@@ -566,6 +566,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 635c977e75ae5e68937d96c7fb18df50, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::GameSession
+  campaign: 1
   secondsPerDay: 720
   fixedSeed: 0
 --- !u!1001 &2100000010

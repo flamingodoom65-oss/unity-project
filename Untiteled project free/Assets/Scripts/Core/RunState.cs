@@ -29,16 +29,3 @@ public sealed class RunState
         if (!Paused) Clock.Tick(seconds);
     }
 }
-
-public sealed class Vitals
-{
-    public float Stamina, Hunger, Thirst;
-    public bool Exhausted;
-
-    public Vitals(float stamina, float hunger, float thirst)
-    {
-        Stamina = stamina;
-        Hunger = hunger;
-        Thirst = thirst;
-    }
-}
