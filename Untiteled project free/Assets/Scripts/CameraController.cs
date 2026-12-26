@@ -29,11 +29,12 @@ public class CameraController : MonoBehaviour
 
     void Update()
     {
-        if (!Application.isFocused || Cursor.lockState != CursorLockMode.Locked)
+        if (GameInput.Blocked || !Application.isFocused || Cursor.lockState != CursorLockMode.Locked)
             return;
 
-        float mouseX = Input.GetAxisRaw("Mouse X");
-        float mouseY = Input.GetAxisRaw("Mouse Y");
+        Vector2 look = GameInput.Look;
+        float mouseX = look.x;
+        float mouseY = look.y;
 
         if (Mathf.Abs(mouseX) < MouseDeadZone)
             mouseX = 0f;
@@ -42,6 +43,7 @@ public class CameraController : MonoBehaviour
 
         float lookScale = sensitivity / 60f; // Mouse deltas already include frame time.
 
+        if (GameSession.Current) lookScale *= GameSession.Current.Profile.LookScale;
         xRotation = Mathf.Clamp(xRotation - mouseY * lookScale, -90f, 90f);
         yaw = Mathf.Repeat(yaw + mouseX * lookScale, 360f);
 

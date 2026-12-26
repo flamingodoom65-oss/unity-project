@@ -7,6 +7,7 @@ public class Interactable : MonoBehaviour, IInteractable
     [SerializeField] string prompt = "Eat apple";
     [SerializeField] SurvivalStats.Meter meter = SurvivalStats.Meter.Hunger;
     [SerializeField, Min(0)] float amount = 20;
+    [SerializeField] bool singleUse;
     [SerializeField, Min(0)] float respawnDelay = 1.5f;
     [SerializeField] AudioClip consumeSound;
     public string Prompt => prompt;
@@ -25,7 +26,8 @@ public class Interactable : MonoBehaviour, IInteractable
         if (!pickup.enabled) return;
         user.Restore(meter, amount);
         if (user.TryGetComponent<PlayerSounds>(out var sounds)) sounds.Play(consumeSound);
-        StartCoroutine(Respawn());
+        if (singleUse) gameObject.SetActive(false);
+        else StartCoroutine(Respawn());
     }
 
     IEnumerator Respawn()

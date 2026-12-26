@@ -55,15 +55,20 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
-        move = new Vector2(Axis(KeyCode.D, KeyCode.A), Axis(KeyCode.W, KeyCode.S)).normalized;
-        wantsCrouch = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
-        bool run = !wantsCrouch && !crouched && Input.GetKey(KeyCode.LeftShift);
-        sprint = stats.Tick(run && move != Vector2.zero, Time.deltaTime);
-        if (Input.GetKeyDown(KeyCode.Space)) jumpUntil = Time.time + Grace;
+        if (GameInput.Blocked)
+        {
+            move = Vector2.zero;
+            wantsCrouch = crouched;
+            sprint = false;
+            jumpUntil = -1;
+            return;
+        }
+        move = GameInput.Move;
+        wantsCrouch = GameInput.Crouch;
+        bool run = !wantsCrouch && !crouched && GameInput.Sprint;
+        sprint = stats.UpdateSprint(run && move != Vector2.zero, Time.deltaTime);
+        if (GameInput.JumpPressed) jumpUntil = Time.time + Grace;
     }
-
-    static int Axis(KeyCode positive, KeyCode negative) =>
-        (Input.GetKey(positive) ? 1 : 0) - (Input.GetKey(negative) ? 1 : 0);
 
     void FixedUpdate()
     {

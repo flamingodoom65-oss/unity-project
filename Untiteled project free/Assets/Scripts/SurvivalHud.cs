@@ -6,8 +6,21 @@ public class SurvivalHud : MonoBehaviour
 {
     [SerializeField] SurvivalStats stats;
     [SerializeField] TMP_FontAsset font;
+    public SurvivalStats Stats => stats;
+    SurvivalStats.Meter? previewMeter;
+    int previewValue;
+
+    // Presentation only. Interactions and simulation always use SurvivalStats.Value.
+    public void Preview(SurvivalStats.Meter meter, int value)
+    {
+        previewMeter = meter;
+        previewValue = Mathf.Clamp(value, 0, 100);
+    }
+
+    public void ClearPreview() => previewMeter = null;
+
     static readonly Color Ink = new Color(.047f,.043f,.035f,.86f);
-    static readonly Color FocusColor = new Color(.97f,.84f,.55f);
+    internal static readonly Color FocusColor = new Color(.97f,.84f,.55f);
     readonly Image[] marks = new Image[5];
     readonly Image[] bars = new Image[3];
     readonly TMP_Text[] numbers = new TMP_Text[3];
@@ -18,6 +31,15 @@ public class SurvivalHud : MonoBehaviour
 
     void Awake()
     {
+        // A placed prefab pair can also work in a new single-player scene.
+        if (!stats) stats = FindFirstObjectByType<SurvivalStats>();
+        if (!stats)
+        {
+            Debug.LogError("Survival HUD needs a player with SurvivalStats.", this);
+            enabled = false;
+            return;
+        }
+
         var panel = Box(transform, "Vitals", 158, 85, 268, 120, Ink);
         Box(panel.transform, "Brass edge", -133, 0, 2, 120, FocusColor);
         var rect = panel.rectTransform;
@@ -61,7 +83,8 @@ public class SurvivalHud : MonoBehaviour
     {
         for (int i = 0; i < bars.Length; i++)
         {
-            int value = Mathf.RoundToInt(stats.Value((SurvivalStats.Meter)i));
+            var meter = (SurvivalStats.Meter)i;
+            int value = meter == previewMeter ? previewValue : Mathf.RoundToInt(stats.Value(meter));
             if (value == last[i]) continue;
             last[i] = value;
             bars[i].rectTransform.localScale = new Vector3(value / 100f,1,1);
@@ -80,7 +103,7 @@ public class SurvivalHud : MonoBehaviour
         foreach (var mark in marks) mark.color = active ? FocusColor : Color.white;
     }
 
-    TMP_Text Label(Transform parent, string text, float x, float y, float width, TextAlignmentOptions align)
+    internal TMP_Text Label(Transform parent, string text, float x, float y, float width, TextAlignmentOptions align)
     {
         var label = Element<TextMeshProUGUI>(parent, "Label",x,y,width,26);
         label.font = font;
@@ -92,7 +115,7 @@ public class SurvivalHud : MonoBehaviour
         return label;
     }
 
-    static Image Box(Transform parent, string name, float x, float y, float w, float h, Color color)
+    internal static Image Box(Transform parent, string name, float x, float y, float w, float h, Color color)
     {
         var image = Element<Image>(parent,name,x,y,w,h);
         image.color = color;
