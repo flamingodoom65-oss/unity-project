@@ -3,12 +3,15 @@
 Open `Assets/Scenes/Gameplay.unity` to play the campaign prototype. Builds start here.
 The platform and table are temporary. Food and water are single-use in this scene.
 The original `SampleScene` still has the chasing ball and repeatable pickups.
+Both scenes include the session and menus. Check for the day timer in the top right after pressing Play.
 
 ## Controls
 
 Use WASD, mouse look, left Shift to sprint, either Ctrl to crouch, Space to jump and E to interact.
 Esc pauses play and opens the volume, sensitivity and field-of-view controls. Resume to keep
 these preferences between launches. The day timer shows elapsed minutes and seconds.
+In the Unity editor or a development build, F1 opens Run Tools. You can also choose
+Run Tools from the Esc menu if the keyboard or editor intercepts F1.
 Run data stays in memory during the session. There is no disk checkpoint yet.
 
 ## Building another gameplay scene
@@ -35,4 +38,5 @@ affect only the visible meter.
    time stays fixed. Preview thirst at 5 and check the real meter in the panel. Clear the preview.
 5. Eat an apple and restart with the same seed. Check for Day 1, fresh meters and pickups,
    the same seed, one listener, a single HUD and a working cursor.
-6. In SampleScene, check the ball, 1.5-second pickup respawn and original movement.
+6. In SampleScene, repeat the Esc and F1 checks. Also open Run Tools from the pause menu.
+   Check the ball, 1.5-second pickup respawn and original movement.

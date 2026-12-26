@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Only campaign scenes include this root. Never keep references to scene objects here.
+// Both playable scenes have a session root. Never keep references to scene objects here.
 [DefaultExecutionOrder(-500)]
 public sealed class GameSession : MonoBehaviour
 {

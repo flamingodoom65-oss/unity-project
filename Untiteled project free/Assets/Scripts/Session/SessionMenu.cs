@@ -19,10 +19,16 @@ public sealed class SessionMenu : MonoBehaviour
     void Start()
     {
         session = GameSession.Current;
-        if (!session) { enabled = false; return; }
+        if (!session)
+        {
+            Debug.LogError("SessionMenu needs an active Game Session root.", this);
+            enabled = false;
+            return;
+        }
         hud = GetComponent<SurvivalHud>();
+        // Allow pause and run tools even when the camera is outside the player hierarchy.
         world = hud.Stats ? hud.Stats.GetComponentInChildren<Camera>() : null;
-        if (!world) { enabled = false; return; }
+        if (!world) world = Camera.main;
 
         var strip = Box(transform, "Day", -131, -46, 214, 40, new Color(.05f,.04f,.035f,.86f));
         strip.rectTransform.anchorMin = strip.rectTransform.anchorMax = Vector2.one;
@@ -40,7 +46,12 @@ public sealed class SessionMenu : MonoBehaviour
         volume = Setting(root, "MASTER VOLUME", 68, session.Profile.ChangeVolume);
         look = Setting(root, "MOUSE SENSITIVITY", 4, session.Profile.ChangeLook);
         fov = Setting(root, "FIELD OF VIEW", -60, session.Profile.ChangeFov);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        ButtonAt(root, "RESUME  /  ESC", -113, -149, 214, Resume);
+        ButtonAt(root, "RUN TOOLS  /  F1", 113, -149, 214, ShowDeveloperPanel);
+#else
         ButtonAt(root, "RESUME     /     ESC", 0, -149, 440, Resume);
+#endif
         ApplySettings();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         BuildDeveloperPanel();
@@ -59,7 +70,7 @@ public sealed class SessionMenu : MonoBehaviour
         else if (GameInput.DeveloperPressed)
         {
             if (developer.activeInHierarchy) Resume();
-            else { RefreshDeveloperPanel(); Show(developer); }
+            else ShowDeveloperPanel();
         }
 #endif
         var clock = session.Run.Clock;
@@ -137,7 +148,7 @@ public sealed class SessionMenu : MonoBehaviour
     {
         var profile = session.Profile;
         AudioListener.volume = profile.Volume;
-        world.fieldOfView = profile.FieldOfView;
+        if (world) world.fieldOfView = profile.FieldOfView;
         volume.text = $"{Mathf.RoundToInt(profile.Volume * 100)}%";
         look.text = $"{Mathf.RoundToInt(profile.LookScale * 100)}%";
         fov.text = profile.FieldOfView.ToString();
@@ -162,6 +173,12 @@ public sealed class SessionMenu : MonoBehaviour
     GameObject developer;
     TMP_Text timing, meters, preview;
     bool showingPreview;
+
+    void ShowDeveloperPanel()
+    {
+        RefreshDeveloperPanel();
+        Show(developer);
+    }
 
     void BuildDeveloperPanel()
     {

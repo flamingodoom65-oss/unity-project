@@ -35,7 +35,7 @@ public class SurvivalStats : MonoBehaviour
 
     void Update()
     {
-        // The standalone playground has no campaign clock.
+        // Isolated player tests may run without a session clock.
         if (!session) DrainNeeds(Time.deltaTime);
     }
 
