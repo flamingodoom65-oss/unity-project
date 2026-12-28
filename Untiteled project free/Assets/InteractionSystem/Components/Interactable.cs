@@ -36,11 +36,14 @@ public class Interactable : MonoBehaviour, IInteractable
         if (!pickup.enabled) return;
         if (singleUse && GameSession.Current && GameSession.Current.Campaign)
         {
-            GameSession.Current.Run.Home.CollectStarter(Item);
-            gameObject.SetActive(false);
-            return;
+            if (!GameSession.Current.Run.Home.CollectStarter(Item))
+            {
+                gameObject.SetActive(false);
+                return;
+            }
         }
-        user.Restore(meter, amount);
+        else user.Restore(meter, amount);
+
         if (user.TryGetComponent<PlayerSounds>(out var sounds)) sounds.Play(consumeSound);
         if (singleUse) gameObject.SetActive(false);
         else StartCoroutine(Respawn());
