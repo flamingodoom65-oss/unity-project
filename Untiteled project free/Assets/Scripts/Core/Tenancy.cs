@@ -27,7 +27,7 @@ public sealed partial class Household
         {
             // One final warning day for everyone. Friendly tenants get two extra days once.
             EvictionDay=day+1;
-            if(Jobs.Friendly && GraceDay==0)
+            if(FriendlyManager && GraceDay==0)
             {
                 GraceDay=day;
                 EvictionDay+=2;

@@ -13,28 +13,10 @@ public sealed partial class SessionMenu
 
     public void Notebook()
     {
-        ClearPage();
-        if (sounds) sounds.OpenNotebook();
-        var paper = Box(overlay.transform, "Notebook", 0, 0, 560, 700, Color.white);
-        paper.sprite = hud.Art.Get("NotebookPage");
-        if (!paper.sprite) paper.color = new Color(.93f, .84f, .70f);
-        modal = paper.gameObject;
-        notebookPage = paper.rectTransform;
-        Show(modal);
-        FitNotebook();
-
-        // The modal pauses time. Take a fresh reading each time, ignoring F1 previews.
-        var clock = Run.Clock;
-        var home = Run.Home;
-        var stats = Run.Stats;
-        hud.Art.Heading(hud, notebookPage, "JOURNAL", 265, 224);
-        Write($"DAY {clock.Day:00}", -166, 264, 104, 17, RedPen);
-        Write(Minutes(clock.SecondsToday), 166, 264, 104, 17, RedPen);
-        var margin = new Color(.61f, .13f, .09f, .53f);
-        Box(notebookPage, "Margin", -151, 90, 1.5f, 280, margin);
-        Rule(230, margin);
-        Rule(226, margin);
-
+        Sheet("JOURNAL");
+        var clock=Run.Clock;
+        var stats=Run.Stats;
+        var home=Run.Home;
         Vital(Meter.Stamina, 198);
         Vital(Meter.Hunger, 143);
         Vital(Meter.Thirst, 88);
@@ -53,7 +35,34 @@ public sealed partial class SessionMenu
         else
             hud.Art.Stamp(notebookPage, "Divider", 0, -202, 296, 21);
 
-        ButtonAt(notebookPage, "CLOSE    /    E  OR  ESC", 0, -254, 260, Resume);
+        ButtonAt(notebookPage,"PEOPLE",-161,-254,127,Directory);
+        ButtonAt(notebookPage,"CASE FILE",0,-254,176,CaseNotes);
+        ButtonAt(notebookPage,"CLOSE",161,-254,128,Resume);
+    }
+
+    void Sheet(string title)
+    {
+        bool turning=notebookPage;
+        notebookPage=null;
+        ClearPage();
+        if (!turning && sounds) sounds.OpenNotebook();
+        var paper = Box(overlay.transform, "Notebook", 0, 0, 560, 700, Color.white);
+        paper.sprite = hud.Art.Get("NotebookPage");
+        if (!paper.sprite) paper.color = new Color(.93f, .84f, .70f);
+        modal = paper.gameObject;
+        notebookPage = paper.rectTransform;
+        Show(modal);
+        FitNotebook();
+
+        // The modal pauses time. Take a fresh reading each time, ignoring F1 previews.
+        var clock = Run.Clock;
+        hud.Art.Heading(hud, notebookPage, title, 265, 224);
+        Write($"DAY {clock.Day:00}", -166, 264, 104, 17, RedPen);
+        Write(Minutes(clock.SecondsToday), 166, 264, 104, 17, RedPen);
+        var margin = new Color(.61f, .13f, .09f, .53f);
+        if (title=="JOURNAL") Box(notebookPage, "Margin", -151, 90, 1.5f, 280, margin);
+        Rule(230, margin);
+        Rule(226, margin);
     }
 
     void Vital(Meter meter, int y)

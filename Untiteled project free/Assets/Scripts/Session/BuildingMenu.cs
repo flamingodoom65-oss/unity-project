@@ -33,27 +33,42 @@ public sealed partial class SessionMenu
                 break;
             case Station.Mop: WorkAt(TaskSite.Mop); break;
             case Station.Spill: WorkAt(point.Site); break;
-            case Station.Phone: WorkAt(TaskSite.Phone); break;
-            case Station.Parcel: WorkAt(TaskSite.ParcelShelf);
+            case Station.Phone:
+                if(Run.Home.Jobs.Needed(TaskSite.Phone)) WorkAt(TaskSite.Phone);
+                else Dispatch();
                 break;
+            case Station.Parcel: WorkAt(TaskSite.ParcelShelf); break;
             case Station.Exit:
                 Note("FRONT ENTRANCE","The outer lock is stuck again.","For building services, check the noticeboard.","Please keep the stair door clear.");
                 break;
-            case Station.Directory:
-                Note("TENANT GUIDE","4   Iris   /   Tarot      -      3   Apartments",
-                    "2   Darius   /   Dice      -      1   Nadia   /   Groceries","Facing the stairs, left goes up and right goes down.");
+            case Station.Directory: Guide(point.Floor); break;
+            case Station.Keepsake:
+                File.Inspect(who);
+                Note(Neighbourhood.ObjectName(who).ToUpperInvariant(),Neighbourhood.Detail(who),
+                    "Recorded as an observation. Ask "+who+" about it.","The notebook beside your laptop keeps your notes.");
                 break;
-            default:
-                var root = VisitPage(BuildingLife.Name(who).ToUpperInvariant());
-                Line(BuildingLife.Hours(who)+"    /    Now "+Minutes(Run.Clock.SecondsToday),90,true);
-                Line(here ? BuildingLife.Greeting(who,watch) : "No answer. Come back during visiting hours.",35);
-                if (here && point.Kind == Station.Door)
-                    ButtonAt(root,"ACCEPT INVITATION",0,-36,338,()=> { point.Door.OpenInward(); Resume(); });
-                else if(point.Kind == Station.Host && who==Resident.Nadia)
-                    ButtonAt(root,"SHOP",0,-36,326,()=>Groceries());
-                else Line(point.Kind == Station.Dice ? "Two dice lie on a wine-stained square of felt."
-                    : point.Kind == Station.Tarot ? "The backs are worn to pale crescents." : "Visiting hours use the building clock.",-32);
-                ButtonAt(root,"LEAVE   /   E OR ESC",0,-143,338,Resume);
+            case Station.Door:
+                var root = VisitPage(BuildingLife.Name(who).ToUpperInvariant(),468,642);
+                Line(BuildingLife.Hours(who)+"    /    Now "+Minutes(Run.Clock.SecondsToday),106,true);
+                bool refuse=Run.Home.People.Avoids(who);
+                Line(!here ? "No answer. Come back during visiting hours." : refuse ?
+                    Neighbourhood.Line(who,Neighbourhood.Topic.Cold,Day) : Neighbourhood.Welcome(who,Run.Home,Day,watch),57);
+                if (here && !refuse)
+                    ButtonAt(root,"ACCEPT INVITATION",0,-11,338,()=> { point.Door.OpenInward(); Resume(); });
+                else if (Run.Home.Reputation(who)<0) Apology(root,who,-12);
+                else Line("Silence tells me very little.",-13);
+                Line("People keep their own hours. Check the floor guide.",-84);
+                ButtonAt(root,"LEAVE   /   E OR ESC",0,-161,338,Resume);
+                break;
+            case Station.Host:
+                if (BuildingLife.At(who,watch).Visible) Conversation(who);
+                else Resume();
+                break;
+            case Station.Dice:
+            case Station.Tarot:
+                if(here) Conversation(who);
+                else Note(who==Resident.Darius?"DICE":"TAROT",BuildingLife.Hours(who),
+                    "The chair is empty.","The floor guide lists visiting hours.");
                 break;
         }
     }

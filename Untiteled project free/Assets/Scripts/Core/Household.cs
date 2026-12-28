@@ -52,7 +52,7 @@ public sealed partial class Household
     public bool Buy(Supply item, int day) =>
         Purchase((Product)item,1,Destination.Fridge,day,0,out _)==null;
 
-    // Future NPC dialogue and ordinary work share the same daily limits.
+    // Dialogue and ordinary work share the same daily limits.
     public void Contact(Vitals stats, string person, bool friendly)
     {
         HadContact = true;
@@ -66,7 +66,9 @@ public sealed partial class Household
 
     public void StartDay(int day, Vitals stats)
     {
+        NewSocialDay(day);
         Desk.EndDay(day - 1);
+        Case?.Review(Desk.Suspicion,day);
         if (stats != null)
         {
             if (!HadContact) stats.Social = Vitals.Clamp(stats.Social - 3);
@@ -88,7 +90,7 @@ public sealed partial class Household
         if (Jobs==null || !Jobs.Valid() || EvictionDay<0 || PaidRentDay<0 || PaidRentDay>day ||
             GraceDay<0 || GraceDay>day || NoticeRead<0 || NoticeRead>day ||
             (Arrears==0 && EvictionDay!=0) || (Evicted && (Arrears==0 || EvictionDay>day))) return false;
-        if (Desk == null || !Desk.Valid()) return false;
+        if (Desk == null || !Desk.Valid() || People==null || !People.Valid(day,Jobs.Trust)) return false;
         if (Stock == null || !Stock.Valid() || !Stock.ValidOrders(day) || FriendsToday == null || SocialGain < 0 || SocialGain > 6)
             return false;
         if (Cash < 0 || LastRestDay < 0 || LastRestDay > day || NextRent <= day ||

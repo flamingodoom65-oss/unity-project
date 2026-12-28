@@ -42,6 +42,68 @@ Tenement on the apartment wrapper builds the floors in Play Mode. HouseMesh comb
 per room and keeps collision shapes separate. Each flight has one smooth ramp collider. The
 front door uses the imported panel and handle. Its hinge state survives sleep like the others.
 
+## Neighbours and the notebook
+
+Use E on a resident to talk. The building clock runs from 00 to 12. The floor guide by
+each stairwell lists visiting hours. Hosts can also be met outside their rooms.
+
+- Look for Mara with her tote in the hall at 00 and near the street door at 01. At home
+  she sketches and reads. Inspect the open sketchbook on the small table.
+- Victor collects the post at 00. His weather radio lights up from 03 to 08.
+- Alex leaves at 01 and returns through the lobby at 04. His stove runs from 05 to 08.
+- Elena and Luca leave together at 02 and stop for groceries at 05. Luca has family dialogue
+  and a toy train. Only adults can receive roles, give evidence or appear on the board.
+- Nadia, Darius and Iris have activities outside their usual rooms. Use the counter directly
+  for food and water at any time. The parlour tables also let you reach their hosts during business hours.
+
+The notebook beside the laptop opens on Stats. People shows reputation, disposition and
+the current favour. Case File keeps observations, impressions and records on separate pages.
+E and Esc close the whole notebook from any page. Turning pages keeps the clock paused.
+
+### Relationships
+
+Greet someone once a day for +1 trust. Routine contact increases social connection by up to
+6 a day. Friendly chats can also restore 0.5 base sanity per person, up to 2 each day.
+No meaningful contact costs 3 social at midnight. Mood changes during a day. Disposition
+follows trust, with Friendly at +25 and Angry at -25. A five-point margin prevents rapid flips.
+
+Give one item from your pockets per person per day. A favourite adds 10 trust and another
+suitable gift adds 5. The receipt loses that unit. An accepted favour sends you to a specified
+floor guide. Pin the note by the end of tomorrow for +8 trust. Missing the deadline costs 4.
+Prying costs 8 and ends the conversation for the day. An apology repairs up to 5 negative
+trust once a day. An unwelcome visitor can always leave. Passing on an invitation costs nothing.
+
+### Following the missing pass
+
+1. Read Pass Notice on the Floor 1 noticeboard. The register gives two possible signers.
+2. Ask the named witness about the pass from Day 2. A signed copy at the mailboxes from
+   Day 3 works even if the witness refuses to talk. It counts as the same source.
+3. From Day 3, visit the call box opposite Tarot on Floor 4. Finish any active call box job
+   first and interact again. The dispatch recording explains what the pass was for.
+4. Return to Case File in the notebook. Compare the register with the postal seal. Choose
+   a resident or No Resident and confirm, or leave the question open. A wrong report costs
+   15 trust with the person named or the manager for a false clearance. Retry the next day.
+   Solving the case leaves the rest of the run playable.
+
+The district office independently reviews Night Windows activity. Read District Mail at
+the mailboxes. Suspicion thresholds are 25, 50, 75 and 90. Take days off to bring risk down.
+Arrest and ending sequences belong to the later ending phase.
+
+### Replaying cases
+
+The role stream chooses one of seven adults in 85% of runs and the outside desk in 15%.
+The manager is drawn independently and can be the agent. The manager's name is on the rent
+screen. Friendly personal standing or established job trust can earn the one-time rent grace.
+In the editor, Test Hostile on Game Session enables a separate 5% warning trial on new runs.
+It excludes Luca and the agent. Standard play leaves this trial off.
+
+The schedules use short walking routes and timed changes of location between shifts.
+Travel between floors happens offstage. The clock reconstructs each route after a reload.
+Version 2 checkpoints include the household's relationships, favours, case, evidence and
+district mail. Loading a version 1 checkpoint keeps its job trust and draws the case once.
+Use the same seed in F1 to replay a role draw. The Edit Mode suite covers the two fixed
+cases, all adult and manager combinations, no-agent runs and missed interviews.
+
 ## One day in Room 13
 
 1. Aim at the desk or laptop and press E. Sort three parcels by street initial for $16 once
@@ -52,7 +114,7 @@ front door uses the imported panel and handle. Its hinge state survives sleep li
    Wins pay $20 to $100 and add 5 mastery. A day without attempts clears 3 suspicion.
    At 50 mastery recovery doubles. At 80 the specialty shop offers a seven-day privacy
    subscription. At 100 payouts increase by 25%, rounded down to whole dollars.
-   High risk gives warnings. A later investigation system will handle case outcomes.
+   Check District Mail on Floor 1 for investigation notices.
 3. Press E at the fridge. Click an item to see its current benefit. Buy puts one in storage,
    Take moves one to your pockets and Store puts one back. The counter apple counts as
    a healthy meal. The fridge offers single groceries. The shop also takes bulk and mail orders.
@@ -87,7 +149,7 @@ For bulk orders, delivery, returns and non-food items use the ground floor.
 4. I opens Pockets. Other Goods shows consumables and stored supplies. The fictional pill
    replenishes comfort up to 25, with ten active minutes between uses. Cigarettes pause
    passive needs-related sanity drain for one active minute. After ten in a week each
-   extra use costs three sanity. Pet food and gifts are reserves for later milestones.
+   extra use costs three sanity. Offer gifts in conversation. Pet food is reserved for later.
 5. The noticeboard has three jobs. Take one at a time. Check I for your current objective.
    Use E at each target. Unfinished progress survives sleep. Use Drop Job on the board to
    give up an assignment. The next day resets completed jobs. Each pays once per day,
@@ -101,7 +163,7 @@ For bulk orders, delivery, returns and non-food items use the ground floor.
 6. Read Rent at the board or mailboxes. The game reminds you on Days 23 and 29, then
    every 30 days. It collects $300 at the start of Day 30 and every 30 days thereafter.
    When short, earn the difference and use Pay, or let the next rollover retry payment.
-   With manager trust below 25, Day 30 is your final warning and Day 31 is the deadline.
+   Without friendly standing, Day 30 is your final warning and Day 31 is the deadline.
    With Friendly trust, the first shortfall adds two days, moving the deadline to Day 33.
    The warning states the deadline. Sleep can cross it. Eviction ends the tenancy and
    offers a fresh run or quit. It does not replace your previous sleep checkpoint.
@@ -154,7 +216,7 @@ shader to opaque surfaces at runtime. Glass, cutouts and emissive URP materials 
 The bedroom rug and entry mat use soft steps. The kitchen and bathroom use tile steps.
 Bare floors use the original walk and run sounds. The shallow FootstepSurface triggers in
 Floor and ceiling only select clips. Keep their footprints separate when editing the room.
-Player Sounds on the player controls step volume. For the fridge or either door, adjust
+Player Sounds on the player controls step volume. For the fridge or any home door, adjust
 Volume and Range on the corresponding Spatial Sound component before entering Play Mode.
 All of them follow Master Volume and pause with the game.
 

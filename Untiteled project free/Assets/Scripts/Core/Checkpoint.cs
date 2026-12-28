@@ -16,7 +16,7 @@ public sealed class Checkpoint
 
     public Checkpoint(RunState run)
     {
-        Version = 1;
+        Version = 2;
         Seed = run.Seed;
         World = run.Clock.WorldSeconds;
         Active = run.Clock.ActiveSeconds;
@@ -29,10 +29,11 @@ public sealed class Checkpoint
         Home = run.Home;
     }
 
-    public bool Valid() => Version == 1 && DayLength >= 1 && DayLength <= 86400
+    public bool Valid() => (Version == 1 || Version == 2) && DayLength >= 1 && DayLength <= 86400
         && World >= 0 && World / DayLength < 1000000 && Active >= 0 && Active <= World
         && Roles != 0 && Events != 0 && Cosmetics != 0
-        && Stats != null && Stats.Valid() && Home != null && Home.Valid((int)(World / DayLength) + 1);
+        && Stats != null && Stats.Valid() && Home != null && Home.Valid((int)(World / DayLength) + 1)
+        && (Version==1 || Home.Case!=null && Home.Case.Valid((int)(World/DayLength)+1));
 }
 
 public sealed class CheckpointFile
@@ -50,6 +51,13 @@ public sealed class CheckpointFile
             if (!File.Exists(file)) return null;
             using var stream = File.OpenRead(file);
             var data = (Checkpoint)Format.Deserialize(stream);
+            if (data.Version==1 && data.Home?.Jobs?.Trust?.Length==7)
+            {
+                var home=data.Home;
+                Array.Resize(ref home.Jobs.Trust,8);
+                home.People=new Relationships();
+                for(int i=0;i<7;i++) home.ChangeTrust((Resident)i,0);
+            }
             return data.Valid() ? data : null;
         }
         catch (Exception ex) when (ex is IOException || ex is InvalidOperationException ||

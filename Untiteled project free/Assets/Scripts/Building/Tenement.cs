@@ -11,7 +11,12 @@ public sealed partial class Tenement : MonoBehaviour
     const float Rise=5.2f, Height=4.65f;
     const int Plaster=0xb1a78c, Trim=0x433434;
     readonly List<Mesh> batches = new();
-    readonly List<(GameObject figure, Resident who, AudioSource sound, Transform sleeve)> hosts = new();
+    readonly List<Tenant> hosts = new();
+    CapsuleCollider visitor;
+    [SerializeField] AudioClip hallStep, indoorStep;
+    GameObject radioDial, hotPlate;
+    Transform steam;
+    Tenant parentActor;
     readonly List<GameObject> candles = new();
     Material material;
     AudioSource feedback;
@@ -23,6 +28,8 @@ public sealed partial class Tenement : MonoBehaviour
 
     void Awake()
     {
+        var stats=FindFirstObjectByType<SurvivalStats>();
+        if (stats) visitor=stats.GetComponent<CapsuleCollider>();
         material = new Material(finish) { name="Landing paint" };
         feedback=gameObject.AddComponent<AudioSource>();
         feedback.playOnAwake=false;
@@ -101,23 +108,28 @@ public sealed partial class Tenement : MonoBehaviour
         if(now!=previous)
         {
             previous=now;
-            foreach(var host in hosts) host.figure.SetActive(BuildingLife.Here(host.who,now));
             foreach(var flame in candles) flame.SetActive(now>=8);
             material.SetFloat("_Night",now>=8 ? 1:0);
+            radioDial.SetActive(now>=3 && now<8);
+            hotPlate.SetActive(now>=5 && now<8);
+            steam.gameObject.SetActive(hotPlate.activeSelf);
         }
-        foreach(var host in hosts)
+        float time=(float)run.Clock.WorldSeconds;
+        if (steam && steam.gameObject.activeInHierarchy)
         {
-            if(!host.figure.activeInHierarchy) continue;
-            float phase=(float)run.Clock.ActiveSeconds*1.35f+(int)host.who;
-            float lift=host.who==Resident.Nadia ? 22 : 9;
-            host.sleeve.localRotation=Quaternion.Euler(0,0,-23-lift*Mathf.Sin(phase));
+            float drift=Mathf.Sin(time*3f);
+            steam.localPosition=new Vector3(4.41f+drift*.045f,2.4f+drift*.12f,3.75f);
+            steam.localScale=Vector3.one*(.84f+.16f*drift);
         }
+        float fraction=(float)(12*run.Clock.SecondsToday/run.Clock.DayLength-now);
+        foreach(var host in hosts)
+            Position(host,now,fraction,(float)run.Clock.WorldSeconds*1.35f+(int)host.who);
         if(run.Clock.ActiveSeconds<nextSound) return;
         nextSound=run.Clock.ActiveSeconds+3.4;
         beat++;
         foreach(var host in hosts)
         {
-            if(!host.figure.activeInHierarchy || (beat+(int)host.who)%3!=0) continue;
+            if(!host.body.gameObject.activeInHierarchy || (beat+(int)host.who)%3!=0) continue;
             var clip=Accent(host.who);
             if(clip) host.sound.PlayOneShot(clip,.12f);
         }
@@ -176,11 +188,24 @@ public sealed partial class Tenement : MonoBehaviour
             Room(parent,who,z,band);
         }
         var guide=Point(parent,Station.Directory,Resident.Nadia,2.72f,1.26f,20.8f,.16f,2.35f,4.1f);
+        guide.Node.GetComponent<LandingPoint>().Floor=level;
         guide.Box(0,1.18f,0,.14f,2.36f,4.1f,Trim);
         string[] labels={"1 SHOP MAIL","2 DICE","3 HOME","4 TAROT"};
         for(int i=0;i<4;i++)guide.Sign(labels[i],.1f,.42f+.5f*i,0,.071f,East,i+1==level?0xff963a:Cream);
         Finish(guide);
         if(level!=1) hall.Sign("F"+level,6.05f,3.36f,-11.96f,.21f,North);
+        if(level==3)
+        {
+            // The unfashionable fern that keeps turning up in Mara's drawings.
+            hall.Box(3.21f,.54f,-9.6f,.87f,1.08f,.87f,0x964a34,Grain,true,1.24f);
+            hall.Box(3.21f,1.05f,-9.6f,1.14f,.15f,1.14f,0xb17444);
+            for (int j=-2;j<=2;j++)
+            {
+                float h=1.27f-.27f*Mathf.Abs(j);
+                hall.Box(3.21f,1.11f+h/2,-9.6f+j*.225f,.39f,h,.26f,0x637441,Grain,false,.27f);
+                hall.Box(3.47f,1.04f+h/2,-9.6f+j*.225f,.23f,h*.77f,.21f,0x3f582b,Grain,false,.19f);
+            }
+        }
         if(level==1) Lobby(parent);
         Fixtures(parent,level);
         Finish(hall);

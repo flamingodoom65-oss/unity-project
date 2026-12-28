@@ -1,11 +1,12 @@
 using UnityEngine;
 
-public enum Station { Host, Door, Directory, Mail, Board, Counter, Dice, Tarot, Exit, Mop, Spill, Parcel, Phone }
+public enum Station { Host, Door, Directory, Mail, Board, Counter, Dice, Tarot, Exit, Mop, Spill, Parcel, Phone, Keepsake }
 
 public sealed class LandingPoint : MonoBehaviour, IInteractable
 {
     internal Station Kind;
     internal TaskSite Site;
+    internal int Floor;
     internal Resident Person;
     internal Tenement Building;
     internal NeighbourDoor Door;
@@ -14,6 +15,7 @@ public sealed class LandingPoint : MonoBehaviour, IInteractable
     {
         Station.Host => "Talk to " + (Person == Resident.Elena ? "Elena" : Person.ToString()),
         Station.Door => Door.Prompt,
+        Station.Keepsake => "Look at " + Neighbourhood.ObjectName(Person),
         Station.Board => "Building notices",
         Station.Mail => "Check mail",
         Station.Mop => "Take mop",

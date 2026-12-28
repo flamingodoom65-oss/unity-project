@@ -9,7 +9,7 @@ public sealed class Errands
     public Job Active;
     public int Steps, PaidToday;
     public double Started, LastDuration;
-    public int[] Trust = new int[7];
+    public int[] Trust = new int[8];
     public int ManagerTrust;
     public bool Friendly => ManagerTrust>=25;
 
@@ -68,9 +68,9 @@ public sealed class Errands
         PaidToday|=1<<(int)job;
         LastDuration=Math.Max(0,run.Clock.ActiveSeconds-Started);
         var person=job==Job.Cleaning?Resident.Nadia:job==Job.Delivery?Resident.Darius:Resident.Iris;
-        Trust[(int)person]=Math.Min(100,Trust[(int)person]+8);
+        run.Home.ChangeTrust(person,8);
         ManagerTrust=Math.Min(100,ManagerTrust+8);
-        run.Home.Contact(run.Stats,person.ToString(),Trust[(int)person]>=25);
+        run.Home.SocialContact(person,run.Stats);
         Cancel();
         return $"Paid ${Pay(job)}   /   {person} +8   /   {Math.Ceiling(LastDuration)}s active";
     }
@@ -79,7 +79,7 @@ public sealed class Errands
     {
         if((uint)Active>3 || (PaidToday&~14)!=0 || Done(Active) ||
             !(Started>=0 && Started<double.PositiveInfinity && LastDuration>=0 && LastDuration<double.PositiveInfinity) ||
-            Trust==null || Trust.Length!=7 || ManagerTrust<0 || ManagerTrust>100) return false;
+            Trust==null || Trust.Length!=8 || ManagerTrust<0 || ManagerTrust>100) return false;
         foreach(int n in Trust) if(n< -100 || n>100) return false;
         return Active switch
         {

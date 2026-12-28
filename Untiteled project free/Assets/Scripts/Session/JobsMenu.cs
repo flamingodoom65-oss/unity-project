@@ -20,7 +20,10 @@ public sealed partial class SessionMenu
             string label=Errands.Name(job)+"   /   "+(jobs.Done(job)?"PAID TODAY":jobs.Active==job?"IN PROGRESS":$"+${Errands.Pay(job)}");
             ButtonAt(root,label,0,55-55*(i-1),518,()=>Brief(job));
         }
-        Line($"Manager trust  {jobs.ManagerTrust}    /    "+(jobs.Friendly?"Friendly":"Friendly at 25")+"    /    +8 per job",-107);
+        Line($"Manager  {Run.Home.Case.Manager}    /    Trust  {jobs.ManagerTrust}    /    "+
+            (Run.Home.FriendlyManager?"Friendly":"Friendly at 25")+"    /    +8 per job",-104);
+        ButtonAt(root,"PASS NOTICE",-133,-152,242,Permit);
+        ButtonAt(root,"FLOOR GUIDE",133,-152,242,()=>Guide(1));
         ButtonAt(root,"RENT",-133,-202,242,()=>Bill());
         ButtonAt(root,"CLOSE   /   E OR ESC",133,-202,242,Resume);
     }

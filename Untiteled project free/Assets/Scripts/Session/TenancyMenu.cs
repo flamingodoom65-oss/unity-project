@@ -77,8 +77,8 @@ public sealed partial class SessionMenu
             home.PaidRentDay==day ? "Payment recorded in your ledger." : "Automatic payment at the start of the due day.";
         Line(detail,39,late);
         Line(home.GraceDay>0 ? $"One-time extension granted on Day {home.GraceDay}." :
-            home.Jobs.Friendly ? "Friendly manager. Two extra days if you fall short." :
-            $"Manager trust   {home.Jobs.ManagerTrust} / 25   -   Complete building jobs.",-7);
+            home.FriendlyManager ? $"Manager {home.Case.Manager} grants two extra days once." :
+            $"Manager {home.Case.Manager}   /   Trust {home.Jobs.ManagerTrust} of 25   /   Complete jobs.",-7);
         Line(notice,-51,true);
         if(late) ButtonAt(root,$"PAY   /   ${home.Arrears}",0,-104,332,()=>
             Bill(home.PayRent(day)?"Paid. You can stay.":"Not enough cash. Try the jobs board."));

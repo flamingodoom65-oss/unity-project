@@ -65,7 +65,13 @@ public sealed partial class SessionMenu
         if(offset>0)ButtonAt(root,"NEWER",-209,-142,162,()=>Receipts(mail,offset-5));
         if(offset+5<list.Count)ButtonAt(root,"OLDER",209,-142,162,()=>Receipts(mail,offset+5));
         ButtonAt(root,mail?"RENT":"SHOP",0,-142,192,()=> { if(mail) Bill(); else Groceries(); });
-        ButtonAt(root,"CLOSE   /   E OR ESC",0,-224,352,Resume);
+        if(mail)
+        {
+            ButtonAt(root,"SIGNED COPY",-207,-219,172,Archive);
+            ButtonAt(root,File.ReviewLevel!=File.ReadLevel?"NEW DISTRICT MAIL":"DISTRICT MAIL",0,-219,210,Office);
+            ButtonAt(root,"CLOSE",207,-219,172,Resume);
+        }
+        else ButtonAt(root,"CLOSE   /   E OR ESC",0,-224,352,Resume);
     }
 
     void ReceiptPage(Receipt receipt,bool mail,string notice="",bool returning=false)
@@ -115,7 +121,7 @@ public sealed partial class SessionMenu
             string label=goods.Name+"   x"+stock.InBag(item);
             if(i<2)
                 ButtonAt(root,"USE   /   "+label,0,y,486,()=>OtherItems(stock.UseExtra(item,Run.Stats)));
-            else Line(label+"   /   kept for later",y);
+            else Line(label+(item==Product.Gift?"   /   offer in conversation":"   /   kept for later"),y);
         }
         var stats=Run.Stats;
         Line($"This week   {stock.SmokedThisWeek}/10    /    Drain pause   {Math.Ceiling(stats.PauseDrain)}s    /    Pill wait   {Math.Ceiling(stats.DoseCooldown)}s",-99);

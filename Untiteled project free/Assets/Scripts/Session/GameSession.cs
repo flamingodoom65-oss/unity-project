@@ -12,6 +12,10 @@ public sealed class GameSession : MonoBehaviour
     [SerializeField, Min(1)] float secondsPerDay = 720f;
     [SerializeField, Min(0), Tooltip("Zero picks a random seed for each new run.")]
     int fixedSeed;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    [SerializeField, Tooltip("Test the optional 5% adult hostility warning on new seeds.")]
+    bool testHostile;
+#endif
 
     public static GameSession Current { get; private set; }
     public string WakeMessage { get; set; }
@@ -42,7 +46,11 @@ public sealed class GameSession : MonoBehaviour
     RunState NewRun(int seed)
     {
         if (seed == 0) seed = new System.Random().Next(1, int.MaxValue);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        return new RunState(seed, Mathf.Max(1f, secondsPerDay), testHostile);
+#else
         return new RunState(seed, Mathf.Max(1f, secondsPerDay));
+#endif
     }
 
     void Update()

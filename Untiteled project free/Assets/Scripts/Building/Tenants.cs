@@ -3,10 +3,20 @@ using static HouseMesh;
 
 public sealed partial class Tenement
 {
-    void Portrait(Transform parent,Resident who,float x,float z,int coat)
+    void Portrait(Transform room,Resident who,int coat)
     {
         bool old=who==Resident.Victor, iris=who==Resident.Iris, dealer=who==Resident.Darius;
-        var body=Point(parent,Station.Host,who,x,0,z,.77f,3.04f,1.05f);
+        var body=Point(transform,Station.Host,who,0,0,0,.77f,3.04f,1.05f);
+        var actor=new Tenant { who=who, body=body.Node.transform, centre=room.localPosition.z,
+            room=room, bounds=body.Node.GetComponent<BoxCollider>() };
+        if (who==Resident.Luca)
+        {
+            actor.body.localScale=Vector3.one*.64f;
+            body.Box(.36f,1.98f,0,.42f,1.02f,.82f,0x23666a);
+            body.Box(.56f,1.85f,0,.17f,.44f,.67f,0xb86532);
+            body.Box(-.13f,3.16f,0,.91f,.17f,.75f,0xa54a32);
+            body.Box(.03f,3.28f,0,.67f,.23f,.65f,0xb15536,0,false,.77f);
+        }
         const int boots=0x2d2525;
         int skin=who==Resident.Alex || who==Resident.Nadia ? 0xb47c59 : 0xd7a079;
         int hair=old?0xbbb2a4:who==Resident.Mara?0x743c26:Ink;
@@ -22,8 +32,12 @@ public sealed partial class Tenement
         for(int side=-1;side<=1;side+=2)
         {
             float s=side*.22f;
-            body.Box(-.09f,.105f,s,.62f,.21f,.31f,boots);
-            body.Box(0,.84f,s,.38f,1.36f,.3f,0x35323b,0,false,1.34f);
+            var leg=new HouseMesh(actor.body,"Leg",0,1.49f,s);
+            leg.Box(-.09f,-1.385f,0,.62f,.21f,.31f,boots);
+            leg.Box(0,-.65f,0,.38f,1.36f,.3f,0x35323b,0,false,1.34f);
+            Finish(leg);
+            if(side<0)actor.left=leg.Node.transform;
+            else actor.right=leg.Node.transform;
             if(side>0) continue;
             body.Box(0,1.92f,side*width*.58f,.33f,.92f,.26f,coat,0,false,1.19f);
             body.Box(-.08f,1.38f,side*width*.58f,.27f,.32f,.2f,skin,0,false,.86f);
@@ -76,7 +90,11 @@ public sealed partial class Tenement
         source.playOnAwake=false; source.spatialBlend=1; source.rolloffMode=AudioRolloffMode.Linear;
         source.minDistance=1;source.maxDistance=5.1f;
         source.pitch=.84f+.053f*(int)who;
-        hosts.Add((body.Node,who,source,arm.Node.transform));
+        actor.sound=source;
+        actor.sleeve=arm.Node.transform;
+        actor.carry=Belongings(actor.sleeve,who);
+        if(who==Resident.Elena)parentActor=actor;
+        hosts.Add(actor);
         Finish(body);
     }
 }

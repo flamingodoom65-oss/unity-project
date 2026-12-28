@@ -30,7 +30,7 @@ public sealed class RunState
     public Vitals Stats { get; private set; }
     public Household Home { get; private set; } = new Household();
 
-    public RunState(int seed, double dayLength = 720)
+    public RunState(int seed, double dayLength = 720, bool testHostile = false)
     {
         Seed = seed;
         Clock = new RunClock(dayLength);
@@ -39,6 +39,7 @@ public sealed class RunState
         Events = new RunRandom((uint)seeds.Next());
         Cosmetics = new RunRandom((uint)seeds.Next());
         Work = new RunRandom((uint)seeds.Next());
+        Home.Case=CaseFile.Draw(Roles,testHostile);
         Clock.DayStarted += day => Home.StartDay(day, Stats);
     }
 
@@ -50,6 +51,12 @@ public sealed class RunState
         Cosmetics = new RunRandom(data.Cosmetics);
         if (data.Work != 0) Work = new RunRandom(data.Work);
         Home = data.Home;
+        if (data.Version==1)
+        {
+            // Legacy runs never drew roles. Continue their recorded stream exactly once.
+            Home.Case=CaseFile.Draw(Roles);
+            Home.Case.Review(Home.Desk.Suspicion,Clock.Day);
+        }
         // A pre-building checkpoint may carry debt without a deadline.
         if (Home.Arrears>0 && Home.EvictionDay==0)
         {

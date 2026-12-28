@@ -61,6 +61,7 @@ public sealed class Desk
         if (!Specialist || Private(day) || !home.Post(day,-120,"Privacy service")) return false;
         PrivacyUntil = day + 7;
         Suspicion = Math.Min(100, Suspicion + 5);
+        home.Case?.Review(Suspicion,day);
         return true;
     }
 
@@ -76,6 +77,7 @@ public sealed class Desk
     public WindowBoard Begin(RunState run)
     {
         Suspicion = Math.Min(100, Suspicion + NextRisk(run.Clock.Day));
+        run.Home.Case.Review(Suspicion,run.Clock.Day);
         Attempts++;
         return board = new WindowBoard(run.Work);
     }

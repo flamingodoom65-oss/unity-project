@@ -28,7 +28,7 @@ public readonly struct Goods
             Product.Cigarettes => new Goods("Cigarettes",6,"Pause passive drain for 60s. After 10/week lose 3 sanity."),
             Product.Tablets => new Goods("Fictional pills",45,"6 doses. +25 comfort, 10 active minutes between uses.",6),
             Product.PetFood => new Goods("Pet food",8,"Sealed tin. Reserve for a pet. No human food value."),
-            Product.Gift => new Goods("Wrapped gift",10,"A box of biscuits. No automatic trust gain."),
+            Product.Gift => new Goods("Wrapped gift",10,"Biscuits. Offer one gift per person per day."),
             _ => throw new ArgumentOutOfRangeException(nameof(item))
         };
     }

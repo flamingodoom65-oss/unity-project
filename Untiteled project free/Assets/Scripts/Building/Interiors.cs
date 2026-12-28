@@ -33,10 +33,17 @@ public sealed partial class Tenement
         else if(who==Resident.Nadia) ShopRoom(room);
         else Parlour(room,who==Resident.Darius);
         Finish(room);
-        Portrait(root,who,flat?5.15f:6.25f,flat?-.85f:0,accent);
+        Portrait(root,who,accent);
+        if(who==Resident.Elena)Portrait(root,Resident.Luca,0x427e89);
+        if(flat)
+        {
+            bool pot=who==Resident.Alex;
+            Point(root,Station.Keepsake,who,pot?4.41f:6.84f,1.38f,pot?3.75f:1.36f,
+                pot?1:1.42f,who==Resident.Victor?1.12f:pot?.87f:.54f,1.31f);
+        }
     }
 
-    static void Apartment(HouseMesh r,Resident who,int accent)
+    void Apartment(HouseMesh r,Resident who,int accent)
     {
         // Repeated plan: sleeping alcove left, galley right, sitting area at the window.
         r.Box(1.37f,1.68f,-3.22f,2.34f,3.36f,1.8f,Wood,Grain,true);
@@ -61,6 +68,9 @@ public sealed partial class Tenement
                 }
                 r.Box(6.78f,1.43f,1.33f,1.19f,.12f,.88f,Cream);
                 r.Box(6.79f,1.5f,1.33f,.05f,.04f,.89f,Ink);
+                for(int j=-2;j<=2;j++)
+                    r.Box(6.52f,1.496f,1.29f+j*.11f,.32f-.07f*Mathf.Abs(j),.014f,.045f,0x557043);
+                r.Box(7.14f,1.5f,1.33f,.037f,.045f,.74f,0xaa6731);
                 break;
             case Resident.Elena:
                 for(int i=0;i<3;i++)
@@ -78,12 +88,28 @@ public sealed partial class Tenement
                 for(int i=0;i<7;i++) r.Box(6.57f,1.87f,1.08f+i*.12f,.05f,.68f,.057f,Brass);
                 r.Box(6.53f,2.11f,1.9f,.09f,.15f,.15f,Cream);
                 r.Box(6.92f,2.93f,1.83f,.022f,1.25f,.022f,Ink);
+                var dial=new HouseMesh(r.Node.transform,"Weather band",6.53f,1.73f,1.92f);
+                dial.Box(0,0,0,.06f,.12f,.29f,0xffbb5b,Glow);
+                Finish(dial);
+                radioDial=dial.Node;
                 for(int i=0;i<7;i++)r.Box(4.17f+.04f*(i%3),1.48f+i*.067f,3.65f,1.26f,.06f,.76f,Plaster);
                 break;
             default:
                 r.Box(4.84f,1.49f,3.72f,1.95f,.09f,1.15f,Ink);
                 r.Box(4.41f,1.79f,3.75f,.76f,.56f,.76f,0x738286,0,false,.93f);
                 r.Box(4.41f,2.12f,3.75f,.84f,.12f,.84f,Ink);
+                r.Box(4.41f,2.22f,3.75f,.24f,.1f,.19f,Wood);
+                r.Box(4.41f,3.27f,4.27f,.76f,.48f,.18f,Ink);
+                var timer=new HouseMesh(r.Node.transform,"Timer lamp");
+                timer.Box(4.41f,3.27f,4.16f,.56f,.31f,.07f,0xffac58,Glow);
+                timer.Box(4.41f,1.56f,3.75f,.91f,.048f,.91f,0xcf461b,Glow);
+                Finish(timer);
+                hotPlate=timer.Node;
+                var wisps=new HouseMesh(r.Node.transform,"Simmer");
+                for(int j=0;j<3;j++)
+                    wisps.Box(.19f*(j-1),.18f*j,0,.044f,.19f,.04f,0xb7b2a1,0,false,.46f);
+                Finish(wisps);
+                steam=wisps.Node.transform;
                 r.Box(6.83f,1.81f,1.37f,.56f,.83f,1.21f,Ink,Grain);
                 r.Box(6.83f,2.26f,1.37f,.12f,.19f,.48f,Brass);
                 break;

@@ -2742,6 +2742,8 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Tenement
   finish: {fileID: 4800000, guid: d52d7ca317c853fd9fdca6455c5a0ce7, type: 3}
+  hallStep: {fileID: 8300000, guid: bda9fc8e3813561abb4e2ea105c6d572, type: 3}
+  indoorStep: {fileID: 8300000, guid: 23c5c8e8419f5592a5f8ecd5b7cf2473, type: 3}
   doorKnock: {fileID: 8300000, guid: 2eac47ee0a354a82a2eae4d5329f4dae, type: 3}
   latch: {fileID: 8300000, guid: e6fea93804ba53a3b07f82764229c065, type: 3}
   paper: {fileID: 8300000, guid: 18c0f76184b15b8188fee7820dbacb5b, type: 3}
