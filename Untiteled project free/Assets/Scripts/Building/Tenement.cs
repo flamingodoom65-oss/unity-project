@@ -10,10 +10,12 @@ public sealed partial class Tenement : MonoBehaviour
     const float Rise=5.2f, Height=4.65f;
     const int Plaster=0xb1a78c, Trim=0x433434;
     readonly List<Mesh> batches = new();
-    readonly List<(GameObject figure, Resident who, AudioSource sound)> hosts = new();
+    readonly List<(GameObject figure, Resident who, AudioSource sound, Transform sleeve)> hosts = new();
     readonly List<GameObject> candles = new();
     Material material;
     AudioSource feedback;
+    Transform receiptTape;
+    float printTime;
     int previous=-1;
     double nextSound;
     int beat;
@@ -23,6 +25,7 @@ public sealed partial class Tenement : MonoBehaviour
         material = new Material(finish) { name="Landing paint" };
         feedback=gameObject.AddComponent<AudioSource>();
         feedback.playOnAwake=false;
+        feedback.ignoreListenerPause=true;
         for(int level=1;level<=4;level++) Landing(level);
         Stairs();
     }
@@ -44,17 +47,21 @@ public sealed partial class Tenement : MonoBehaviour
         return part;
     }
 
+    public void SetVolume(float volume) => feedback.volume=volume;
+
     public void Play(Station kind,Resident who)
     {
+        if(kind==Station.Counter && receiptTape) printTime=.48f;
         var sound=kind switch
         {
             Station.Door or Station.Exit or Station.Mail => latch,
-            Station.Counter => click,
-            Station.Dice => parcel,
+            Station.Counter or Station.Phone => click,
+            Station.Mop or Station.Spill => cloth,
+            Station.Parcel or Station.Dice => parcel,
             Station.Host => Accent(who),
             _ => paper
         };
-        if(sound) { feedback.ignoreListenerPause=true; feedback.PlayOneShot(sound,.17f); }
+        if(sound) feedback.PlayOneShot(sound,.45f);
     }
 
     AudioClip Accent(Resident who) => who switch
@@ -68,9 +75,15 @@ public sealed partial class Tenement : MonoBehaviour
 
     void Update()
     {
+        if(printTime>0 && receiptTape)
+        {
+            printTime=Mathf.Max(0,printTime-Time.unscaledDeltaTime);
+            receiptTape.localPosition=new Vector3(-.25f,2.1f+.34f*Mathf.Sin(printTime*6.545f),1.34f);
+        }
         if(!GameSession.Current) return;
         var run=GameSession.Current.Run;
         if(run.Paused) return;
+        UpdateTasks(run);
         int now=BuildingLife.Watch(run.Clock);
         if(now!=previous)
         {
@@ -78,6 +91,13 @@ public sealed partial class Tenement : MonoBehaviour
             foreach(var host in hosts) host.figure.SetActive(BuildingLife.Here(host.who,now));
             foreach(var flame in candles) flame.SetActive(now>=8);
             material.SetFloat("_Night",now>=8 ? 1:0);
+        }
+        foreach(var host in hosts)
+        {
+            if(!host.figure.activeInHierarchy) continue;
+            float phase=(float)run.Clock.ActiveSeconds*1.35f+(int)host.who;
+            float lift=host.who==Resident.Nadia ? 22 : 9;
+            host.sleeve.localRotation=Quaternion.Euler(0,0,-23-lift*Mathf.Sin(phase));
         }
         if(run.Clock.ActiveSeconds<nextSound) return;
         nextSound=run.Clock.ActiveSeconds+3.4;
@@ -157,6 +177,7 @@ public sealed partial class Tenement : MonoBehaviour
         Finish(guide);
         if(level!=1) hall.Sign("F"+level,6.05f,3.36f,-11.96f,.21f,North);
         if(level==1) Lobby(parent);
+        Fixtures(parent,level);
         Finish(hall);
     }
 

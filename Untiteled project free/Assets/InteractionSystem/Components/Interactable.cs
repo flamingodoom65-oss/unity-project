@@ -11,7 +11,8 @@ public class Interactable : MonoBehaviour, IInteractable
     [SerializeField, Min(0)] float respawnDelay = 1.5f;
     [SerializeField] AudioClip consumeSound;
     Supply Item => meter == SurvivalStats.Meter.Thirst ? Supply.Water : Supply.Healthy;
-    public string Prompt => !singleUse ? prompt : Item == Supply.Water ? "Take water" : "Take apple";
+    public string Prompt => !singleUse ? prompt :
+        GameSession.Current && GameSession.Current.Run.Home.Stock.Count>=Supplies.BagLimit ? "Pockets full" : Item == Supply.Water ? "Take water" : "Take apple";
 
     MeshRenderer visual;
     BoxCollider pickup;
@@ -37,7 +38,9 @@ public class Interactable : MonoBehaviour, IInteractable
         user.TryGetComponent<PlayerSounds>(out var sounds);
         if (singleUse && GameSession.Current && GameSession.Current.Campaign)
         {
-            if (GameSession.Current.Run.Home.CollectStarter(Item) && sounds)
+            var home = GameSession.Current.Run.Home;
+            if (home.Stock.Count>=Supplies.BagLimit && !home.Changed(PickupId)) return;
+            if (home.CollectStarter(Item) && sounds)
                 sounds.Pickup(Item);
             gameObject.SetActive(false);
             return;

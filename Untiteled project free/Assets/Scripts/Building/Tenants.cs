@@ -11,11 +11,20 @@ public sealed partial class Tenement
         int skin=who==Resident.Alex || who==Resident.Nadia ? 0xb47c59 : 0xd7a079;
         int hair=old?0xbbb2a4:who==Resident.Mara?0x743c26:Ink;
         float width=dealer?1.06f:.9f;
+        body.Box(0,.034f,0,.92f,.01f,1.08f,0x382d2a);
+        var arm=new HouseMesh(body.Node.transform,"Sleeve",0,2.38f,width*.58f);
+        arm.Box(0,-.46f,0,.33f,.92f,.26f,coat,0,false,1.19f);
+        arm.Box(-.08f,-1,0,.27f,.32f,.2f,skin,0,false,.86f);
+        if(iris || who==Resident.Mara || who==Resident.Nadia)
+            arm.Box(-.23f,-.89f,0,.045f,.46f,.34f,Cream);
+        if(dealer)arm.Box(-.24f,-.96f,0,.17f,.17f,.17f,Cream);
+        Finish(arm);
         for(int side=-1;side<=1;side+=2)
         {
             float s=side*.22f;
             body.Box(-.09f,.105f,s,.62f,.21f,.31f,boots);
             body.Box(0,.84f,s,.38f,1.36f,.3f,0x35323b,0,false,1.34f);
+            if(side>0) continue;
             body.Box(0,1.92f,side*width*.58f,.33f,.92f,.26f,coat,0,false,1.19f);
             body.Box(-.08f,1.38f,side*width*.58f,.27f,.32f,.2f,skin,0,false,.86f);
         }
@@ -44,15 +53,30 @@ public sealed partial class Tenement
             body.Box(-.425f,1.49f,0,.03f,.32f,.54f,Wood);
             body.Box(.27f,3.15f,0,.34f,.31f,.38f,hair);
         }
+        if(iris)
+        {
+            for(int i=-1;i<=1;i+=2)
+            {
+                body.Box(-.04f,2.75f,.334f*i,.58f,1.03f,.16f,Ink,0,false,.74f);
+                body.Box(-.34f,2.67f,.33f*i,.061f,.19f,.062f,Brass);
+            }
+            body.Box(.03f,3.257f,0,.68f,.18f,.76f,0x431d39,0,false,.69f);
+            body.Box(-.347f,3.10f,0,.04f,.086f,.63f,Brass);
+        }
         if(dealer)
+        {
+            body.Box(-.3f,2.56f,0,.28f,.21f,.54f,Ink,0,false,1.13f);
+            body.Box(-.369f,2.73f,0,.069f,.05f,.31f,Ink);
+            body.Box(.045f,3.256f,0,.54f,.16f,.56f,Ink,0,false,.63f);
             for(int j=0;j<4;j++)body.Box(-.386f,1.71f+.17f*j,0,.04f,.061f,.9f,Brass);
+        }
         if(who==Resident.Alex)body.Box(-.387f,2,0,.053f,.84f,.105f,Ink);
         if(old)body.Box(-.281f,2.56f,0,.18f,.24f,.41f,hair,0,false,1.24f);
         var source=body.Node.AddComponent<AudioSource>();
         source.playOnAwake=false; source.spatialBlend=1; source.rolloffMode=AudioRolloffMode.Linear;
         source.minDistance=1;source.maxDistance=5.1f;
         source.pitch=.84f+.053f*(int)who;
-        hosts.Add((body.Node,who,source));
+        hosts.Add((body.Node,who,source,arm.Node.transform));
         Finish(body);
     }
 }

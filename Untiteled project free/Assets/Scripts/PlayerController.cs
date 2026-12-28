@@ -143,7 +143,8 @@ public class PlayerController : MonoBehaviour
             Vector3 normal = hit.GetContact(i).normal;
             if (normal.y > GroundNormal)
             {
-                if (body.linearVelocity.y <= .1f)
+                // Climbing a flight has upward speed even with both feet on the ramp.
+                if (Vector3.Dot(body.linearVelocity, normal) <= .1f)
                 {
                     groundedUntil = Time.time + Grace;
                     onFloor = true;

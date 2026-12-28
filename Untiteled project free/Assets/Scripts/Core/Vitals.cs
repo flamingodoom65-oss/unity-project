@@ -4,7 +4,7 @@ using System;
 public sealed class Vitals
 {
     public double Stamina, Hunger, Thirst, Sanity = 100, Comfort, Social = 50;
-    public double LockSeconds, SprintSeconds;
+    public double LockSeconds, SprintSeconds, PauseDrain, DoseCooldown;
     public bool PoorSleep;
     public const int Warning = 35, Critical = 10;
     public double EffectiveSanity => Clamp(Sanity + Comfort);
@@ -15,6 +15,7 @@ public sealed class Vitals
     public bool Valid() => Stamina == Clamp(Stamina) && Hunger == Clamp(Hunger)
         && Thirst == Clamp(Thirst) && Sanity == Clamp(Sanity) && Social == Clamp(Social)
         && Comfort >= 0 && Comfort <= 25 && LockSeconds >= 0 && LockSeconds <= 20
+        && PauseDrain>=0 && PauseDrain<=60 && DoseCooldown>=0 && DoseCooldown<=600
         && SprintSeconds >= 0 && SprintSeconds < 2;
 
     public Vitals(float stamina, float hunger, float thirst)
@@ -38,6 +39,13 @@ public sealed class Vitals
         if (dt <= 0) return;
         double pressure = CriticalTime(Hunger, hungerRate, dt) * .5
                         + CriticalTime(Thirst, thirstRate, dt);
+        if(PauseDrain>0)
+        {
+            double covered=Math.Min(dt,PauseDrain);
+            pressure-=CriticalTime(Hunger,hungerRate,covered)*.5+CriticalTime(Thirst,thirstRate,covered);
+            PauseDrain-=covered;
+        }
+        DoseCooldown=Math.Max(0,DoseCooldown-dt);
         Sanity = Clamp(Sanity - pressure * SleepModifier / 60);
         Hunger = Clamp(Hunger - hungerRate * dt);
         Thirst = Clamp(Thirst - thirstRate * dt);

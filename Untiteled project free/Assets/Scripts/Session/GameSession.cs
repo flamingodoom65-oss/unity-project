@@ -80,6 +80,8 @@ public sealed class GameSession : MonoBehaviour
     public void Restart(int seed) => Wake(NewRun(seed), "");
 #endif
 
+    public void NewTenancy() => Wake(NewRun(0), "");
+
     public void Wake(RunState next, string message)
     {
         SetPaused(false);

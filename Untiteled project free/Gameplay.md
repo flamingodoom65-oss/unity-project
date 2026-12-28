@@ -54,7 +54,7 @@ front door uses the imported panel and handle. Its hinge state survives sleep li
    High risk gives warnings. A later investigation system will handle case outcomes.
 3. Press E at the fridge. Click an item to see its current benefit. Buy puts one in storage,
    Take moves one to your pockets and Store puts one back. The counter apple counts as
-   a healthy meal. The fridge offers supplies until the downstairs shop is available.
+   a healthy meal. The fridge offers single groceries. The shop also takes bulk and mail orders.
 4. The day lasts 12 minutes. Press E at the bed and select 3 to 6 minutes. Check the
    wake day and time before confirming. Sleep skips world time without ticking active
    needs. It refills stamina. With both hunger and thirst at least 10 it restores up to 2
@@ -62,8 +62,63 @@ front door uses the imported panel and handle. Its hinge state survives sleep li
 5. Sleep saves the resulting wake-up in room13.xml in Application.persistentDataPath.
    A validated replacement keeps the previous checkpoint in room13.xml.bak. Continue
    tries the backup if needed. Quitting discards changes made since the last sleep.
-   Rent of $300 is due every 30 days starting on Day 30. Unpaid rent carries forward.
-   The game retries payment at the next day change.
+   Rent of $300 is due every 30 days starting on Day 30. Watch the deadline on unpaid bills.
+   Pay at the board, or the game retries payment on the next day change.
+
+## Shopping, jobs and rent
+
+The shop counter across from the ground-floor noticeboard works with E even when Nadia
+is away. Look down at the register or ask Nadia. Other Goods lists limited stock, refreshed
+daily. Food and water never sell out. The apartment fridge still offers one-unit purchases.
+For bulk orders, delivery, returns and non-food items use the ground floor.
+
+1. Select an item and adjust quantity from 1 to 5. Carry Now checks pocket space before
+   charging. Mailbox reserves a parcel for 60 world seconds, including time spent asleep.
+   Use Cancel or E before confirming to leave the order unpaid. Each order has its own receipt.
+2. Watch for the delivery notice. The brass mailbox bank is on the wall between the board
+   and the street door. Select a receipt and Collect. The post holds eight pending parcels.
+   Uncollected parcels stay there across sleep and reload. Free up space or request a refund.
+   Pockets hold 24 units including non-food goods. The fridge holds 36 food and drink units.
+3. Open Receipts at the shop to return unused items. Refunds include matching stock in the
+   fridge and cancel pending parcels. Confirm the amount. Partial use of a bulk purchase
+   reduces its refund. An opened six-dose box is no longer returnable. The computer ledger
+   records income, purchases, collections, refunds and rent.
+4. I opens Pockets. Other Goods shows consumables and stored supplies. The fictional pill
+   replenishes comfort up to 25, with ten active minutes between uses. Cigarettes pause
+   passive needs-related sanity drain for one active minute. After ten in a week each
+   extra use costs three sanity. Pet food and gifts are reserves for later milestones.
+5. The noticeboard has three jobs. Take one at a time. Check I for your current objective.
+   Use E at each target. Unfinished progress survives sleep. Use Drop Job on the board to
+   give up an assignment. The next day resets completed jobs. Each pays once per day,
+   adds eight trust with the client and the manager and adds no suspicion.
+   - Cleaning pays $16. Take the mop next to the board. Look down at three marked spills
+     between the stair end and the street door. Clean them in any order.
+   - The parcel run pays $20. Visit the mailboxes first and take the job parcel to the
+     shelf opposite the dice room on Floor 2. Personal mail stays separate.
+   - The call box pays $12. Find it opposite Tarot on Floor 4. Press the colored buttons
+     in the written order. Mistakes reset the sequence without charging money.
+6. Read Rent at the board or mailboxes. The game reminds you on Days 23 and 29, then
+   every 30 days. It collects $300 at the start of Day 30 and every 30 days thereafter.
+   When short, earn the difference and use Pay, or let the next rollover retry payment.
+   With manager trust below 25, Day 30 is your final warning and Day 31 is the deadline.
+   With Friendly trust, the first shortfall adds two days, moving the deadline to Day 33.
+   The warning states the deadline. Sleep can cross it. Eviction ends the tenancy and
+   offers a fresh run or quit. It does not replace your previous sleep checkpoint.
+
+### Economy checks
+
+The Edit Mode suite includes a 60-day simulation with eight active minutes and four
+minutes of sleep each day. It uses both starter supplies, buys healthy meals and water at
+35 or lower, and completes cleaning and delivery daily without Night Windows or sprinting.
+The expected balances after the day's food and work are $306 on Day 7, $446 on Day 30 and
+$722 on Day 60. Both rents are paid. This models affordability, not real travel or player speed.
+Completion screens show actual elapsed active seconds for timing each route.
+
+In Play Mode, verify both directions on every staircase, door clearance, shop and mail
+at different times, a full backpack at collection, a partial refund, and a save halfway
+through a job. Compare the receipt list and balances after Continue. Test the final
+warning with insufficient funds and again after four completed jobs. The old SampleScene
+does not use the building, jobs or rental screens.
 
 ### Survival
 

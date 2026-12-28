@@ -48,10 +48,17 @@ public sealed partial class SessionMenu
             ButtonAt(root, "STORE  1", -178, -137, 166, () => Move(true));
             ButtonAt(root, "TAKE  1", 0, -137, 166, () => Move(false));
             ButtonAt(root, $"BUY  1   ${food.Price}", 178, -137, 166, () =>
-                Inventory(true, selected, home.Buy(selected, Run.Clock.Day)
-                    ? "One added to fridge." : "Not enough cash."));
+            {
+                var error=home.Purchase((Product)selected,1,Destination.Fridge,Run.Clock.Day,
+                    Run.Clock.WorldSeconds,out var receipt);
+                Inventory(true,selected,error ?? $"One added to fridge. Receipt #{receipt?.Number}.");
+            });
         }
-        else Line("Use E at the fridge to store, take or buy supplies.", -137);
+        else
+        {
+            Line(home.Jobs.Objective,-112,true).fontSize=15;
+            ButtonAt(root,"OTHER GOODS",0,-158,266,()=>OtherItems());
+        }
         ButtonAt(root, fridge ? "CLOSE   /   E OR ESC" : "CLOSE   /   I OR ESC", -134, -216, 256, Resume);
         ButtonAt(root, selected == Supply.Water ? "DRINK  1" : "EAT  1", 134,-216,256,()=>
         {
@@ -69,8 +76,10 @@ public sealed partial class SessionMenu
         {
             bool moved = stock.Transfer(selected, store);
             if (moved && !store && sounds) sounds.Pickup(selected);
+            bool empty=(store ? stock.Bag : stock.Fridge)[(int)selected]==0;
             Inventory(true, selected, moved ? (store ? "Stored one." : "Took one.")
-                : (store ? "None in your pockets." : "None in the fridge."));
+                : empty ? (store ? "None in your pockets." : "None in the fridge.")
+                : store ? "Fridge full." : "Pockets full.");
         }
     }
 }

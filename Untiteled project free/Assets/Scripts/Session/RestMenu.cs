@@ -104,6 +104,12 @@ public sealed partial class SessionMenu
         }
         shade.color = Color.black;
         Run.Sleep(duration);
+        if (Run.Home.Evicted)
+        {
+            Destroy(shade.gameObject);
+            transition=false;
+            yield break;
+        }
         string message = Run.GoodRest ? "Rested   /   Checkpoint saved" : "Poor sleep   /   Checkpoint saved";
         try { file.Save(Run); }
         catch (System.Exception ex)

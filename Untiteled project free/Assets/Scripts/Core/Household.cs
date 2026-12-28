@@ -17,7 +17,7 @@ public class Transaction
 }
 
 [Serializable]
-public sealed class Household
+public sealed partial class Household
 {
     public Desk Desk = new Desk();
     public Supplies Stock = new Supplies();
@@ -43,19 +43,14 @@ public sealed class Household
     public bool CollectStarter(Supply item)
     {
         var change = item == Supply.Water ? HomeChange.WaterTaken : HomeChange.MealTaken;
-        if (item == Supply.Cheap || Changed(change)) return false;
+        if (Stock.Count>=Supplies.BagLimit || item == Supply.Cheap || Changed(change)) return false;
         Set(change, true);
         Stock.Bag[(int)item]++;
         return true;
     }
 
-    public bool Buy(Supply item, int day)
-    {
-        var food = Food.For(item);
-        if (!Post(day, -food.Price, food.Name)) return false;
-        Stock.Fridge[(int)item]++;
-        return true;
-    }
+    public bool Buy(Supply item, int day) =>
+        Purchase((Product)item,1,Destination.Fridge,day,0,out _)==null;
 
     // Future NPC dialogue and ordinary work share the same daily limits.
     public void Contact(Vitals stats, string person, bool friendly)
@@ -83,22 +78,18 @@ public sealed class Household
         HadContact = false;
         SocialGain = 0;
         FriendsToday.Clear();
-        if (day >= NextRent)
-        {
-            Arrears += 300;
-            NextRent += 30;
-        }
-        if (Arrears > 0 && Post(day, -Arrears, "Rent")) Arrears = 0;
+        Jobs.PaidToday=0;
+        if((day-1)%7==0) Stock.SmokedThisWeek=0;
+        RentDay(day);
     }
-
-    public string RentNotice(int day) => Arrears > 0
-        ? $"Rent overdue   ${Arrears}"
-        : $"Rent   $300   /   Day {NextRent}" + (NextRent - day <= 7 ? $"   /   {NextRent-day}d left" : "");
 
     public bool Valid(int day)
     {
+        if (Jobs==null || !Jobs.Valid() || EvictionDay<0 || PaidRentDay<0 || PaidRentDay>day ||
+            GraceDay<0 || GraceDay>day || NoticeRead<0 || NoticeRead>day ||
+            (Arrears==0 && EvictionDay!=0) || (Evicted && (Arrears==0 || EvictionDay>day))) return false;
         if (Desk == null || !Desk.Valid()) return false;
-        if (Stock == null || !Stock.Valid() || FriendsToday == null || SocialGain < 0 || SocialGain > 6)
+        if (Stock == null || !Stock.Valid() || !Stock.ValidOrders(day) || FriendsToday == null || SocialGain < 0 || SocialGain > 6)
             return false;
         if (Cash < 0 || LastRestDay < 0 || LastRestDay > day || NextRent <= day ||
             NextRent % 30 != 0 || Arrears < 0 || Ledger == null) return false;

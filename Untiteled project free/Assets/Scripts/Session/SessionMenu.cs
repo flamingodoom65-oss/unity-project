@@ -71,6 +71,7 @@ public sealed partial class SessionMenu : MonoBehaviour
     void Update()
     {
         if (transition) return;
+        if (session.Campaign && CheckTenancy()) return;
         if (session.Campaign && GameInput.BagPressed)
         {
             if (inventoryView == InventoryView.Pockets) Resume();

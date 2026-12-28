@@ -50,6 +50,12 @@ public sealed class RunState
         Cosmetics = new RunRandom(data.Cosmetics);
         if (data.Work != 0) Work = new RunRandom(data.Work);
         Home = data.Home;
+        // A pre-building checkpoint may carry debt without a deadline.
+        if (Home.Arrears>0 && Home.EvictionDay==0)
+        {
+            Home.EvictionDay=Clock.Day+1;
+            Home.NoticeRead=0;
+        }
         Stats = data.Stats;
     }
 

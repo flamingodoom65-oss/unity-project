@@ -119,6 +119,11 @@ public sealed partial class Tenement
         desk.Box(-.2f,2.21f,.97f,.04f,.093f,.69f,0x8db880,Glow);
         desk.Box(0,2,-1.45f,.68f,.77f,.94f,0xac8153);
         desk.Sign("SHOP",-.66f,1.04f,0,.11f);
+        var tape=new HouseMesh(desk.Node.transform,"Receipt roll",-.25f,2.1f,1.34f);
+        tape.Box(0,0,0,.03f,.42f,.27f,Cream);
+        for(int i=0;i<4;i++) tape.Box(-.021f,.06f*i,0,.015f,.018f,.21f,Ink);
+        Finish(tape);
+        receiptTape=tape.Node.transform;
         var fridge=desk.Node.AddComponent<AudioSource>();
         fridge.playOnAwake=false; fridge.clip=hum; fridge.loop=true;
         fridge.spatialBlend=1; fridge.volume=.054f; fridge.rolloffMode=AudioRolloffMode.Linear;
@@ -143,6 +148,13 @@ public sealed partial class Tenement
         }
         if(dice)
         {
+            r.Sign("HOUSE DICE",8.65f,3.94f,0,.101f);
+            for(int i=0;i<5;i++)
+            {
+                float x=2.36f+i*1.21f;
+                r.Box(x,3.23f,-4.32f,.92f,1.63f,.08f,i%2==0?0x973b27:0x255050,0,false,1.19f);
+                r.Box(x,3.43f,-4.25f,.53f,.52f,.062f,Brass);
+            }
             for(int j=0;j<2;j++)
             {
                 float x=-.34f+.52f*j,z=-.48f+.82f*j;
@@ -154,6 +166,17 @@ public sealed partial class Tenement
         }
         else
         {
+            for(int side=-1;side<=1;side+=2)
+            {
+                r.Box(8.67f,2.94f,side*1.84f,.12f,3.04f,1.19f,0x512d44,Grain,false,.73f);
+                r.Box(8.58f,2.56f,side*1.84f,.13f,.19f,1.02f,Brass);
+            }
+            for(int i=-3;i<=3;i++)
+            {
+                float drop=.6f+Mathf.Abs(i)*.21f;
+                r.Box(8.44f,4.59f-drop*.5f,i*.36f,.023f,drop,.023f,Brass);
+                r.Box(8.44f,4.54f-drop,i*.36f,.15f,.23f,.16f,Cream,Glow,false,.33f);
+            }
             for(int i=-1;i<=1;i++)
             {
                 table.Box(0,1.45f,i*.72f,.89f,.036f,.55f,Brass);

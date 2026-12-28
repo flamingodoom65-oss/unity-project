@@ -41,11 +41,11 @@ public readonly struct Serving
 }
 
 [Serializable]
-public sealed class Supplies
+public sealed partial class Supplies
 {
     public int[] Bag = new int[3], Fridge = new int[3];
     public int CheapStreak;
-    public int Count => Bag[0] + Bag[1] + Bag[2];
+    public int Count => Bag[0] + Bag[1] + Bag[2]+Extras[0]+Extras[1]+Extras[2]+Extras[3];
 
     public bool Valid()
     {
@@ -61,7 +61,7 @@ public sealed class Supplies
         var from = store ? Bag : Fridge;
         var to = store ? Fridge : Bag;
         int index = (int)item;
-        if (from[index] <= 0) return false;
+        if (from[index] <= 0 || (store ? Stored>=FridgeLimit : Count>=BagLimit)) return false;
         from[index]--;
         to[index]++;
         return true;
@@ -74,6 +74,7 @@ public sealed class Supplies
         var effect = Preview(item, stats);
         if (Bag[(int)item] <= 0 || !effect.Useful) return false;
         Bag[(int)item]--;
+        OpenUnit((Product)item);
         stats.Hunger += effect.Hunger;
         stats.Thirst += effect.Thirst;
         stats.Comfort += effect.Comfort;

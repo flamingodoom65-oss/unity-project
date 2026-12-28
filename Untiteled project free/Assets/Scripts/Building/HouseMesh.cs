@@ -73,9 +73,15 @@ internal sealed class HouseMesh
                 for(int col=0;col<3;col++)
                 {
                     if ((bits & (4>>col))==0) continue;
-                    float t=(4*i+col-2*label.Length+1)*unit*dir;
-                    float dx=side ? -.03f*dir : t, dz=side ? t : -.03f*dir;
-                    Box(x+dx,y+(2-row)*unit,z+dz,side?.014f:unit,unit,side?unit:.014f,ink,Glow);
+                    int start=col;
+                    while(col<2 && (bits & (4>>(col+1)))!=0) col++;
+                    float left=(4*i+start-2*label.Length+.5f)*unit*dir;
+                    float right=left+(col-start+1)*unit*dir;
+                    float top=y+(2.5f-row)*unit;
+                    Vector3 Corner(float u,float v) => side
+                        ? new Vector3(x-.032f*dir,v,z-u)
+                        : new Vector3(x+u,v,z-.032f*dir);
+                    Face(Corner(left,top-unit),Corner(left,top),Corner(right,top),Corner(right,top-unit),ink,Glow);
                 }
             }
         }
