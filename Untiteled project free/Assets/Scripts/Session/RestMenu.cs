@@ -31,6 +31,7 @@ public sealed partial class SessionMenu
     void ClearPage()
     {
         if (!modal) return;
+        if (notebookPage && sounds && isActiveAndEnabled) sounds.CloseNotebook();
         notebookPage = null;
         modal.SetActive(false);
         Destroy(modal);

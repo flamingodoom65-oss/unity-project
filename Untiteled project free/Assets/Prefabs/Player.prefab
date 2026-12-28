@@ -223,6 +223,9 @@ MonoBehaviour:
   computerOn: {fileID: 8300000, guid: 0a8149ce41eb5845bc247546a2205c22, type: 3}
   computerOff: {fileID: 8300000, guid: 7e0cc15284475a4691b41afd7ba5f5c8, type: 3}
   notebookOpen: {fileID: 8300000, guid: 18c0f76184b15b8188fee7820dbacb5b, type: 3}
+  notebookClose: {fileID: 8300000, guid: 5a22ba7eadc05e369a015bfa2cf37032, type: 3}
+  lightOn: {fileID: 8300000, guid: 78214a9592c95d11994ccdf7139cd83d, type: 3}
+  lightOff: {fileID: 8300000, guid: 7c5ed4f04dff5b3e8eb0bb6a23af8699, type: 3}
 --- !u!1 &1534336280
 GameObject:
   m_ObjectHideFlags: 0

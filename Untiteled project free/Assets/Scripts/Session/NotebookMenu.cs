@@ -13,8 +13,8 @@ public sealed partial class SessionMenu
 
     public void Notebook()
     {
-        if (sounds) sounds.OpenNotebook();
         ClearPage();
+        if (sounds) sounds.OpenNotebook();
         var paper = Box(overlay.transform, "Notebook", 0, 0, 560, 700, Color.white);
         paper.sprite = hud.Art.Get("NotebookPage");
         if (!paper.sprite) paper.color = new Color(.93f, .84f, .70f);

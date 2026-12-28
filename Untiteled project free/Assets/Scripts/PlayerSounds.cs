@@ -6,7 +6,8 @@ public sealed class PlayerSounds : MonoBehaviour
     [Range(0f, 1f)] public float sfxVolume = .35f;
     [SerializeField] AudioClip walk, run, jump, crouch, eat, drink;
 
-    [SerializeField] AudioClip bedSheets, computerOn, computerOff, notebookOpen;
+    [SerializeField] AudioClip bedSheets, computerOn, computerOff, notebookOpen, notebookClose;
+    [SerializeField] AudioClip lightOn, lightOff;
 
     AudioSource feet, actions, interactions;
     FootstepSurface surface;
@@ -74,6 +75,8 @@ public sealed class PlayerSounds : MonoBehaviour
 
     public void RustleSheets() => PlayInteraction(bedSheets);
     public void OpenNotebook() => PlayInteraction(notebookOpen);
+    public void CloseNotebook() => PlayInteraction(notebookClose);
+    public void SwitchLight(bool on) => Play(on ? lightOn : lightOff);
     public void ComputerPower(bool on) => PlayInteraction(on ? computerOn : computerOff);
 
     void PlayInteraction(AudioClip clip)
@@ -85,7 +88,7 @@ public sealed class PlayerSounds : MonoBehaviour
             interactions = CreateSource();
             interactions.ignoreListenerPause = true;
         }
-        // Replace the previous cue if the player logs off during startup.
+        // A quick exit replaces any opening sound that is still playing.
         interactions.Stop();
         interactions.clip = clip;
         interactions.Play();

@@ -15,6 +15,7 @@ public sealed class LightSwitch : MonoBehaviour, IInteractable
     public void Interact(SurvivalStats user)
     {
         lamp.enabled = !lamp.enabled;
+        if (user && user.TryGetComponent<PlayerSounds>(out var sounds)) sounds.SwitchLight(lamp.enabled);
         if (GameSession.Current) GameSession.Current.Run.Home.Set(state, !lamp.enabled);
     }
 }
