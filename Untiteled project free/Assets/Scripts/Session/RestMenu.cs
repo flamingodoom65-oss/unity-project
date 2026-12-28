@@ -31,6 +31,7 @@ public sealed partial class SessionMenu
     void ClearPage()
     {
         if (!modal) return;
+        notebookPage = null;
         modal.SetActive(false);
         Destroy(modal);
         modal = null;

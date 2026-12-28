@@ -6,6 +6,9 @@ public sealed class GameSession : MonoBehaviour
 {
     [SerializeField] bool campaign;
     public bool Campaign => campaign;
+
+    // Retain this debug preference across scene reloads, outside the player's save.
+    internal bool ShowStats { get; private set; }
     [SerializeField, Min(1)] float secondsPerDay = 720f;
     [SerializeField, Min(0), Tooltip("Zero picks a random seed for each new run.")]
     int fixedSeed;
@@ -28,6 +31,7 @@ public sealed class GameSession : MonoBehaviour
             return;
         }
         Current = this;
+        ShowStats = !campaign;
         DontDestroyOnLoad(gameObject);
         originalVolume = AudioListener.volume;
         Profile = new PlayerProfile();
@@ -71,6 +75,8 @@ public sealed class GameSession : MonoBehaviour
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+    internal void ToggleStats() => ShowStats = !ShowStats;
+
     public void Restart(int seed) => Wake(NewRun(seed), "");
 #endif
 

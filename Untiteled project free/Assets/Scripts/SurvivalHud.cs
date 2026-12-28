@@ -21,6 +21,7 @@ public class SurvivalHud : MonoBehaviour
 
     internal static readonly Color Ink = new Color(.056f,.039f,.034f,.88f);
     internal HudArt Art { get; private set; }
+    internal RectTransform StatLayer { get; private set; }
     internal static readonly Color FocusColor = new Color(.97f,.84f,.55f);
     readonly Image[] marks = new Image[5];
     readonly Image[] bars = new Image[4];
@@ -48,9 +49,17 @@ public class SurvivalHud : MonoBehaviour
         }
 
         Art = new HudArt();
-        rows = GameSession.Current && GameSession.Current.Campaign ? 4 : 3;
+        // Toggle both stat panels without hiding the reticle, interaction prompts or menus.
+        var session = GameSession.Current;
+        StatLayer = (RectTransform)new GameObject("Stats", typeof(RectTransform)).transform;
+        StatLayer.SetParent(transform, false);
+        StatLayer.anchorMin = Vector2.zero;
+        StatLayer.anchorMax = Vector2.one;
+        StatLayer.sizeDelta = Vector2.zero;
+        StatLayer.gameObject.SetActive(!session || session.ShowStats);
+        rows = session && session.Campaign ? 4 : 3;
         int height = rows == 4 ? 278 : 182;
-        var panel = Box(transform, "Vitals", 175, 22 + height / 2, 306, height, Ink);
+        var panel = Box(StatLayer, "Vitals", 175, 22 + height / 2, 306, height, Ink);
         var rect = panel.rectTransform;
         rect.anchorMin = rect.anchorMax = Vector2.zero;
         Art.Corners(rect, 34);
@@ -107,8 +116,12 @@ public class SurvivalHud : MonoBehaviour
         Art.Stamp(parent, "MeterRim", 25, y-10, 228, 35);
     }
 
+    internal static int MeterNumber(float value) =>
+        value < Vitals.Critical ? (int)value : (int)System.Math.Ceiling(value);
+
     void Update()
     {
+        if (!StatLayer.gameObject.activeInHierarchy) return;
         int locked = (int)System.Math.Ceiling(stats.Current.LockSeconds);
         if (extra)
         {
@@ -135,7 +148,7 @@ public class SurvivalHud : MonoBehaviour
         {
             var meter = (SurvivalStats.Meter)i;
             float actual = meter == previewMeter ? previewValue : stats.Value(meter);
-            int value = actual < Vitals.Critical ? (int)actual : (int)System.Math.Ceiling(actual);
+            int value = MeterNumber(actual);
             if (value == last[i] && (i != 0 || locked == lastLock)) continue;
             if (i == 0) lastLock = locked;
             bool warning = value <= Vitals.Warning;

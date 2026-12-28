@@ -32,7 +32,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         if (!world) world = Camera.main;
 
         int height = session.Campaign ? 104 : 50;
-        var strip = Box(transform, "Day", -154, -22 - height / 2, 264, height, Ink);
+        var strip = Box(hud.StatLayer, "Day", -154, -22 - height / 2, 264, height, Ink);
         strip.rectTransform.anchorMin = strip.rectTransform.anchorMax = Vector2.one;
         hud.Art.Corners(strip.rectTransform, 29);
         status = hud.Label(strip.transform, "", 0, height / 2 - 25, 220, TextAlignmentOptions.Center);
@@ -74,6 +74,11 @@ public sealed partial class SessionMenu : MonoBehaviour
             Inventory(false);
             return;
         }
+        if (notebookPage && GameInput.UsePressed)
+        {
+            Resume();
+            return;
+        }
         if (GameInput.PausePressed)
         {
             if (session.Run.Paused) Resume();
@@ -86,6 +91,7 @@ public sealed partial class SessionMenu : MonoBehaviour
             else ShowDeveloperPanel();
         }
 #endif
+        if (!session.ShowStats) return;
         var clock = session.Run.Clock;
         int second = (int)clock.WorldSeconds;
         if (session.Campaign) UpdateAccount();
@@ -214,7 +220,7 @@ public sealed partial class SessionMenu : MonoBehaviour
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     GameObject developer;
-    TMP_Text timing, meters, preview, detail;
+    TMP_Text timing, meters, preview, detail, statToggle;
     bool showingPreview;
 
     void ShowDeveloperPanel()
@@ -256,7 +262,16 @@ public sealed partial class SessionMenu : MonoBehaviour
         });
         ButtonAt(root, "RESTART SAME SEED", -113, -96, 214, () => Restart(session.Run.Seed));
         ButtonAt(root, "RESTART NEW SEED", 113, -96, 214, () => Restart(0));
-        ButtonAt(root, "RESUME     /     F1", 0, -149, 440, Resume);
+        if (session.Campaign)
+        {
+            statToggle = ButtonAt(root, "ON-SCREEN STATS", 0, -149, 440, () =>
+            {
+                session.ToggleStats();
+                hud.StatLayer.gameObject.SetActive(session.ShowStats);
+                RefreshDeveloperPanel();
+            });
+        }
+        ButtonAt(root, "RESUME     /     F1", 0, session.Campaign ? -202 : -149, 440, Resume);
     }
 
     void Restart(int seed)
@@ -269,6 +284,7 @@ public sealed partial class SessionMenu : MonoBehaviour
     {
         var run = session.Run;
         var v = run.Stats;
+        if (statToggle) statToggle.text = session.ShowStats ? "ON-SCREEN STATS    [ ON ]" : "ON-SCREEN STATS    [ OFF ]";
         if (detail) detail.text = $"SAN {v.Sanity:0.#} + {v.Comfort:0.#}    /    SOCIAL {v.Social:0}    /    RISK {run.Home.Desk.Suspicion:0.#}    /    ${run.Home.Cash}";
         timing.text = $"SEED  {run.Seed}     /     ACTIVE  {Minutes(run.Clock.ActiveSeconds)}";
         meters.text = $"REAL     STAMINA {v.Stamina:0}     HUNGER {v.Hunger:0}     THIRST {v.Thirst:0}";
