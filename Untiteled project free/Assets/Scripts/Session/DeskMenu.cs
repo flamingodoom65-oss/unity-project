@@ -6,6 +6,7 @@ public sealed partial class SessionMenu
 {
     Desk Work => Run.Home.Desk;
     TMP_Text account;
+    bool atComputer;
     int lastCash = -1, lastDay;
     double lastRisk = -1;
 
@@ -32,11 +33,25 @@ public sealed partial class SessionMenu
         account.color = lastRisk >= 75 || Run.Home.Arrears > 0 ? new Color(1,.49f,.36f) : FocusColor;
     }
 
-    public void Computer() => Desktop("Choose a shift or play Night Windows.");
+    public void Computer()
+    {
+        // Back buttons also return here from the ledger, shop and work screens.
+        if (!atComputer && sounds) sounds.ComputerPower(true);
+        atComputer = true;
+        Desktop("Choose a shift or play Night Windows.");
+    }
+
+    void LeaveComputer()
+    {
+        if (!atComputer) return;
+        atComputer = false;
+        Work.Abandon();
+        if (sounds && isActiveAndEnabled) sounds.ComputerPower(false);
+    }
 
     void Desktop(string message)
     {
-        var root = Page("13   /   WORKSTATION", 594, 640);
+        var root = Page("WORKSTATION", 594, 640);
         int day = Run.Clock.Day;
         Line($"Cash  ${Run.Home.Cash}      /      Mastery  {Work.Mastery}      /      Suspicion  {Work.Suspicion:0.#}",178,true);
         Line(Work.Warning,141).color = Work.Suspicion >= 50 ? new Color(1,.57f,.44f) : Color.white;
@@ -144,7 +159,7 @@ public sealed partial class SessionMenu
 
     void Ledger(int offset)
     {
-        var root = Page("LEDGER   /   ROOM 13",558,600);
+        var root = Page("LEDGER",558,600);
         var entries = Run.Home.Ledger;
         Line($"Opening cash  $150      /      Balance  ${Run.Home.Cash}",156,true);
         for (int i=0; i<6 && i+offset<entries.Count; i++)

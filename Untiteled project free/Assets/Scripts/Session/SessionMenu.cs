@@ -10,6 +10,7 @@ public sealed partial class SessionMenu : MonoBehaviour
 {
     GameSession session;
     SurvivalHud hud;
+    PlayerSounds sounds;
     Camera world;
     GameObject overlay, options;
     TMP_Text status, volume, look, fov, distortion;
@@ -27,6 +28,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         }
         Current = this;
         hud = GetComponent<SurvivalHud>();
+        if (hud.Stats) sounds = hud.Stats.GetComponent<PlayerSounds>();
         // Allow pause and run tools even when the camera is outside the player hierarchy.
         world = hud.Stats ? hud.Stats.GetComponentInChildren<Camera>() : null;
         if (!world) world = Camera.main;
@@ -112,7 +114,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         session.SetPaused(true);
         if (page != modal)
         {
-            Run.Home.Desk.Abandon();
+            LeaveComputer();
             ClearPage();
         }
         if (page == options && rent) rent.text = session.Run.Home.RentNotice(session.Run.Clock.Day);
@@ -120,14 +122,16 @@ public sealed partial class SessionMenu : MonoBehaviour
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         developer.SetActive(page == developer);
 #endif
+        if (wakeNotice) wakeNotice.SetActive(false);
         overlay.SetActive(true);
     }
 
     void Resume()
     {
-        Run.Home.Desk.Abandon();
+        LeaveComputer();
         ClearPage();
         overlay.SetActive(false);
+        if (wakeNotice) wakeNotice.SetActive(true);
         session.SetPaused(false);
         SaveSettings();
     }

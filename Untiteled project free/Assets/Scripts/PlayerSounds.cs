@@ -6,7 +6,9 @@ public sealed class PlayerSounds : MonoBehaviour
     [Range(0f, 1f)] public float sfxVolume = .35f;
     [SerializeField] AudioClip walk, run, jump, crouch, eat, drink;
 
-    AudioSource feet, actions;
+    [SerializeField] AudioClip bedSheets, computerOn, computerOff, notebookOpen;
+
+    AudioSource feet, actions, interactions;
     FootstepSurface surface;
     Vector3 previous;
     float stride;
@@ -30,8 +32,9 @@ public sealed class PlayerSounds : MonoBehaviour
 
     void Update()
     {
-        if (feet.volume != sfxVolume)
-            feet.volume = actions.volume = sfxVolume;
+        if (feet.volume == sfxVolume) return;
+        feet.volume = actions.volume = sfxVolume;
+        if (interactions) interactions.volume = sfxVolume;
     }
 
     void OnTriggerEnter(Collider other)
@@ -67,6 +70,25 @@ public sealed class PlayerSounds : MonoBehaviour
         feet.pitch = (alternate ? .965f : 1.035f) * (surfaceRun ? 1.12f : 1f);
         feet.volume = sfxVolume;
         if (step) feet.PlayOneShot(step, low ? .45f : surfaceRun ? 1f : .85f);
+    }
+
+    public void RustleSheets() => PlayInteraction(bedSheets);
+    public void OpenNotebook() => PlayInteraction(notebookOpen);
+    public void ComputerPower(bool on) => PlayInteraction(on ? computerOn : computerOff);
+
+    void PlayInteraction(AudioClip clip)
+    {
+        if (!clip || !isActiveAndEnabled) return;
+        if (!interactions)
+        {
+            // Menus pause the listener. Only these cues should keep playing.
+            interactions = CreateSource();
+            interactions.ignoreListenerPause = true;
+        }
+        // Replace the previous cue if the player logs off during startup.
+        interactions.Stop();
+        interactions.clip = clip;
+        interactions.Play();
     }
 
     public void Jump()

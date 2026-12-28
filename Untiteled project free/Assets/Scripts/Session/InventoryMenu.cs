@@ -46,7 +46,7 @@ public sealed partial class SessionMenu
                 return;
             }
             Resume();
-            if (hud.Stats.TryGetComponent<PlayerSounds>(out var sounds)) sounds.Consume(selected);
+            if (sounds) sounds.Consume(selected);
         });
 
         void Move(bool store)

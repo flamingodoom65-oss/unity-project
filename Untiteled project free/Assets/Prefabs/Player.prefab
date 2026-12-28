@@ -219,6 +219,10 @@ MonoBehaviour:
   run: {fileID: 8300000, guid: d5e43d03c5605a51820d8d14d7ebf65d, type: 3}
   jump: {fileID: 8300000, guid: 269e5cad832b5000ae9ab8fbc30a6b96, type: 3}
   crouch: {fileID: 8300000, guid: e7b86361359c5add91e92bd53f290bc3, type: 3}
+  bedSheets: {fileID: 8300000, guid: 53202d6645c35dacaf1757e4f0dcc1b8, type: 3}
+  computerOn: {fileID: 8300000, guid: 0a8149ce41eb5845bc247546a2205c22, type: 3}
+  computerOff: {fileID: 8300000, guid: 7e0cc15284475a4691b41afd7ba5f5c8, type: 3}
+  notebookOpen: {fileID: 8300000, guid: 18c0f76184b15b8188fee7820dbacb5b, type: 3}
 --- !u!1 &1534336280
 GameObject:
   m_ObjectHideFlags: 0

@@ -7,7 +7,7 @@ using static SurvivalHud;
 public sealed partial class SessionMenu
 {
     public static SessionMenu Current { get; private set; }
-    GameObject modal;
+    GameObject modal, wakeNotice;
     TMP_Text rent;
     CheckpointFile file;
     bool transition;
@@ -55,13 +55,19 @@ public sealed partial class SessionMenu
 
     public void Bed()
     {
-        var root = Page("REST   /   ROOM 13", 478, 558);
+        if (sounds) sounds.RustleSheets();
+        RestOptions();
+    }
+
+    void RestOptions()
+    {
+        var root = Page("REST", 478, 558);
         double wake = Run.Clock.WorldSeconds + duration * 60;
         int day = (int)(wake / Run.Clock.DayLength) + 1;
         Line($"Wake on Day {day}   /   {Minutes(wake % Run.Clock.DayLength)}", 117, true);
-        StepAt(root, "-", -124, 66, 50, () => { duration = Mathf.Max(3, duration-1); Bed(); });
+        StepAt(root, "-", -124, 66, 50, () => { duration = Mathf.Max(3, duration-1); RestOptions(); });
         Line($"{duration} minutes", 66);
-        StepAt(root, "+", 124, 66, 50, () => { duration = Mathf.Min(6, duration+1); Bed(); });
+        StepAt(root, "+", 124, 66, 50, () => { duration = Mathf.Min(6, duration+1); RestOptions(); });
         Line(Run.GoodRest ? $"Good rest   /   +{Run.RestGain:0.##} sanity"
             : "Poor rest   /   1.25x sanity drain until good sleep", 8, true);
         Line("Stamina refills. Hunger and thirst stay put.", -26);
@@ -114,10 +120,15 @@ public sealed partial class SessionMenu
         }
         Destroy(shade.gameObject);
         var notice = Box(transform, "Morning", 0, -173, 528, 50, Ink);
+        // The fade can finish after a menu has already opened.
+        wakeNotice = notice.gameObject;
+        notice.transform.SetSiblingIndex(overlay.transform.GetSiblingIndex());
+        wakeNotice.SetActive(!session.Run.Paused);
         hud.Art.Corners(notice.rectTransform, 26);
         hud.Label(notice.transform, message, 0,0,480,TextAlignmentOptions.Center).color = FocusColor;
-        yield return new WaitForSeconds(4);
-        Destroy(notice.gameObject);
+        yield return new WaitForSecondsRealtime(4f);
+        Destroy(wakeNotice);
+        wakeNotice = null;
     }
 
     void Continue()
@@ -143,7 +154,7 @@ public sealed partial class SessionMenu
 
     void ConfirmQuit()
     {
-        var root = Page("LEAVE ROOM 13");
+        var root = Page("QUIT GAME");
         Line("Progress since your last sleep will be lost.",36,true);
         ButtonAt(root,"BACK",-113,-135,214,()=>Show(options));
         ButtonAt(root,"QUIT",113,-135,214,()=>
