@@ -228,6 +228,8 @@ MonoBehaviour:
   lightOff: {fileID: 8300000, guid: 7c5ed4f04dff5b3e8eb0bb6a23af8699, type: 3}
   fridgeOpen: {fileID: 8300000, guid: a77c65af79a148d7b073a23789bcba6f, type: 3}
   fridgeClose: {fileID: 8300000, guid: 664f275c8acc43bc9d289e34efbb4979, type: 3}
+  applePickup: {fileID: 8300000, guid: c85bcdff03795e499c32c9f42604207f, type: 3}
+  waterPickup: {fileID: 8300000, guid: 271364060aeb53bc98bf439bee9d2f7c, type: 3}
 --- !u!1 &1534336280
 GameObject:
   m_ObjectHideFlags: 0

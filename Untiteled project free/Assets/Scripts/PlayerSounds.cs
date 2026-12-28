@@ -5,11 +5,12 @@ public sealed class PlayerSounds : MonoBehaviour
 {
     [Range(0f, 1f)] public float sfxVolume = .35f;
     [SerializeField] AudioClip walk, run, jump, crouch, eat, drink;
+    [SerializeField] AudioClip applePickup, waterPickup;
 
     [SerializeField] AudioClip bedSheets, computerOn, computerOff, notebookOpen, notebookClose;
     [SerializeField] AudioClip lightOn, lightOff, fridgeOpen, fridgeClose;
 
-    AudioSource feet, actions, interactions;
+    AudioSource feet, actions, interactions, items;
     FootstepSurface surface;
     Vector3 previous;
     float stride;
@@ -22,10 +23,11 @@ public sealed class PlayerSounds : MonoBehaviour
         previous = transform.position;
     }
 
-    AudioSource CreateSource()
+    AudioSource CreateSource(bool ignorePause = false)
     {
         var source = gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
+        source.ignoreListenerPause = ignorePause;
         source.spatialBlend = 0;
         source.volume = sfxVolume;
         return source;
@@ -36,6 +38,7 @@ public sealed class PlayerSounds : MonoBehaviour
         if (feet.volume == sfxVolume) return;
         feet.volume = actions.volume = sfxVolume;
         if (interactions) interactions.volume = sfxVolume;
+        if (items) items.volume = sfxVolume;
     }
 
     void OnTriggerEnter(Collider other)
@@ -83,12 +86,7 @@ public sealed class PlayerSounds : MonoBehaviour
     void PlayInteraction(AudioClip clip)
     {
         if (!clip || !isActiveAndEnabled) return;
-        if (!interactions)
-        {
-            // Menus pause the listener. Only these cues should keep playing.
-            interactions = CreateSource();
-            interactions.ignoreListenerPause = true;
-        }
+        if (!interactions) interactions = CreateSource(ignorePause: true);
         // A quick exit replaces any opening sound that is still playing.
         interactions.Stop();
         interactions.clip = clip;
@@ -101,7 +99,21 @@ public sealed class PlayerSounds : MonoBehaviour
         Play(jump);
     }
 
-    public void Consume(Supply item) => Play(item == Supply.Water ? drink : eat);
+    public void Pickup(Supply item)
+    {
+        if (item == Supply.Healthy) PlayItem(applePickup);
+        else if (item == Supply.Water) PlayItem(waterPickup);
+    }
+
+    public void Consume(Supply item) => PlayItem(item == Supply.Water ? drink : eat);
+
+    void PlayItem(AudioClip clip)
+    {
+        if (!clip || !isActiveAndEnabled) return;
+        // The fridge pauses gameplay audio. Its door must not interrupt item sounds.
+        if (!items) items = CreateSource(ignorePause: true);
+        items.PlayOneShot(clip, 1f);
+    }
 
     public void ChangeStance() => Play(crouch, .65f);
 

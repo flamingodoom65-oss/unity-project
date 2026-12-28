@@ -55,13 +55,15 @@ public sealed partial class SessionMenu
                     ? "None in your pockets." : "Already full. You kept the item.");
                 return;
             }
-            Resume();
+            if (fridge) Inventory(true, selected);
+            else Resume();
             if (sounds) sounds.Consume(selected);
         });
 
         void Move(bool store)
         {
             bool moved = stock.Transfer(selected, store);
+            if (moved && !store && sounds) sounds.Pickup(selected);
             Inventory(true, selected, moved ? (store ? "Stored one." : "Took one.")
                 : (store ? "None in your pockets." : "None in the fridge."));
         }

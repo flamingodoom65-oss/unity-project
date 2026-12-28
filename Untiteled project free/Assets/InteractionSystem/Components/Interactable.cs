@@ -34,17 +34,17 @@ public class Interactable : MonoBehaviour, IInteractable
     public void Interact(SurvivalStats user)
     {
         if (!pickup.enabled) return;
+        user.TryGetComponent<PlayerSounds>(out var sounds);
         if (singleUse && GameSession.Current && GameSession.Current.Campaign)
         {
-            if (!GameSession.Current.Run.Home.CollectStarter(Item))
-            {
-                gameObject.SetActive(false);
-                return;
-            }
+            if (GameSession.Current.Run.Home.CollectStarter(Item) && sounds)
+                sounds.Pickup(Item);
+            gameObject.SetActive(false);
+            return;
         }
-        else user.Restore(meter, amount);
 
-        if (user.TryGetComponent<PlayerSounds>(out var sounds)) sounds.Play(consumeSound);
+        user.Restore(meter, amount);
+        if (sounds) sounds.Play(consumeSound);
         if (singleUse) gameObject.SetActive(false);
         else StartCoroutine(Respawn());
     }
