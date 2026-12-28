@@ -77,7 +77,8 @@ public sealed partial class SessionMenu : MonoBehaviour
             else if (!GameInput.Blocked) Inventory(false);
             return;
         }
-        if (notebookPage && GameInput.UsePressed)
+        if (GameInput.UsePressed &&
+            (notebookPage || restMenuOpen || atComputer || inventoryView == InventoryView.Fridge))
         {
             Resume();
             return;

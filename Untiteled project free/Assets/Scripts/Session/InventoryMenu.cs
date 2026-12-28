@@ -52,7 +52,7 @@ public sealed partial class SessionMenu
                     ? "One added to fridge." : "Not enough cash."));
         }
         else Line("Use E at the fridge to store, take or buy supplies.", -137);
-        ButtonAt(root, fridge ? "CLOSE   /   ESC" : "CLOSE   /   I OR ESC", -134, -216, 256, Resume);
+        ButtonAt(root, fridge ? "CLOSE   /   E OR ESC" : "CLOSE   /   I OR ESC", -134, -216, 256, Resume);
         ButtonAt(root, selected == Supply.Water ? "DRINK  1" : "EAT  1", 134,-216,256,()=>
         {
             if (!stock.Consume(selected, Run.Stats))

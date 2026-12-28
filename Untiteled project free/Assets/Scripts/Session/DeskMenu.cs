@@ -64,7 +64,7 @@ public sealed partial class SessionMenu
         Line("50   Faster recovery      80   Shop      100   1.25x pay", -99).fontSize = 15;
         ButtonAt(root, "LEDGER",-137,-159,264,()=>Ledger(0));
         ButtonAt(root, Work.Specialist ? "SPECIALTY SHOP" : "SHOP   /   LOCKED",137,-159,264,Shop);
-        ButtonAt(root,"LOG OFF   /   ESC",0,-235,538,Resume);
+        ButtonAt(root,"LOG OFF   /   E OR ESC",0,-235,538,Resume);
     }
 
     static readonly string[] Streets =

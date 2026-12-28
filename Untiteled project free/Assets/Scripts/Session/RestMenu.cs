@@ -10,7 +10,7 @@ public sealed partial class SessionMenu
     GameObject modal, wakeNotice;
     TMP_Text rent;
     CheckpointFile file;
-    bool transition;
+    bool transition, restMenuOpen;
     int duration = 6;
     RunState Run => session.Run;
 
@@ -33,6 +33,7 @@ public sealed partial class SessionMenu
         if (!modal) return;
         if (notebookPage && sounds && isActiveAndEnabled) sounds.CloseNotebook();
         notebookPage = null;
+        restMenuOpen = false;
         modal.SetActive(false);
         Destroy(modal);
         modal = null;
@@ -63,6 +64,7 @@ public sealed partial class SessionMenu
     void RestOptions()
     {
         var root = Page("REST", 478, 558);
+        restMenuOpen = true;
         double wake = Run.Clock.WorldSeconds + duration * 60;
         int day = (int)(wake / Run.Clock.DayLength) + 1;
         Line($"Wake on Day {day}   /   {Minutes(wake % Run.Clock.DayLength)}", 117, true);
@@ -74,7 +76,7 @@ public sealed partial class SessionMenu
         Line("Stamina refills. Hunger and thirst stay put.", -26);
         Line(Run.GoodRest ? Run.Home.RentNotice(Run.Clock.Day) : "Keep hunger and thirst at 10 or higher.", -62);
         Line(file.Exists ? "Sleeping replaces your checkpoint." : "Sleeping creates your first checkpoint.", -111);
-        ButtonAt(root, "CANCEL", -117,-178,216,Resume);
+        ButtonAt(root, "CANCEL   /   E OR ESC", -117,-178,216,Resume);
         ButtonAt(root, "SLEEP AND SAVE", 117,-178,216, () =>
         {
             if (!transition) StartCoroutine(Rest());
