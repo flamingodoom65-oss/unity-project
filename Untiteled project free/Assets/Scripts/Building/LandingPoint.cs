@@ -8,11 +8,12 @@ public sealed class LandingPoint : MonoBehaviour, IInteractable
     internal TaskSite Site;
     internal Resident Person;
     internal Tenement Building;
+    internal NeighbourDoor Door;
 
     public string Prompt => Kind switch
     {
         Station.Host => "Talk to " + (Person == Resident.Elena ? "Elena" : Person.ToString()),
-        Station.Door => "Knock / " + Person,
+        Station.Door => Door.Prompt,
         Station.Board => "Building notices",
         Station.Mail => "Check mail",
         Station.Mop => "Take mop",
@@ -28,6 +29,7 @@ public sealed class LandingPoint : MonoBehaviour, IInteractable
 
     public void Interact(SurvivalStats user)
     {
+        if (Door && Door.Use(user)) return;
         if (SessionMenu.Current) SessionMenu.Current.Visit(this);
     }
 }

@@ -33,7 +33,8 @@ The player can walk the entire building without a loading screen, a jump or a cr
   These are social visits. Dice and Tarot rules belong to the later activities milestone.
 - Floor 3 has four doors. Knock with E and accept an invitation during posted hours. Visit Mara,
   Elena and Luca's household, Victor or Alex. The adult hosts keep different hours. The door
-  stays clear for the rest of the visit, even if the host leaves. Sleep reloads the building.
+  swings inward and closes behind you once you're clear. Press E on the door from inside to
+  leave at any hour. You can also close an open door with E. Knock again for your next visit.
 - Hours follow the twelve-minute building clock, scaled with Seconds Per Day. Look at a host,
   table, fixture or the guide and press E. Press E or Esc again to return to the hallway view.
 

@@ -48,7 +48,7 @@ public sealed partial class SessionMenu
                 Line(BuildingLife.Hours(who)+"    /    Now "+Minutes(Run.Clock.SecondsToday),90,true);
                 Line(here ? BuildingLife.Greeting(who,watch) : "No answer. Come back during visiting hours.",35);
                 if (here && point.Kind == Station.Door)
-                    ButtonAt(root,"ACCEPT INVITATION",0,-36,338,()=> { point.gameObject.SetActive(false); Resume(); });
+                    ButtonAt(root,"ACCEPT INVITATION",0,-36,338,()=> { point.Door.OpenInward(); Resume(); });
                 else if(point.Kind == Station.Host && who==Resident.Nadia)
                     ButtonAt(root,"SHOP",0,-36,326,()=>Groceries());
                 else Line(point.Kind == Station.Dice ? "Two dice lie on a wine-stained square of felt."

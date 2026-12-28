@@ -159,15 +159,7 @@ public sealed partial class Tenement : MonoBehaviour
                 level==1 ? "GROCERIES" : level==2 ? "DICE ROOM" : "TAROT";
             hall.Sign(title,9.5f,4.05f,z,.072f);
             hall.Box(8.76f,.015f,z,1.52f,.026f,2.68f,band,Grain);
-            if(flat)
-            {
-                var door=Point(parent,Station.Door,who,9.63f,0,z,.2f,3.68f,2.04f);
-                door.Box(0,1.84f,0,.18f,3.68f,2.04f,Wood,Grain);
-                for(int j=0;j<2;j++)door.Box(-.092f,.91f+j*1.78f,0,.04f,1.52f,1.74f,0x50342b,Grain);
-                door.Box(-.16f,1.55f,-.74f,.17f,.11f,.27f,Brass);
-                door.Box(-.13f,2.54f,0,.08f,.09f,.09f,Brass);
-                Finish(door);
-            }
+            if(flat) FlatDoor(parent,who,z);
             Room(parent,who,z,band);
         }
         var guide=Point(parent,Station.Directory,Resident.Nadia,2.72f,1.26f,20.8f,.16f,2.35f,4.1f);
@@ -179,6 +171,25 @@ public sealed partial class Tenement : MonoBehaviour
         if(level==1) Lobby(parent);
         Fixtures(parent,level);
         Finish(hall);
+    }
+
+    void FlatDoor(Transform floor, Resident who, float z)
+    {
+        // The root sits at the hinge. Both faces and the collider swing together.
+        const float hinge = .83f;
+        var door = Point(floor,Station.Door,who,9.64f,0,z+hinge,.16f,3.60f,1.88f);
+        door.Node.GetComponent<BoxCollider>().center = new Vector3(0,1.83f,-hinge);
+        door.Box(0,1.83f,-hinge,.16f,3.60f,1.88f,Wood,Grain);
+        for(int side=-1;side<=1;side+=2)
+        {
+            for(int j=0;j<2;j++)
+                door.Box(side*.081f,.94f+j*1.78f,-hinge,.03f,1.52f,1.60f,0x50342b,Grain);
+            door.Box(side*.145f,1.55f,-hinge-.68f,.15f,.11f,.27f,Brass);
+            door.Box(side*.11f,2.54f,-hinge,.06f,.09f,.09f,Brass);
+        }
+        var point = door.Node.GetComponent<LandingPoint>();
+        point.Door = door.Node.AddComponent<NeighbourDoor>();
+        Finish(door);
     }
 
     static void Window(HouseMesh room,float x,float z)
