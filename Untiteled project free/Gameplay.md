@@ -4,9 +4,9 @@ Open `Assets/Scenes/Gameplay.unity` to play the campaign prototype. Builds start
 You start beside the bed in Room 13. Look at the bedroom door and press E to open it.
 Cross the hall and press E to take the apple and water on the kitchen counter. Press I to inspect or consume them.
 E also operates the bathroom door and the switches in the bedroom, entry and kitchen.
-Step clear of a swinging door if it stops. The front door stays shut until the landing is built.
+Step clear of a swinging door if it stops. Use E on the front door across from the window and walk out onto Floor 3.
 The original `SampleScene` still has the chasing ball and repeatable pickups.
-Both scenes include the session and menus. Check for the day timer in the top right after pressing Play.
+Both scenes include the session and menus. Read stats in the notebook beside the laptop or enable the HUD with F1.
 
 ## Controls
 
@@ -17,9 +17,29 @@ At 0% all three are off. The world stays at 240p and text stays at native resolu
 Resume to save these preferences between launches. The day timer shows elapsed minutes and seconds.
 In the Unity editor or a development build, F1 opens Run Tools. You can also choose
 Run Tools from the Esc menu if the keyboard or editor intercepts F1.
-The pause menu, bed, computer, fridge and pockets freeze both clocks. Press Esc to close them.
+Menus freeze both clocks. E closes interaction screens, I toggles pockets and Esc closes menus.
 Only the Gameplay scene has apartment progression. A new play session starts fresh.
 Choose Esc, Continue, Load to restore a previous wake-up before making a new checkpoint.
+
+## From the apartment to the street
+
+Turn left outside the front door and head for the stairs. Read the guide on the left with E.
+Facing the flights, left climbs and right descends. Turn around at the half landing to finish
+each floor. Follow the floor signs back to HOME. Stand clear of the outward swing.
+The player can walk the entire building without a loading screen, a jump or a crouch.
+
+- Floor 1 has Nadia's counter, a noticeboard opposite it, mailboxes closer to the entrance and a locked street exit.
+- Floor 2 has Darius's green dice table. Floor 4 has Iris's reading table and candles after minute 08.
+  These are social visits. Dice and Tarot rules belong to the later activities milestone.
+- Floor 3 has four doors. Knock with E and accept an invitation during posted hours. Visit Mara,
+  Elena and Luca's household, Victor or Alex. The adult hosts keep different hours. The door
+  stays clear for the rest of the visit, even if the host leaves. Sleep reloads the building.
+- Hours follow the twelve-minute building clock, scaled with Seconds Per Day. Look at a host,
+  table, fixture or the guide and press E. Press E or Esc again to return to the hallway view.
+
+Tenement on the apartment wrapper builds the floors in Play Mode. HouseMesh combines boxes
+per room and keeps collision shapes separate. Each flight has one smooth ramp collider. The
+front door uses the imported panel and handle. Its hinge state survives sleep like the others.
 
 ## One day in Room 13
 

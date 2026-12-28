@@ -27,7 +27,7 @@ public class CheckpointTests
     public void ContinueReplaysTheMorningIncludingNextDraws()
     {
         run.Tick(420);
-        run.Home.Set(HomeChange.KitchenLightOff | HomeChange.WaterTaken | HomeChange.BedroomDoor, true);
+        run.Home.Set(HomeChange.KitchenLightOff | HomeChange.WaterTaken | HomeChange.BedroomDoor | HomeChange.FrontDoor, true);
         run.Home.CollectStarter(Supply.Healthy);
         run.Home.Buy(Supply.Water,1);
         run.Events.Next();

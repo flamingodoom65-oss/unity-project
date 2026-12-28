@@ -6,7 +6,7 @@ public enum HomeChange
 {
     None = 0, BedroomDoor = 1, BathroomDoor = 2,
     BedroomLightOff = 4, EntryLightOff = 8, KitchenLightOff = 16,
-    MealTaken = 32, WaterTaken = 64
+    MealTaken = 32, WaterTaken = 64, FrontDoor = 128
 }
 
 [Serializable]

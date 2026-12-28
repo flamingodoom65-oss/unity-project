@@ -78,7 +78,7 @@ public sealed partial class SessionMenu : MonoBehaviour
             return;
         }
         if (GameInput.UsePressed &&
-            (notebookPage || restMenuOpen || atComputer || inventoryView == InventoryView.Fridge))
+            (visiting || notebookPage || restMenuOpen || atComputer || inventoryView == InventoryView.Fridge))
         {
             Resume();
             return;

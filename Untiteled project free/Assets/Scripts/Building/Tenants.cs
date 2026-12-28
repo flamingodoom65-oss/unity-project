@@ -1,0 +1,58 @@
+using UnityEngine;
+using static HouseMesh;
+
+public sealed partial class Tenement
+{
+    void Portrait(Transform parent,Resident who,float x,float z,int coat)
+    {
+        bool old=who==Resident.Victor, iris=who==Resident.Iris, dealer=who==Resident.Darius;
+        var body=Point(parent,Station.Host,who,x,0,z,.77f,3.04f,1.05f);
+        const int boots=0x2d2525;
+        int skin=who==Resident.Alex || who==Resident.Nadia ? 0xb47c59 : 0xd7a079;
+        int hair=old?0xbbb2a4:who==Resident.Mara?0x743c26:Ink;
+        float width=dealer?1.06f:.9f;
+        for(int side=-1;side<=1;side+=2)
+        {
+            float s=side*.22f;
+            body.Box(-.09f,.105f,s,.62f,.21f,.31f,boots);
+            body.Box(0,.84f,s,.38f,1.36f,.3f,0x35323b,0,false,1.34f);
+            body.Box(0,1.92f,side*width*.58f,.33f,.92f,.26f,coat,0,false,1.19f);
+            body.Box(-.08f,1.38f,side*width*.58f,.27f,.32f,.2f,skin,0,false,.86f);
+        }
+        body.Box(0,1.94f,0,.62f,1.08f,width*.88f,coat,0,false,1.22f);
+        body.Box(0,2.52f,0,.35f,.35f,.35f,skin);
+        body.Box(-.055f,2.84f,0,.52f,.61f,.48f,skin,0,false,1.16f);
+        body.Box(.01f,3.141f,0,.68f,.19f,.63f,hair,0,false,.78f);
+        body.Box(.205f,2.91f,0,.27f,.44f,.61f,hair);
+        body.Box(-.356f,2.78f,0,.112f,.15f,.093f,skin,0,false,.54f);
+        body.Box(-.338f,2.66f,0,.032f,.037f,.17f,0x793f36);
+        for(int i=-1;i<=1;i+=2)
+        {
+            body.Box(-.35f,2.88f,i*.124f,.033f,.052f,.103f,Ink);
+            body.Box(-.353f,2.96f,i*.124f,.03f,.031f,.136f,hair);
+            if(old)body.Box(-.37f,2.86f,i*.124f,.03f,.11f,.17f,0x70747c);
+        }
+        if(iris || who==Resident.Mara || who==Resident.Elena)
+        {
+            body.Box(.26f,2.62f,0,.31f,.85f,.74f,hair,0,false,.79f);
+            body.Box(0,1.07f,0,.87f,iris?1.7f:1.04f,1.21f,coat,0,false,.71f);
+            body.Box(-.39f,2.23f,0,.045f,.22f,.13f,Brass);
+        }
+        if(who==Resident.Nadia)
+        {
+            body.Box(-.384f,1.73f,0,.073f,1.28f,.83f,Plaster,0,false,.75f);
+            body.Box(-.425f,1.49f,0,.03f,.32f,.54f,Wood);
+            body.Box(.27f,3.15f,0,.34f,.31f,.38f,hair);
+        }
+        if(dealer)
+            for(int j=0;j<4;j++)body.Box(-.386f,1.71f+.17f*j,0,.04f,.061f,.9f,Brass);
+        if(who==Resident.Alex)body.Box(-.387f,2,0,.053f,.84f,.105f,Ink);
+        if(old)body.Box(-.281f,2.56f,0,.18f,.24f,.41f,hair,0,false,1.24f);
+        var source=body.Node.AddComponent<AudioSource>();
+        source.playOnAwake=false; source.spatialBlend=1; source.rolloffMode=AudioRolloffMode.Linear;
+        source.minDistance=1;source.maxDistance=5.1f;
+        source.pitch=.84f+.053f*(int)who;
+        hosts.Add((body.Node,who,source));
+        Finish(body);
+    }
+}

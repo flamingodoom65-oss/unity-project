@@ -34,6 +34,7 @@ public sealed partial class SessionMenu
         if (notebookPage && sounds && isActiveAndEnabled) sounds.CloseNotebook();
         notebookPage = null;
         restMenuOpen = false;
+        visiting = false;
         modal.SetActive(false);
         Destroy(modal);
         modal = null;

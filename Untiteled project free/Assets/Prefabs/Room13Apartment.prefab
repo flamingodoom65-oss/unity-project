@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 610000001}
   - component: {fileID: 610000002}
+  - component: {fileID: 610000003}
   m_Layer: 0
   m_Name: Room13Apartment
   m_TagString: Untagged
@@ -38,6 +39,7 @@ Transform:
   - {fileID: 610005001}
   - {fileID: 610006001}
   - {fileID: 610006011}
+  - {fileID: 610006021}
   - {fileID: 610007001}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -147,8 +149,10 @@ GameObject:
   - component: {fileID: 610002003}
   - component: {fileID: 610002004}
   - component: {fileID: 610002005}
+  - component: {fileID: 610002006}
+  - component: {fileID: 610002007}
   m_Layer: 0
-  m_Name: Perimeter and closed front door
+  m_Name: Perimeter and front jambs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -209,8 +213,50 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.26, y: 4.71, z: 17.47}
-  m_Center: {x: 2.42, y: 2.305, z: 6.115}
+  m_Size: {x: 0.26, y: 4.71, z: 8.130}
+  m_Center: {x: 2.42, y: 2.305, z: 1.445}
+--- !u!65 &610002006
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610002000}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.26, y: 4.71, z: 8.010}
+  m_Center: {x: 2.42, y: 2.305, z: 10.845}
+--- !u!65 &610002007
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610002000}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.26, y: 1.4, z: 1.330}
+  m_Center: {x: 2.42, y: 3.96, z: 6.175}
 --- !u!65 &610002004
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -2560,3 +2606,146 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c66a4b1c40ad7ab4aa0fa511dd6a3c64, type: 3}
   m_PrefabInstance: {fileID: 610000100}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &610006020
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 610006021}
+  - component: {fileID: 610006022}
+  - component: {fileID: 610006023}
+  m_Layer: 0
+  m_Name: Front door
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &610006021
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610006020}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.41, y: 0, z: 6.78}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 610008021}
+  m_Father: {fileID: 610000001}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &610006022
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610006020}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.15, y: 3.26, z: 1.33}
+  m_Center: {x: 0, y: 1.63, z: -0.605}
+--- !u!114 &610006023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610006020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2454a9990c4c57e9be7d6f50e7d06ea6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::HingedDoor
+  model: {fileID: 610000101}
+  parts:
+  - door_4.001
+  - door_handel.001
+  openDegrees: -90
+  degreesPerSecond: 140
+  latch: {fileID: 610008022}
+  state: 128
+--- !u!1 &610008020
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 610008021}
+  - component: {fileID: 610008022}
+  m_Layer: 2
+  m_Name: Front latch
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &610008021
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610008020}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.62, z: -1.13}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 610006021}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &610008022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610008020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16e2324c4e4b5213b79ad4a7412414d4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SpatialSound
+  clip: {fileID: 8300000, guid: e6fea93804ba53a3b07f82764229c065, type: 3}
+  volume: 0.21
+  range: 8.5
+  loop: 0
+--- !u!114 &610000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 610000000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0900ef1c2925d19ba7dc0bb7c377db9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Tenement
+  finish: {fileID: 4800000, guid: d52d7ca317c853fd9fdca6455c5a0ce7, type: 3}
+  latch: {fileID: 8300000, guid: e6fea93804ba53a3b07f82764229c065, type: 3}
+  paper: {fileID: 8300000, guid: 18c0f76184b15b8188fee7820dbacb5b, type: 3}
+  parcel: {fileID: 8300000, guid: c85bcdff03795e499c32c9f42604207f, type: 3}
+  glass: {fileID: 8300000, guid: 271364060aeb53bc98bf439bee9d2f7c, type: 3}
+  click: {fileID: 8300000, guid: 78214a9592c95d11994ccdf7139cd83d, type: 3}
+  cloth: {fileID: 8300000, guid: 30d0b790ba25515588b801fcf13a1806, type: 3}
+  hum: {fileID: 8300000, guid: 1f8fa4853e8c556898c436e568c09606, type: 3}
