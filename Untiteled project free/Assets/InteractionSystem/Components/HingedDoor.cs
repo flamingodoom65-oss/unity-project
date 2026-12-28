@@ -7,7 +7,6 @@ public sealed class HingedDoor : MonoBehaviour, IInteractable
     [SerializeField] Transform model;
     [SerializeField] string[] parts;
     [SerializeField] SpatialSound latch;
-    [SerializeField] AudioClip openSound, closeSound;
     [SerializeField] HomeChange state;
     [SerializeField] float openDegrees = -90f;
     [SerializeField, Min(1)] float degreesPerSecond = 135f;
@@ -67,9 +66,6 @@ public sealed class HingedDoor : MonoBehaviour, IInteractable
         moving = next != target;
         if (!moving && GameSession.Current) GameSession.Current.Run.Home.Set(state, opening);
         if (latch && wasClosed != (next == closed))
-        {
-            var sound = opening ? openSound : closeSound;
-            latch.Play(sound ? 1f : (opening ? 1.12f : .91f), sound);
-        }
+            latch.Play(SpatialSound.LatchPitch(opening));
     }
 }

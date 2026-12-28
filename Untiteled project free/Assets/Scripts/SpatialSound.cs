@@ -38,11 +38,11 @@ public sealed class SpatialSound : MonoBehaviour
 
     void OnDisable() => source.Stop();
 
-    public void Play(float pitch, AudioClip sound = null)
+    internal static float LatchPitch(bool opening) => opening ? 1.12f : .91f;
+
+    public void Play(float pitch)
     {
-        if (!sound) sound = clip;
-        if (!sound || !isActiveAndEnabled) return;
-        source.clip = sound;
+        if (!clip || !isActiveAndEnabled) return;
         source.pitch = pitch;
         source.Play();
     }

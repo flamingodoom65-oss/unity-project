@@ -6,8 +6,8 @@ using static HouseMesh.Facing;
 public sealed partial class Tenement : MonoBehaviour
 {
     [SerializeField] Shader finish;
-    [SerializeField] internal AudioClip doorKnock, doorOpen, doorClose;
-    [SerializeField] AudioClip latch, paper, parcel, glass, click, cloth, hum;
+    [SerializeField] internal AudioClip doorKnock, latch;
+    [SerializeField] AudioClip paper, parcel, glass, click, cloth, hum;
     const float Rise=5.2f, Height=4.65f;
     const int Plaster=0xb1a78c, Trim=0x433434;
     readonly List<Mesh> batches = new();

@@ -34,17 +34,22 @@ public sealed class NeighbourDoor : MonoBehaviour
     {
         panel = GetComponent<BoxCollider>();
         point = GetComponent<LandingPoint>();
-        source = SpatialSound.CreateSource(gameObject, 11f);
+        var handle = new GameObject("Latch");
+        handle.transform.SetParent(transform, false);
+        handle.transform.localPosition = new Vector3(0, 1.55f, panel.center.z - .68f);
+        source = SpatialSound.CreateSource(handle, 8.5f);
     }
 
     // The invitation pauses the listener. Only the knock plays through that pause.
-    internal void Knock() => Play(point.Building.doorKnock, true);
+    internal void Knock() => Play(point.Building.doorKnock, 1f, knock: true);
 
-    void Play(AudioClip clip, bool duringMenu = false)
+    void Play(AudioClip clip, float pitch, bool knock = false)
     {
         if (!clip) return;
-        source.ignoreListenerPause = duringMenu;
-        source.volume = (sounds ? sounds.sfxVolume : .35f) * .65f;
+        source.ignoreListenerPause = knock;
+        source.pitch = pitch;
+        source.maxDistance = knock ? 11f : 8.5f;
+        source.volume = (sounds ? sounds.sfxVolume : .35f) * (knock ? .65f : .6f);
         source.clip = clip;
         source.Play();
     }
@@ -107,9 +112,9 @@ public sealed class NeighbourDoor : MonoBehaviour
             return;
         }
 
-        // A blocked swing or a reversal in mid-air never hits the latch.
-        if (angle == 0 && next > 0) Play(point.Building.doorOpen);
-        else if (angle > 0 && next == 0) Play(point.Building.doorClose);
+        // Match the apartment latch only when leaving or reaching the frame.
+        if ((angle == 0) != (next == 0))
+            Play(point.Building.latch, SpatialSound.LatchPitch(opening));
         transform.localRotation = rotation;
         angle = next;
         if (angle != target) return;
