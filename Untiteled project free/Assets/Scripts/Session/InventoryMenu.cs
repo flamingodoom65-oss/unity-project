@@ -2,8 +2,18 @@ using UnityEngine;
 
 public sealed partial class SessionMenu
 {
+    bool fridgeOpen;
+
+    void SetFridgeOpen(bool open)
+    {
+        if (fridgeOpen == open) return;
+        fridgeOpen = open;
+        if (sounds && isActiveAndEnabled) sounds.FridgeDoor(open);
+    }
+
     public void Inventory(bool fridge, Supply selected = Supply.Healthy, string notice = "")
     {
+        SetFridgeOpen(fridge);
         var home = Run.Home;
         var stock = home.Stock;
         var root = Page(fridge ? "KITCHEN   /   FRIDGE" : "POCKETS   /   SUPPLIES", 556, 602);

@@ -114,6 +114,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         session.SetPaused(true);
         if (page != modal)
         {
+            SetFridgeOpen(false);
             LeaveComputer();
             ClearPage();
         }
@@ -128,6 +129,7 @@ public sealed partial class SessionMenu : MonoBehaviour
 
     void Resume()
     {
+        SetFridgeOpen(false);
         LeaveComputer();
         ClearPage();
         overlay.SetActive(false);
