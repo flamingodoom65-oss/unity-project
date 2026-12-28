@@ -55,8 +55,7 @@ public sealed partial class SessionMenu
                     ? "None in your pockets." : "Already full. You kept the item.");
                 return;
             }
-            if (fridge) Inventory(true, selected);
-            else Resume();
+            Inventory(fridge, selected);
             if (sounds) sounds.Consume(selected);
         });
 
