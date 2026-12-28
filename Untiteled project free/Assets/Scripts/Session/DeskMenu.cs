@@ -9,15 +9,13 @@ public sealed partial class SessionMenu
     int lastCash = -1, lastDay;
     double lastRisk = -1;
 
-    void BuildAccount()
+    void BuildAccount(Transform strip)
     {
-        var strip = Box(transform, "Account", -131, -94, 214, 48, new Color(.05f,.04f,.035f,.86f));
-        strip.rectTransform.anchorMin = strip.rectTransform.anchorMax = Vector2.one;
-        // The pause shade must stay in front of this strip.
-        strip.transform.SetSiblingIndex(overlay.transform.GetSiblingIndex());
-        account = hud.Label(strip.transform, "", 0, 0, 204, TextAlignmentOptions.Center);
+        hud.Art.Stamp(strip, "Divider", 0, 8, 226, 16);
+        hud.Art.Icon(strip, "Suspicion", -83, -19, 42);
+        account = hud.Label(strip, "", 22, -19, 188, TextAlignmentOptions.Center);
         account.fontSize = 15;
-        account.rectTransform.sizeDelta = new Vector2(204, 46);
+        account.rectTransform.sizeDelta = new Vector2(188, 44);
     }
 
     void UpdateAccount()
@@ -30,7 +28,7 @@ public sealed partial class SessionMenu
         int left = Run.Home.NextRent - day;
         string due = Run.Home.Arrears > 0 ? $"\nRENT DUE  ${Run.Home.Arrears}"
             : left <= 7 ? $"\nRENT  $300  /  {left}d" : "";
-        account.text = $"${lastCash}   /   RISK  {lastRisk:0.#}{due}";
+        account.text = $"RISK  {lastRisk:0.#}    /    ${lastCash}{due}";
         account.color = lastRisk >= 75 || Run.Home.Arrears > 0 ? new Color(1,.49f,.36f) : FocusColor;
     }
 

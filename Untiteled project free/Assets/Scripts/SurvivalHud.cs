@@ -19,7 +19,8 @@ public class SurvivalHud : MonoBehaviour
 
     public void ClearPreview() => previewMeter = null;
 
-    static readonly Color Ink = new Color(.047f,.043f,.035f,.86f);
+    internal static readonly Color Ink = new Color(.056f,.039f,.034f,.88f);
+    internal HudArt Art { get; private set; }
     internal static readonly Color FocusColor = new Color(.97f,.84f,.55f);
     readonly Image[] marks = new Image[5];
     readonly Image[] bars = new Image[4];
@@ -46,24 +47,24 @@ public class SurvivalHud : MonoBehaviour
             return;
         }
 
+        Art = new HudArt();
         rows = GameSession.Current && GameSession.Current.Campaign ? 4 : 3;
-        int height = rows == 4 ? 190 : 120;
-        var panel = Box(transform, "Vitals", 158, 25 + height / 2, 268, height, Ink);
-        Box(panel.transform, "Brass edge", -133, 0, 2, height, FocusColor);
+        int height = rows == 4 ? 278 : 182;
+        var panel = Box(transform, "Vitals", 175, 22 + height / 2, 306, height, Ink);
         var rect = panel.rectTransform;
         rect.anchorMin = rect.anchorMax = Vector2.zero;
-        Row(rect, 0, "STAMINA", new Color(.69f,.76f,.48f));
-        Row(rect, 1, "HUNGER", new Color(.91f,.62f,.35f));
-        Row(rect, 2, "THIRST", new Color(.49f,.73f,.74f));
-
+        Art.Corners(rect, 34);
+        Row(rect, SurvivalStats.Meter.Stamina, "Olive", Color.white);
+        Row(rect, SurvivalStats.Meter.Hunger, "Ruby", Color.white);
+        Row(rect, SurvivalStats.Meter.Thirst, "Crystal", new Color(.50f,.82f,.92f));
         if (rows == 4)
         {
-            Row(rect, 3, "SANITY", new Color(.76f,.64f,.83f));
-            extra = Label(rect, "", 0, -74, 232, TextAlignmentOptions.Left);
+            Row(rect, SurvivalStats.Meter.Sanity, "Crystal", new Color(.86f,.69f,.94f));
+            Art.Stamp(rect, "Divider", 0, -84, 264, 16);
+            extra = Label(rect, "", 0, -101, 266, TextAlignmentOptions.Center);
             extra.fontSize = 15;
             extra.color = FocusColor;
-            var pocket = Box(rect, "Pockets", 0, 120, 268, 38, Ink);
-            bag = Label(pocket.transform, "", 0, 0, 244, TextAlignmentOptions.Left);
+            bag = Label(rect, "", 0, -121, 266, TextAlignmentOptions.Center);
             bag.fontSize = 15;
         }
 
@@ -74,10 +75,12 @@ public class SurvivalHud : MonoBehaviour
             Mark(i, pos, 2 + dir.x * 6, 2 + dir.y * 6);
         }
         Mark(4, Vector2.zero, 3, 3);
-        hint = Box(transform, "Interaction", 0,-55,196,40,Ink).gameObject;
-        var key = Box(hint.transform, "Key", -75,0,26,26,FocusColor);
-        Label(key.transform, "E", 0,0,26, TextAlignmentOptions.Center).color = Ink;
-        action = Label(hint.transform, "", 18,0,150, TextAlignmentOptions.Center);
+        var prompt = Box(transform, "Interaction", 0, -86, 226, 86, Ink);
+        hint = prompt.gameObject;
+        Art.Corners(prompt.rectTransform, 24);
+        if (!Art.Stamp(prompt.transform, "PressE", 0, 13, 184, 39))
+            Label(prompt.transform, "PRESS  E", 0, 13, 180, TextAlignmentOptions.Center).color = FocusColor;
+        action = Label(prompt.transform, "", 0, -22, 200, TextAlignmentOptions.Center);
         hint.SetActive(false);
     }
 
@@ -87,15 +90,21 @@ public class SurvivalHud : MonoBehaviour
         marks[i] = Box(outline.transform, "Reticle", 0,0,w,h,Color.white);
     }
 
-    void Row(Transform parent, int i, string name, Color color)
+    void Row(RectTransform parent, SurvivalStats.Meter meter, string fill, Color tint)
     {
-        float y = (rows == 4 ? 72 : 40) - i * 36;
-        captions[i] = Label(parent, name,-35,y,162,TextAlignmentOptions.Left);
-        numbers[i] = Label(parent, "",91,y,50,TextAlignmentOptions.Right);
-        var track = Box(parent, name + " track",0,y-14,232,5,new Color(1,1,1,.16f));
-        bars[i] = Box(track.transform, "Fill",0,0,232,5,color);
-        bars[i].rectTransform.pivot = new Vector2(0,.5f);
-        bars[i].rectTransform.anchoredPosition = new Vector2(-116,0);
+        int i = (int)meter;
+        float y = parent.sizeDelta.y / 2 - 40 - i * 51;
+        Art.Icon(parent, meter.ToString(), -117, y, 47);
+        captions[i] = Label(parent, names[i], -1, y+13, 142, TextAlignmentOptions.Left);
+        numbers[i] = Label(parent, "", 95, y+13, 48, TextAlignmentOptions.Right);
+
+        // Only the gem is clipped. The frame and its pointed ends stay fixed at low values.
+        var track = Box(parent, names[i] + " track", 25, y-10, 158, 11, new Color(.065f,.045f,.043f));
+        bars[i] = Box(track.transform, "Fill", 0, 0, 162, 13, tint);
+        bars[i].sprite = Art.Get(fill);
+        bars[i].type = Image.Type.Filled;
+        bars[i].fillMethod = Image.FillMethod.Horizontal;
+        Art.Stamp(parent, "MeterRim", 25, y-10, 228, 35);
     }
 
     void Update()
@@ -136,7 +145,7 @@ public class SurvivalHud : MonoBehaviour
             captions[i].color = numbers[i].color = critical ? new Color(1,.42f,.34f)
                 : warning ? FocusColor : Color.white;
             last[i] = value;
-            bars[i].rectTransform.localScale = new Vector3(value / 100f,1,1);
+            bars[i].fillAmount = value / 100f;
             numbers[i].SetText("{0}", value);
         }
     }

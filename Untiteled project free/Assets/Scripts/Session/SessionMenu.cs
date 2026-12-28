@@ -31,10 +31,13 @@ public sealed partial class SessionMenu : MonoBehaviour
         world = hud.Stats ? hud.Stats.GetComponentInChildren<Camera>() : null;
         if (!world) world = Camera.main;
 
-        var strip = Box(transform, "Day", -131, -46, 214, 40, new Color(.05f,.04f,.035f,.86f));
+        int height = session.Campaign ? 104 : 50;
+        var strip = Box(transform, "Day", -154, -22 - height / 2, 264, height, Ink);
         strip.rectTransform.anchorMin = strip.rectTransform.anchorMax = Vector2.one;
-        status = hud.Label(strip.transform, "", 0, 0, 208, TextAlignmentOptions.Center);
+        hud.Art.Corners(strip.rectTransform, 29);
+        status = hud.Label(strip.transform, "", 0, height / 2 - 25, 220, TextAlignmentOptions.Center);
         status.color = FocusColor;
+        if (session.Campaign) BuildAccount(strip.transform);
 
         var shade = Box(transform, "Pause", 0, 0, 0, 0, new Color(.01f,.018f,.02f,.72f));
         shade.raycastTarget = true;
@@ -140,21 +143,18 @@ public sealed partial class SessionMenu : MonoBehaviour
 
     GameObject Panel(string title, int height = 410, int width = 508)
     {
-        var panel = Box(overlay.transform, title, 0, 0, width, height, new Color(.078f,.081f,.073f,.99f));
-        var root = panel.transform;
-        Box(root, "Edge", 0, height / 2 - 2, width, 4, FocusColor);
-        var heading = hud.Label(root, title, 0, height / 2 - 52, width - 68, TextAlignmentOptions.Left);
-        heading.fontSize = 26;
-        heading.color = FocusColor;
-        Box(root, "Rule", 0, height / 2 - 88, width - 68, 1, new Color(1,1,1,.21f));
+        var panel = Box(overlay.transform, title, 0, 0, width, height, new Color(.066f,.047f,.039f,.987f));
+        hud.Art.Corners(panel.rectTransform, 62);
+        hud.Art.Heading(hud, panel.transform, title, height / 2 - 48, width - 104);
+        hud.Art.Stamp(panel.transform, "Divider", 0, height / 2 - 84, width - 68, 28);
         return panel.gameObject;
     }
 
     TMP_Text Setting(Transform root, string caption, int y, System.Action<int> adjust)
     {
         hud.Label(root, caption, -103, y, 234, TextAlignmentOptions.Left);
-        ButtonAt(root, "-", 50, y, 46, () => Change(-1));
-        ButtonAt(root, "+", 197, y, 46, () => Change(1));
+        StepAt(root, "-", 50, y, 46, () => Change(-1));
+        StepAt(root, "+", 197, y, 46, () => Change(1));
         return hud.Label(root, "", 124, y, 92, TextAlignmentOptions.Center);
 
         void Change(int step)
@@ -176,19 +176,40 @@ public sealed partial class SessionMenu : MonoBehaviour
         distortion.text = $"{profile.Distortion}%";
     }
 
-    TMP_Text ButtonAt(Transform root, string caption, float x, float y, float width, UnityAction click)
+    Transform ButtonBase(Transform root, string caption, float x, float y, float width, UnityAction click, bool square)
     {
         var bg = Box(root, caption, x, y, width, 44, Color.white);
+        hud.Art.ButtonFrame(bg, square);
         bg.raycastTarget = true;
         var button = bg.gameObject.AddComponent<Button>();
         button.targetGraphic = bg;
         var colors = button.colors;
-        colors.normalColor = new Color(.20f,.22f,.19f);
-        colors.highlightedColor = colors.selectedColor = new Color(.38f,.31f,.18f);
-        colors.pressedColor = new Color(.26f,.20f,.10f);
+        colors.normalColor = new Color(.18f,.122f,.102f);
+        colors.highlightedColor = colors.selectedColor = new Color(.405f,.241f,.137f);
+        colors.pressedColor = new Color(.26f,.103f,.072f);
         button.colors = colors;
         button.onClick.AddListener(click);
-        return hud.Label(bg.transform, caption, 0, 0, width - 6, TextAlignmentOptions.Center);
+        return bg.transform;
+    }
+
+    void StepAt(Transform root, string sign, float x, float y, float width, UnityAction click)
+    {
+        var face = ButtonBase(root, sign, x, y, width, click, true);
+        if (!hud.Art.Icon(face, sign == "+" ? "Plus" : "Minus", 0, 0, 23))
+            hud.Label(face, sign, 0, 0, width, TextAlignmentOptions.Center);
+    }
+
+    TMP_Text ButtonAt(Transform root, string caption, float x, float y, float width, UnityAction click)
+    {
+        var face = ButtonBase(root, caption, x, y, width, click, false);
+        var label = hud.Label(face, caption, 0, 0, width - 28, TextAlignmentOptions.Center);
+        if (caption.Length > 1)
+        {
+            label.fontSizeMin = 13;
+            label.fontSizeMax = 17;
+            label.enableAutoSizing = true;
+        }
+        return label;
     }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

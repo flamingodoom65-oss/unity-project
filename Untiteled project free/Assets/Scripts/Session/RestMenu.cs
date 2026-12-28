@@ -17,7 +17,6 @@ public sealed partial class SessionMenu
     void SetupCampaign(Transform root)
     {
         file = new CheckpointFile(Application.persistentDataPath);
-        BuildAccount();
         rent = hud.Label(root, "", 0, -89, 458, TextAlignmentOptions.Center);
         rent.color = FocusColor;
         ButtonAt(root, "CONTINUE", -113, -205, 214, Continue);
@@ -59,9 +58,9 @@ public sealed partial class SessionMenu
         double wake = Run.Clock.WorldSeconds + duration * 60;
         int day = (int)(wake / Run.Clock.DayLength) + 1;
         Line($"Wake on Day {day}   /   {Minutes(wake % Run.Clock.DayLength)}", 117, true);
-        ButtonAt(root, "-", -124, 66, 50, () => { duration = Mathf.Max(3, duration-1); Bed(); });
+        StepAt(root, "-", -124, 66, 50, () => { duration = Mathf.Max(3, duration-1); Bed(); });
         Line($"{duration} minutes", 66);
-        ButtonAt(root, "+", 124, 66, 50, () => { duration = Mathf.Min(6, duration+1); Bed(); });
+        StepAt(root, "+", 124, 66, 50, () => { duration = Mathf.Min(6, duration+1); Bed(); });
         Line(Run.GoodRest ? $"Good rest   /   +{Run.RestGain:0.##} sanity"
             : "Poor rest   /   1.25x sanity drain until good sleep", 8, true);
         Line("Stamina refills. Hunger and thirst stay put.", -26);
@@ -113,7 +112,8 @@ public sealed partial class SessionMenu
             yield return null;
         }
         Destroy(shade.gameObject);
-        var notice = Box(transform,"Morning",0, -110, 498,46,new Color(.05f,.04f,.035f,.94f));
+        var notice = Box(transform, "Morning", 0, -173, 528, 50, Ink);
+        hud.Art.Corners(notice.rectTransform, 26);
         hud.Label(notice.transform, message, 0,0,480,TextAlignmentOptions.Center).color = FocusColor;
         yield return new WaitForSeconds(4);
         Destroy(notice.gameObject);
