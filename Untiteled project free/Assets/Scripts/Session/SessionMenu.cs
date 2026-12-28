@@ -71,9 +71,10 @@ public sealed partial class SessionMenu : MonoBehaviour
     void Update()
     {
         if (transition) return;
-        if (session.Campaign && GameInput.BagPressed && !GameInput.Blocked)
+        if (session.Campaign && GameInput.BagPressed)
         {
-            Inventory(false);
+            if (inventoryView == InventoryView.Pockets) Resume();
+            else if (!GameInput.Blocked) Inventory(false);
             return;
         }
         if (notebookPage && GameInput.UsePressed)
@@ -114,7 +115,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         session.SetPaused(true);
         if (page != modal)
         {
-            SetFridgeOpen(false);
+            SetInventoryView(InventoryView.Closed);
             LeaveComputer();
             ClearPage();
         }
@@ -129,7 +130,7 @@ public sealed partial class SessionMenu : MonoBehaviour
 
     void Resume()
     {
-        SetFridgeOpen(false);
+        SetInventoryView(InventoryView.Closed);
         LeaveComputer();
         ClearPage();
         overlay.SetActive(false);

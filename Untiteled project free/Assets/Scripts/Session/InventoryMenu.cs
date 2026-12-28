@@ -2,18 +2,24 @@ using UnityEngine;
 
 public sealed partial class SessionMenu
 {
-    bool fridgeOpen;
+    enum InventoryView { Closed, Pockets, Fridge }
+    InventoryView inventoryView;
 
-    void SetFridgeOpen(bool open)
+    void SetInventoryView(InventoryView next)
     {
-        if (fridgeOpen == open) return;
-        fridgeOpen = open;
-        if (sounds && isActiveAndEnabled) sounds.FridgeDoor(open);
+        // Selecting or using an item rebuilds the page without reopening it.
+        if (inventoryView == next) return;
+        bool opening = next != InventoryView.Closed;
+        var view = opening ? next : inventoryView;
+        inventoryView = next;
+        if (!sounds || !isActiveAndEnabled) return;
+        if (view == InventoryView.Fridge) sounds.FridgeDoor(opening);
+        else sounds.Pockets(opening);
     }
 
     public void Inventory(bool fridge, Supply selected = Supply.Healthy, string notice = "")
     {
-        SetFridgeOpen(fridge);
+        SetInventoryView(fridge ? InventoryView.Fridge : InventoryView.Pockets);
         var home = Run.Home;
         var stock = home.Stock;
         var root = Page(fridge ? "KITCHEN   /   FRIDGE" : "POCKETS   /   SUPPLIES", 556, 602);
@@ -46,7 +52,7 @@ public sealed partial class SessionMenu
                     ? "One added to fridge." : "Not enough cash."));
         }
         else Line("Use E at the fridge to store, take or buy supplies.", -137);
-        ButtonAt(root, "CLOSE   /   ESC", -134,-216,256,Resume);
+        ButtonAt(root, fridge ? "CLOSE   /   ESC" : "CLOSE   /   I OR ESC", -134, -216, 256, Resume);
         ButtonAt(root, selected == Supply.Water ? "DRINK  1" : "EAT  1", 134,-216,256,()=>
         {
             if (!stock.Consume(selected, Run.Stats))

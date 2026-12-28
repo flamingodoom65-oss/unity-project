@@ -9,6 +9,7 @@ public sealed class PlayerSounds : MonoBehaviour
 
     [SerializeField] AudioClip bedSheets, computerOn, computerOff, notebookOpen, notebookClose;
     [SerializeField] AudioClip lightOn, lightOff, fridgeOpen, fridgeClose;
+    [SerializeField] AudioClip pocketsOpen, pocketsClose;
 
     AudioSource feet, actions, interactions, items;
     FootstepSurface surface;
@@ -81,6 +82,7 @@ public sealed class PlayerSounds : MonoBehaviour
     public void CloseNotebook() => PlayInteraction(notebookClose);
     public void SwitchLight(bool on) => Play(on ? lightOn : lightOff);
     public void FridgeDoor(bool open) => PlayInteraction(open ? fridgeOpen : fridgeClose);
+    public void Pockets(bool open) => PlayInteraction(open ? pocketsOpen : pocketsClose);
     public void ComputerPower(bool on) => PlayInteraction(on ? computerOn : computerOff);
 
     void PlayInteraction(AudioClip clip)
