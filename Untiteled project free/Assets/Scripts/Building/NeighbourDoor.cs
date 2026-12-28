@@ -12,6 +12,8 @@ public sealed class NeighbourDoor : MonoBehaviour
     LandingPoint point;
     BoxCollider panel;
     CapsuleCollider player;
+    PlayerSounds sounds;
+    AudioSource source;
     Motion motion;
     bool fromInside;
     float angle, clearTime;
@@ -32,12 +34,26 @@ public sealed class NeighbourDoor : MonoBehaviour
     {
         panel = GetComponent<BoxCollider>();
         point = GetComponent<LandingPoint>();
+        source = SpatialSound.CreateSource(gameObject, 11f);
+    }
+
+    // The invitation pauses the listener. Only the knock plays through that pause.
+    internal void Knock() => Play(point.Building.doorKnock, true);
+
+    void Play(AudioClip clip, bool duringMenu = false)
+    {
+        if (!clip) return;
+        source.ignoreListenerPause = duringMenu;
+        source.volume = (sounds ? sounds.sfxVolume : .35f) * .65f;
+        source.clip = clip;
+        source.Play();
     }
 
     // Only a new arrival from the hall needs the visiting-hours menu.
     internal bool Use(SurvivalStats user)
     {
         player = user.GetComponent<CapsuleCollider>();
+        sounds = user.GetComponent<PlayerSounds>();
         if (motion == Motion.Shut)
         {
             if (!Inside) return false;
@@ -91,7 +107,9 @@ public sealed class NeighbourDoor : MonoBehaviour
             return;
         }
 
-        if ((angle == 0) != (next == 0)) point.Building.Play(Station.Door,point.Person);
+        // A blocked swing or a reversal in mid-air never hits the latch.
+        if (angle == 0 && next > 0) Play(point.Building.doorOpen);
+        else if (angle > 0 && next == 0) Play(point.Building.doorClose);
         transform.localRotation = rotation;
         angle = next;
         if (angle != target) return;

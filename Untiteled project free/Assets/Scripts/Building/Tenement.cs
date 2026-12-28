@@ -6,6 +6,7 @@ using static HouseMesh.Facing;
 public sealed partial class Tenement : MonoBehaviour
 {
     [SerializeField] Shader finish;
+    [SerializeField] internal AudioClip doorKnock, doorOpen, doorClose;
     [SerializeField] AudioClip latch, paper, parcel, glass, click, cloth, hum;
     const float Rise=5.2f, Height=4.65f;
     const int Plaster=0xb1a78c, Trim=0x433434;
@@ -49,18 +50,30 @@ public sealed partial class Tenement : MonoBehaviour
 
     public void SetVolume(float volume) => feedback.volume=volume;
 
+    public void PlayVisit(LandingPoint point)
+    {
+        if (point.Door) point.Door.Knock();
+        else if (point.Kind == Station.Counter) PlayFeedback(latch);
+        else Play(point.Kind, point.Person);
+    }
+
     public void Play(Station kind,Resident who)
     {
         if(kind==Station.Counter && receiptTape) printTime=.48f;
         var sound=kind switch
         {
-            Station.Door or Station.Exit or Station.Mail => latch,
+            Station.Exit or Station.Mail => latch,
             Station.Counter or Station.Phone => click,
             Station.Mop or Station.Spill => cloth,
             Station.Parcel or Station.Dice => parcel,
             Station.Host => Accent(who),
             _ => paper
         };
+        PlayFeedback(sound);
+    }
+
+    void PlayFeedback(AudioClip sound)
+    {
         if(sound) feedback.PlayOneShot(sound,.45f);
     }
 

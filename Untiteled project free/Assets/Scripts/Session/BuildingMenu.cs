@@ -18,7 +18,7 @@ public sealed partial class SessionMenu
         int watch = BuildingLife.Watch(Run.Clock);
         var who = point.Person;
         bool here = BuildingLife.Here(who,watch);
-        point.Building.Play(point.Kind==Station.Counter ? Station.Door : point.Kind,who);
+        building.PlayVisit(point);
         switch (point.Kind)
         {
             case Station.Board:

@@ -2680,6 +2680,8 @@ MonoBehaviour:
   openDegrees: -90
   degreesPerSecond: 140
   latch: {fileID: 610008022}
+  openSound: {fileID: 8300000, guid: 3ca5a70bbfd3474d9730670eb077ac87, type: 3}
+  closeSound: {fileID: 8300000, guid: 79c36d8434184e748c9ff3d2cb68ff4a, type: 3}
   state: 128
 --- !u!1 &610008020
 GameObject:
@@ -2742,6 +2744,9 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Tenement
   finish: {fileID: 4800000, guid: d52d7ca317c853fd9fdca6455c5a0ce7, type: 3}
+  doorKnock: {fileID: 8300000, guid: 2eac47ee0a354a82a2eae4d5329f4dae, type: 3}
+  doorOpen: {fileID: 8300000, guid: 3ca5a70bbfd3474d9730670eb077ac87, type: 3}
+  doorClose: {fileID: 8300000, guid: 79c36d8434184e748c9ff3d2cb68ff4a, type: 3}
   latch: {fileID: 8300000, guid: e6fea93804ba53a3b07f82764229c065, type: 3}
   paper: {fileID: 8300000, guid: 18c0f76184b15b8188fee7820dbacb5b, type: 3}
   parcel: {fileID: 8300000, guid: c85bcdff03795e499c32c9f42604207f, type: 3}

@@ -7,6 +7,7 @@ public sealed class HingedDoor : MonoBehaviour, IInteractable
     [SerializeField] Transform model;
     [SerializeField] string[] parts;
     [SerializeField] SpatialSound latch;
+    [SerializeField] AudioClip openSound, closeSound;
     [SerializeField] HomeChange state;
     [SerializeField] float openDegrees = -90f;
     [SerializeField, Min(1)] float degreesPerSecond = 135f;
@@ -59,13 +60,16 @@ public sealed class HingedDoor : MonoBehaviour, IInteractable
         if (player && Physics.ComputePenetration(panel, transform.position, worldRotation,
             player, player.transform.position, player.transform.rotation, out _, out _)) return;
 
-        // Only click when the door leaves or reaches the strike plate. A blocked
+        // Only play when the door leaves or reaches the strike plate. A blocked
         // door or a change of direction halfway through the swing stays silent.
         bool wasClosed = transform.localRotation == closed;
         transform.localRotation = next;
         moving = next != target;
         if (!moving && GameSession.Current) GameSession.Current.Run.Home.Set(state, opening);
         if (latch && wasClosed != (next == closed))
-            latch.Play(opening ? 1.12f : .91f);
+        {
+            var sound = opening ? openSound : closeSound;
+            latch.Play(sound ? 1f : (opening ? 1.12f : .91f), sound);
+        }
     }
 }

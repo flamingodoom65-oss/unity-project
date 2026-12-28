@@ -13,16 +13,22 @@ public sealed class SpatialSound : MonoBehaviour
 
     void Awake()
     {
-        source = gameObject.AddComponent<AudioSource>();
+        source = CreateSource(gameObject, range);
+        source.loop = loop;
+        source.volume = volume;
+        source.clip = clip;
+    }
+
+    internal static AudioSource CreateSource(GameObject owner, float range)
+    {
+        var source = owner.AddComponent<AudioSource>();
         source.playOnAwake = false;
         source.spatialBlend = 1f;
         source.rolloffMode = AudioRolloffMode.Linear;
         source.minDistance = 1.6f;
         source.maxDistance = range;
         source.dopplerLevel = 0f;
-        source.loop = loop;
-        source.volume = volume;
-        source.clip = clip;
+        return source;
     }
 
     void OnEnable()
@@ -32,9 +38,11 @@ public sealed class SpatialSound : MonoBehaviour
 
     void OnDisable() => source.Stop();
 
-    public void Play(float pitch)
+    public void Play(float pitch, AudioClip sound = null)
     {
-        if (!clip || !isActiveAndEnabled) return;
+        if (!sound) sound = clip;
+        if (!sound || !isActiveAndEnabled) return;
+        source.clip = sound;
         source.pitch = pitch;
         source.Play();
     }
