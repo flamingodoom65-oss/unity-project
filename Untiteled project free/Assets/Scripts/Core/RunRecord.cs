@@ -97,6 +97,12 @@ public sealed class RunReport
 {
     public string Id, Summary, Choice, Evidence, LastEvent;
     public int Day, Cash, Raw, Achieved;
+    public RunMode Mode;
+    public int Seed;
+    public double Elapsed;
+    public bool Ranked, Best;
+    public string RaceLine => "Seed "+Seed+"   /   "+ModeRules.TimeText(Elapsed)+
+        (Best?"   /   NEW BEST":Ranked?"   /   FINISHED":Outcome==Ending.Case?"   /   PRACTICE":"   /   UNFINISHED");
     public Ending Outcome;
     public string[] Lines;
     public bool Eligible, Trial;
@@ -127,6 +133,7 @@ public sealed class RunReport
         for(int i=0;i<BuildingLife.Adults;i++) if(h.People.Standing[i]==Disposition.Angry) angry++;
         var result=new RunReport {
             Id=r.Id,Outcome=outcome,Day=day,Cash=cash,Trial=r.Trial,
+            Mode=h.Mode,Seed=run.Seed,Elapsed=h.Elapsed,
             Summary=$"Day {day}    /    ${cash}    /    Social {v.Social:0.#}    /    Suspicion {h.Desk.Suspicion:0.#}",
             Evidence=h.Case.Solved ? h.Case.Outcome :
                 $"Open case. {(h.Case.NoticeDay>0?1:0)+(h.Case.StatementDay>0?1:0)} of 2 sources. {h.Case.Mistakes} mistaken reports.",
@@ -134,7 +141,8 @@ public sealed class RunReport
             LastEvent=outcome==Ending.Arrest ? "District evidence / "+r.Evidence :
                 outcome==Ending.Eviction ? $"Rent unpaid / ${h.Arrears}" :
                 outcome==Ending.Encounter ? h.Horror.Last : r.HeardHim ? "You stayed for the last question." : h.Horror.Last,
-            Eligible=!r.Trial && (day>=7 || h.Case.Solved)
+            Eligible=!r.Trial && (h.Rules.Timed ? outcome==Ending.Case && h.Case.Solved && !h.Practice :
+                day>=7 || h.Case.Solved)
         };
         var rows=new System.Collections.Generic.List<string>();
         void Add(string reason,int amount)

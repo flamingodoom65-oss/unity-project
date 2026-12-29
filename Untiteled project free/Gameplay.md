@@ -8,18 +8,50 @@ Step clear of a swinging door if it stops. Use E on the front door across from t
 The original `SampleScene` still has the chasing ball and repeatable pickups.
 Both scenes include the session and menus. Read stats in the notebook beside the laptop or enable the HUD with F1.
 
+## Starting a new run
+
+Open **Esc → New Run** or choose **New Run** on the landing. Select a mode and press **Begin**.
+This discards the current attempt without granting a reward. The last sleep checkpoint
+survives until the next successful save. The controls below describe the default keys.
+
+| Mode | Rules |
+| --- | --- |
+| Basic | The default campaign. Roles are drawn for each run. All ordinary systems and one active disturbance at a time are available. |
+| Strategist | Select a repeatable seed. The floor guide and notebook name the manager. Residents keep neutral dispositions while trust is tracked. The deduction board counts matching sources. Starting Night Windows spends the day's single attempt. A match earns $60 even at maximum mastery. Safe work stays available. |
+| Speedrun | Select a seed and solve the observer pass mystery. File a correct conclusion from the notebook to stop the timer and see the result. Each seed has its own local personal best. |
+
+Strategist and Speedrun use 720-second days, fixed $60 Night Windows payouts and the same three seeds.
+They disable dice, Tarot, disturbances, specialty goods, privacy and stat boosters. Gifts and normal
+food still work. Basic retains its own payout range and optional modifiers.
+
+Speedrun measures unscaled time during active play. Pausing, reading menus, loading and the world
+time skipped by sleep do not advance it. The timer appears even with the stat HUD hidden.
+Use the Floor 1 pass notice, speak to the witness or get the archived statement, then listen at
+the Floor 4 call box from Day 3. Check both records in the notebook. A wrong filing delays
+the next attempt until tomorrow. Sleeping in the same session preserves eligibility.
+Loading a checkpoint from disk makes the run practice. Developer shortcuts, practice runs and
+other endings cannot set a best. The local record is for personal comparison.
+
 ## Controls
 
 Use WASD, mouse look, left Shift to sprint, either Ctrl to crouch, Space to jump and E to interact.
 Esc pauses play and opens the volume, sensitivity, field of view and PS1 Distortion controls.
-Use the last row to adjust vertex movement, texture warping and dithering in 25% steps.
-At 0% all three are off. The world stays at 240p and text stays at native resolution.
+Use PS1 Distortion to adjust vertex movement, texture warping and dithering in 25% steps.
+At 0% all three are off. The default world image is 240p. Text renders at native resolution.
 Resume to save these preferences between launches. The day timer shows elapsed minutes and seconds.
 In the Unity editor or a development build, F1 opens Run Tools. You can also choose
 Run Tools from the Esc menu if the keyboard or editor intercepts F1.
 Menus freeze both clocks. E closes interaction screens, I toggles pockets and Esc closes menus.
 Only the Gameplay scene has apartment progression. After finishing a run, the next launch opens the landing.
 Choose Esc, Continue, Load to restore a previous wake-up before making a new checkpoint.
+
+### Preferences
+
+- **Esc → Controls** changes movement, jump, crouch, sprint, interaction and pockets. Select an action and press a key. Esc cancels capture. Clear a conflict by assigning the old action to a free key first. Reset Keys restores the defaults. Both Ctrl keys share a binding.
+- **Tab** or the right bumper selects the next menu button. Use arrows or the controller stick to navigate, then Enter or Submit to activate. Controller support covers menu navigation. Movement and looking use keyboard and mouse.
+- **Esc → Display** changes resolution, window mode, frame pacing, world detail and interface scale. Try Settings starts a 15-second confirmation. Esc, focus loss or timeout restores the old display. Fullscreen and resolution changes need a standalone player for verification.
+- **Esc → Encounters** controls challenge timing, encounter captions, reduced effects and player sounds. The last setting scales the Inspector volume. Master Volume affects all sources.
+- **Esc → Credits → Diagnostics** shows version, seed, day, display information, a frame sample and the local save path. See [Release.md](Release.md) for standalone checks and open questions.
 
 ## From the apartment to the street
 
@@ -102,12 +134,13 @@ It excludes Luca and the agent. Standard play leaves this trial off.
 
 The schedules use short walking routes and timed changes of location between shifts.
 Travel between floors happens offstage. The clock reconstructs each route after a reload.
-Version 2 checkpoints include the household's relationships, favours, case, evidence and
-district mail. Loading a version 1 checkpoint keeps its job trust and draws the case once.
+Version 3 checkpoints add mode and elapsed race time. Versions 1 and 2 resume as Basic.
+Loading a version 1 checkpoint keeps its job trust and draws the case once. Back up the save
+folder before switching to an older branch. Older builds cannot read the new checkpoint format.
 Use the same seed in F1 to replay a role draw. The Edit Mode suite covers the two fixed
 cases, all adult and manager combinations, no-agent runs and missed interviews.
 
-## One day in Room 13
+## One day in Basic
 
 1. Aim at the desk or laptop and press E. Sort three parcels by street initial for $16 once
    per day. Use the ledger to check the opening $150 and every payment or purchase.

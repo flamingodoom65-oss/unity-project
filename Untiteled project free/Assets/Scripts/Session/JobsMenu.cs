@@ -64,7 +64,7 @@ public sealed partial class SessionMenu
         string result=Run.Home.Jobs.Complete(site,Run);
         bool finished=Run.Home.Jobs.Active==Job.None;
         Cue(finished?Station.Counter:Station.Parcel);
-        Note(finished?"JOB COMPLETE":"JOB SLIP",result,Balance(),finished?"Check the ledger for your payment.":"Press I to review your next step.");
+        Note(finished?"JOB COMPLETE":"JOB SLIP",result,Balance(),finished?"Check the ledger for your payment.":$"Press {GameInput.BagName} to review your next step.");
     }
 
     void CallBox(int progress,bool error=false)

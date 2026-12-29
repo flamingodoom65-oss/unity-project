@@ -29,6 +29,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         Current = this;
         if (session.Campaign) building=FindFirstObjectByType<Tenement>();
         hud = GetComponent<SurvivalHud>();
+        ScaleMenus();
         if (hud.Stats) sounds = hud.Stats.GetComponent<PlayerSounds>();
         // Allow pause and run tools even when the camera is outside the player hierarchy.
         world = hud.Stats ? hud.Stats.GetComponentInChildren<Camera>() : null;
@@ -42,13 +43,15 @@ public sealed partial class SessionMenu : MonoBehaviour
         status.color = FocusColor;
         if (session.Campaign) BuildAccount(strip.transform);
 
+        if(session.Campaign) BuildTimer();
         var shade = Box(transform, "Pause", 0, 0, 0, 0, new Color(.01f,.018f,.02f,.72f));
         shade.raycastTarget = true;
         shade.rectTransform.anchorMin = Vector2.zero;
         shade.rectTransform.anchorMax = Vector2.one;
         overlay = shade.gameObject;
 
-        int shift = session.Campaign ? 80 : 0;
+        int shift = session.Campaign ? 130 : 0;
+        int resumeY = session.Campaign ? -68 : -149;
         options = Panel("PAUSED", 410 + 2 * shift);
         var root = options.transform;
         volume = Setting(root, "MASTER VOLUME", 80 + shift, session.Profile.ChangeVolume);
@@ -56,22 +59,28 @@ public sealed partial class SessionMenu : MonoBehaviour
         fov = Setting(root, "FIELD OF VIEW", -32 + shift, session.Profile.ChangeFov);
         distortion = Setting(root, "PS1 DISTORTION", -88 + shift, session.Profile.ChangeDistortion);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        ButtonAt(root, "RESUME  /  ESC", -113, -149, 214, Resume);
-        ButtonAt(root, "RUN TOOLS  /  F1", 113, -149, 214, ShowDeveloperPanel);
+        ButtonAt(root, "RESUME  /  ESC", -113, resumeY, 214, Resume);
+        ButtonAt(root, "RUN TOOLS  /  F1", 113, resumeY, 214, ShowDeveloperPanel);
 #else
-        ButtonAt(root, "RESUME     /     ESC", 0, -149, 440, Resume);
+        ButtonAt(root, "RESUME     /     ESC", 0, resumeY, 440, Resume);
 #endif
         if (session.Campaign)
         {
             SetupCampaign(root);
-            ButtonAt(root,"ENCOUNTERS",-113,-202,214,()=>Accessibility(true));
-            ButtonAt(root,"RUN & COLLECTION",113,-202,214,RunMenu);
+            ButtonAt(root,"ENCOUNTERS",-113,-122,214,()=>Accessibility(true));
+            ButtonAt(root,"RUN & COLLECTION",113,-122,214,RunMenu);
+            ButtonAt(root,"CONTROLS",-113,-176,214,()=>Controls());
+            ButtonAt(root,"DISPLAY",113,-176,214,DisplayOptions);
+            ButtonAt(root,"NEW RUN",-113,-230,214,NewRunPrompt);
+            ButtonAt(root,"CREDITS",113,-230,214,Credits);
         }
         ApplySettings();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         BuildDeveloperPanel();
 #endif
         overlay.SetActive(false);
+        if(session.Campaign && world && hud.Stats && building)
+            Debug.Log($"[Playtest] Ready {Application.version} development={Debug.isDebugBuild} {Screen.width}x{Screen.height} fullscreen={Screen.fullScreen}");
         if(session.Campaign && Book.Waiting && Book.Last!=null)
         {
             ended=Book.Last;
@@ -82,9 +91,19 @@ public sealed partial class SessionMenu : MonoBehaviour
 
     void Update()
     {
-        if (transition) return;
+        if(transition)
+        {
+            if(progressText && loadedPercent!=session.Progress)
+            {
+                loadedPercent=session.Progress;
+                progressText.text="Loading    /    "+loadedPercent+"%";
+            }
+            return;
+        }
+        if(HandleSettingsInput()) return;
         if(session.Campaign)
         {
+            UpdateTimer();
             AnimateRelic();
             if(finalNight || requiredChoice) return;
         }
@@ -126,6 +145,8 @@ public sealed partial class SessionMenu : MonoBehaviour
 
     void OnApplicationFocus(bool focused)
     {
+        if (transition) return;
+        if (!focused && previewLeft>0) FinishDisplay(false);
         if (!focused && session && overlay && !session.Run.Paused) Show(options);
         if (!focused && challenge) HoldPuzzle(true);
     }
@@ -148,6 +169,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         if (wakeNotice) wakeNotice.SetActive(false);
         if (whisper) whisper.SetActive(false);
         if (postAlert) postAlert.SetActive(false);
+        if(timer) timer.transform.parent.gameObject.SetActive(false);
         overlay.SetActive(true);
     }
 
@@ -157,6 +179,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         SetInventoryView(InventoryView.Closed);
         LeaveComputer();
         ClearPage();
+        if(timer) timer.transform.parent.gameObject.SetActive(true);
         overlay.SetActive(false);
         if (wakeNotice) wakeNotice.SetActive(true);
         session.SetPaused(false);
@@ -238,6 +261,7 @@ public sealed partial class SessionMenu : MonoBehaviour
 
     TMP_Text ButtonAt(Transform root, string caption, float x, float y, float width, UnityAction click)
     {
+        caption=GameInput.Caption(caption);
         var face = ButtonBase(root, caption, x, y, width, click, false);
         var label = hud.Label(face, caption, 0, 0, width - 28, TextAlignmentOptions.Center);
         if (caption.Length > 1)
@@ -306,7 +330,7 @@ public sealed partial class SessionMenu : MonoBehaviour
                 RefreshDeveloperPanel();
             });
         }
-        if(session.Campaign)
+        if(session.Campaign && Rules.Modifiers)
         {
             ButtonAt(root,"ENCOUNTER TESTS",-113,-202,214,HorrorTests);
             ButtonAt(root,"PROGRESSION",113,-202,214,ProgressTests);

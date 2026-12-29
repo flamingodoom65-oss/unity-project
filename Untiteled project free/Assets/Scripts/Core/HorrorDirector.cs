@@ -58,7 +58,7 @@ public sealed class HorrorDirector
         var clock=run.Clock;
         double now=clock.ActiveSeconds;
         Expire(now);
-        if (!Enabled || run.Stats==null || run.Home.Evicted) return;
+        if (!Enabled || !run.Home.Rules.Modifiers || run.Stats==null || run.Home.Evicted) return;
         var random=run.Events;
         Rolls++;
         int roll=random.Next()%100;

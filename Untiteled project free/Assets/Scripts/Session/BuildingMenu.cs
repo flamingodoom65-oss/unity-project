@@ -14,7 +14,7 @@ public sealed partial class SessionMenu
     public void Visit(LandingPoint point)
     {
         building = point.Building;
-        building.SetVolume(sounds ? sounds.sfxVolume : .35f);
+        building.SetVolume(sounds ? sounds.Gain : .35f);
         int watch = BuildingLife.Watch(Run.Clock);
         var who = point.Person;
         bool here = BuildingLife.Here(who,watch);
@@ -65,7 +65,9 @@ public sealed partial class SessionMenu
                 break;
             case Station.Dice:
             case Station.Tarot:
-                if(here && !Run.Home.People.Avoids(who) && !(File.Hostile==(int)who && Day>=3))
+                if(!Run.Home.Rules.Modifiers)
+                    Note("TABLE CLOSED",Run.Home.Mode.ToString(),"No games of chance on this course.","You can still visit the residents.");
+                else if(here && !Run.Home.People.Avoids(who) && !(File.Hostile==(int)who && Day>=3))
                 {
                     if(point.Kind==Station.Dice) Dice(); else Tarot();
                 }

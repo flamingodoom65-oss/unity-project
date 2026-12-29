@@ -48,7 +48,8 @@ public sealed class Desk
         : Suspicion >= 25 ? "NOTICE   /   Unusual activity was reported."
         : "QUIET   /   No activity reports.";
 
-    public bool CanPlay(Household home) => !home.Record.Arrested && (!home.Cards.Active(Card.Wheel) || Attempts<3);
+    public bool CanPlay(Household home) => !home.Record.Arrested &&
+        (!home.Rules.Guided || Attempts==0) && (!home.Cards.Active(Card.Wheel) || Attempts<3);
 
     internal void RaiseRisk(Household h,int day,double risk,string source)
     {
@@ -57,7 +58,7 @@ public sealed class Desk
         h.Record.Risk(risk,Suspicion,day,source);
     }
     public double Risk(RunState run) => run.Home.Cards.Active(Card.Wheel) ? 0 : NextRisk(run.Clock.Day);
-    public int MaxPay(Household home) => (Mastery==100?125:100)-(home.Cards.Active(Card.Wheel)?20:0);
+    public int MaxPay(Household home) => !home.Rules.Modifiers ? ModeRules.WindowPay : (Mastery==100?125:100)-(home.Cards.Active(Card.Wheel)?20:0);
     public int Rejection(Household home) => home.Horror.Gamma ? HorrorRules.Failure(home.Horror.Level) : 0;
     [NonSerialized] public bool Rejected;
     public void EndDay(int day)
@@ -70,7 +71,7 @@ public sealed class Desk
 
     public bool BuyPrivacy(Household home, int day)
     {
-        if (!Specialist || Private(day) || home.Record.Suspended(day) || home.Record.Arrested || !home.Post(day,-120,"Privacy service")) return false;
+        if (!home.Rules.Modifiers || !Specialist || Private(day) || home.Record.Suspended(day) || home.Record.Arrested || !home.Post(day,-120,"Privacy service")) return false;
         PrivacyUntil = day + 7;
         RaiseRisk(home,day,5,"Privacy subscription");
         return true;
@@ -108,9 +109,13 @@ public sealed class Desk
         int rejection=Rejection(run.Home);
         Rejected=rejection>0 && run.Events.Next()%100<rejection;
         if (Rejected) return 0;
-        int pay = 20 + run.Work.Next() % (run.Home.Cards.Active(Card.Wheel)?61:81);
-        if (Mastery == 100) pay = pay * 5 / 4;
-        pay=run.Home.Earn(Math.Min(pay,MaxPay(run.Home)));
+        int pay=ModeRules.WindowPay;
+        if(run.Home.Rules.Modifiers)
+        {
+            pay=20+run.Work.Next()%(run.Home.Cards.Active(Card.Wheel)?61:81);
+            if(Mastery==100) pay=pay*5/4;
+            pay=run.Home.Earn(Math.Min(pay,MaxPay(run.Home)));
+        }
         if (!run.Home.Post(run.Clock.Day, pay, "Window board")) return 0;
         Mastery = Math.Min(100, Mastery + 5);
         return pay;

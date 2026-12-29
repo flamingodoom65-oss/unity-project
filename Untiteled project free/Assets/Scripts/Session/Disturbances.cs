@@ -20,15 +20,18 @@ public sealed partial class SessionMenu
 
     void Accessibility(bool fromPause)
     {
-        var root=VisitPage("ENCOUNTERS",562,640);
+        var root=VisitPage("ENCOUNTERS",642,666);
         var p=session.Profile;
         Line("Applies to new challenges. Critical warnings always appear.",150,true).fontSize=16;
         ButtonAt(root,"TIMING   /   "+TimingName,0,85,458,()=>{p.CycleTiming();Refresh();});
         ButtonAt(root,"SOUND CAPTIONS   /   "+(p.Captions?"ON":"OFF"),0,27,458,()=>{p.ToggleCaptions();Refresh();});
         ButtonAt(root,"REDUCED EFFECTS   /   "+(p.Reduced?"ON":"OFF"),0,-31,458,()=>{p.ToggleReduced();Refresh();});
-        Paragraph("Reduced effects hides false readings and visual interference.\nUse the pause menu for sound and camera distortion.",-111);
-        ButtonAt(root,"STATUS & CARDS",-139,-213,256,()=>Truth(false));
-        ButtonAt(root,"BACK",139,-213,256,()=>{if(fromPause) Show(options);else Truth(false);});
+        Line("Player sounds    /    "+p.Effects+"%",-91);
+        StepAt(root,"-",-201,-91,52,()=>{p.ChangeEffects(-1);Refresh();});
+        StepAt(root,"+",201,-91,52,()=>{p.ChangeEffects(1);Refresh();});
+        Paragraph("Reduced effects removes false readings, image warping\nand camera distortion. The menu stays sharp.",-160);
+        ButtonAt(root,"STATUS & CARDS",-139,-244,256,()=>Truth(false));
+        ButtonAt(root,"BACK",139,-244,256,()=>{if(fromPause) Show(options);else Truth(false);});
         void Refresh() { changed=true; Accessibility(fromPause); }
     }
 
@@ -79,7 +82,7 @@ public sealed partial class SessionMenu
             if(whisper) whisper.SetActive(false);
             if(h.Current==Omen.Knock && building && h.Variant%2==0)
             {
-                building.SetVolume(sounds?sounds.sfxVolume:.35f);
+                building.SetVolume(sounds?sounds.Gain:.35f);
                 building.SoftKnock();
             }
             else if(h.Busy && sounds) sounds.OmenCue(h.Current);
@@ -150,7 +153,7 @@ public sealed partial class SessionMenu
                 break;
             case Omen.Mummy:
                 warning=h.Voice?"A voice borrows your mouth. “Let me in.” Correct it before anyone answers.":"Heavy cloth scrapes the hallway. It turns at each end and listens.";
-                advice="Reach the lit mat by the hall window or cross the front door.\nHold CTRL to keep quiet and hide. First contact costs 10 temporary\nsanity and gives five seconds of grace.";
+                advice=$"Reach the lit mat by the hall window or cross the front door.\nHold {GameInput.CrouchName} to keep quiet and hide. First contact costs 10 temporary\nsanity and gives five seconds of grace.";
                 action=h.Voice?"CORRECT THE VOICE AND MOVE":"ENTER THE HALL";
                 break;
             case Omen.FalseRoom:
@@ -160,7 +163,7 @@ public sealed partial class SessionMenu
                 break;
             default:
                 warning="Three signs repeat against the ceiling. The last one is getting closer.";
-                advice="Repeat the signs in order. Click them or use A, S and D. Esc pauses the challenge. You may wake up safely.";
+                advice=$"Repeat the signs in order. Click them or use {GameInput.Signs}. Esc pauses the challenge. You may wake up safely.";
                 action="FOLLOW THE SIGNS";
                 break;
         }
@@ -172,7 +175,7 @@ public sealed partial class SessionMenu
             Paragraph(Bag.Protected?"HIGH THREAT / Silver cross equipped. A fatal failure spends its one charge.":h.Current==Omen.Mummy ? "HIGH THREAT / Second contact or timeout ends the run." :
                 "HIGH THREAT / Three misses or timeout ends the run.",-24,true,56);
         else if(h.Current==Omen.Gamma || h.Current==Omen.TheCook || h.Current==Omen.TheShadow)
-            Paragraph("I   /   Status & Cards   /   Check the record to dispel it.",-28,true);
+            Paragraph($"{GameInput.BagName}   /   Status & Cards   /   Check the record to dispel it.",-28,true);
         else if(h.Current==Omen.HoleCake)
             ButtonAt(root,"SHOUT BACK   /   RISK -5 SOCIAL",0,-38,430,()=>CopyReply(true));
         if(timed) TimingButton(root,-91);
@@ -297,8 +300,8 @@ public sealed partial class SessionMenu
         lastPatrolLabel=tick;
         double dx=pos.x-ApartmentPatrol.RefugeX, dz=pos.z-ApartmentPatrol.RefugeZ;
         string timer=escapeTime>0?$"{Math.Ceiling(escapeTime)}s":"Untimed";
-        string signal=noiseEnd>Run.Clock.ActiveSeconds ? alarm : patrol.Seen?"In sight! CTRL to hide.":
-            patrol.Listening?"Following sound":GameInput.Crouch?"Hidden from sight":"CTRL / creep";
+        string signal=noiseEnd>Run.Clock.ActiveSeconds ? alarm : patrol.Seen?$"In sight! {GameInput.CrouchName} to hide.":
+            patrol.Listening?"Following sound":GameInput.Crouch?"Hidden from sight":GameInput.CrouchName+" / creep";
 
         Subtitle($"Hall window   /   {Math.Sqrt(dx*dx+dz*dz):0.0} away    /    {timer}    /    {signal}\n"+
             $"Patrol {Math.Abs(patrol.X-pos.x):0.0} across the hall, moving toward the "+(patrol.Direction>0?"door":"wardrobe"));

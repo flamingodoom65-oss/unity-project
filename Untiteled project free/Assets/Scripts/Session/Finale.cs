@@ -104,11 +104,13 @@ public sealed partial class SessionMenu
     void RunMenu()
     {
         var root=Page("YOUR RUN",630,660);
-        Line($"Day {Day}    /    Completed {Book.Completed.Count}    /    Unopened boxes {Book.Boxes.Count}",192,true);
+        Line($"{Run.Home.Mode}    /    Day {Day}    /    Completed {Book.Completed.Count}    /    Unopened boxes {Book.Boxes.Count}",192,true);
         Paragraph(!session.CollectionSaved?"Profile save failed. Retry before quitting.":
             Record.Trial?"Developer test run. Rewards are disabled.":
             Record.LastChance?"Final district warning. Another risk will mean arrest.":
             Record.Suspended(Day)?$"Desk agreement through Day {Record.StandDownUntil-1}.":
+            Rules.Timed ? $"Seed {Run.Seed}    /    {ModeRules.TimeText(Run.Home.Elapsed)}    /    "+(Run.Home.Practice?"Practice":"Timed")+"\n"+File.Next(Day) :
+            Rules.Guided ? $"Seed {Run.Seed}    /    Manager {File.Manager}\n"+File.Next(Day) :
             "Use the street door on Floor 1 for story endings.",136);
         ButtonAt(root,"SCORE PREVIEW",0,74,436,()=>ScoreSheet(RunReport.Build(Run,Ending.Voluntary),0,RunMenu));
         ButtonAt(root,"COLLECTION",0,20,436,Collection);
@@ -139,6 +141,7 @@ public sealed partial class SessionMenu
 
     string Eligibility(RunReport report) => report.Trial?"Test run. Rewards disabled.":
         Book.Completed.Contains(report.Id)?"This run already has a final record.":
+        report.Mode==RunMode.Speedrun?"Only a fresh, correctly filed case earns a time and box.":
         report.Eligible?"One cosmetic box available.":"One box at Day 7 or after solving the pass mystery.";
 
     void End(Ending outcome)
@@ -161,9 +164,10 @@ public sealed partial class SessionMenu
         }
         var root=Page(RunReport.Titles[(int)outcome],596,670);
         Cut(root,(int)(outcome==Ending.Hundred?Card.Sun:Card.Moon),0,113,11,FocusColor);
-        Paragraph(RunReport.Epilogues[(int)outcome],8,true,84);
+        Paragraph(Rules.Timed ? ended.RaceLine+"\n"+(File.Solved?File.Outcome:"The pass case is still open.") :
+            RunReport.Epilogues[(int)outcome],8,true,84);
         Line(ended.Summary,-65);
-        Paragraph(replay?"Previous finish retained. No second box.":ended.Eligible?"One box earned   /   "+RunReport.Ranks[ended.Tier]:ended.Trial?"Test run. Rewards disabled.":"No box. Reach Day 7 or solve the pass mystery.",-124);
+        Paragraph(replay?"Previous finish retained. No second box.":ended.Eligible?"One box earned   /   "+RunReport.Ranks[ended.Tier]:ended.Trial?"Test run. Rewards disabled.":Rules.Timed?"No box or personal best for this attempt.":"No box. Reach Day 7 or solve the pass mystery.",-124);
         ButtonAt(root,"REVIEW RUN",0,-214,408,()=>Review(ended,Lobby));
     }
 
@@ -184,12 +188,12 @@ public sealed partial class SessionMenu
         ButtonAt(root,"LOOP DETAILS   /   "+(Book.NoEchoes?"OFF":"ON"),139,-57,264,ToggleEchoes);
         ButtonAt(root,"QUIT",0,-129,358,ConfirmQuit);
         if(!session.CollectionSaved) ButtonAt(root,"PROFILE UNSAVED   /   RETRY",0,-235,478,()=>{session.SaveCollection();Lobby();});
-        else Line("Your next morning starts only when you choose it.",-232);
+        else Line(session.Recovery!="" ? session.Recovery : "Your next morning starts only when you choose it.",-232);
     }
 
     void FinalSettings()
     {
-        var root=Page("SETTINGS",540,574);
+        var root=Page("SETTINGS",634,602);
         var p=session.Profile;
         void Adjust(string name,string value,int y,System.Action<int> set)
         {
@@ -202,23 +206,18 @@ public sealed partial class SessionMenu
         Adjust("Look",p.LookScale.ToString("0.##"),55,p.ChangeLook);
         Adjust("Field of view",p.FieldOfView.ToString(),-6,p.ChangeFov);
         Adjust("Distortion",p.Distortion+"%",-67,p.ChangeDistortion);
-        ButtonAt(root,"BACK",0,-187,336,Lobby);
-    }
-
-    void NewRunPrompt()
-    {
-        var root=Page("NEW RUN",434,600);
-        Paragraph("Wake on Day 1 with a fresh seed and a new case?\nYour collection and achievements stay with you.",42,true,90);
-        ButtonAt(root,"BACK",-124,-126,224,Lobby);
-        ButtonAt(root,"BEGIN",124,-126,224,()=>{ SaveSettings();session.NewTenancy(); });
+        ButtonAt(root,"CONTROLS",-127,-138,240,Controls);
+        ButtonAt(root,"DISPLAY",127,-138,240,DisplayOptions);
+        ButtonAt(root,"CREDITS",-127,-218,240,Credits);
+        ButtonAt(root,"BACK",127,-218,240,Lobby);
     }
 
     void Review(RunReport report,System.Action back)
     {
         var root=Page("RUN REVIEW",656,704);
         Line(RunReport.Titles[(int)report.Outcome]+"    /    "+report.Summary,197,true).fontSize=16;
-        Paragraph(report.Evidence,126,false,74);
-        Paragraph(report.Choice,62,true);
+        Paragraph(report.Mode+"   /   "+report.Evidence,126,false,74);
+        Paragraph(report.Mode==RunMode.Speedrun?report.RaceLine:report.Choice,62,true);
         Paragraph(report.LastEvent==""?"The landing was quiet.":report.LastEvent,-7,false,74);
         Line($"Raw {report.Raw}     /     Final {report.Total}     /     {RunReport.Ranks[report.Tier]}",-82,true);
         int awards=0;

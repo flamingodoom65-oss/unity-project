@@ -4,6 +4,7 @@ using UnityEngine;
 public sealed class PlayerSounds : MonoBehaviour
 {
     [Range(0f, 1f)] public float sfxVolume = .35f;
+    public float Gain => sfxVolume * (GameSession.Current ? GameSession.Current.Profile.Effects*.01f : 1f);
     [SerializeField] AudioClip walk, run, jump, crouch, eat, drink;
     [SerializeField] AudioClip applePickup, waterPickup;
 
@@ -30,17 +31,17 @@ public sealed class PlayerSounds : MonoBehaviour
         source.playOnAwake = false;
         source.ignoreListenerPause = ignorePause;
         source.spatialBlend = 0;
-        source.volume = sfxVolume;
+        source.volume = Gain;
         return source;
     }
 
     void Update()
     {
-        if (feet.volume == sfxVolume) return;
-        feet.volume = actions.volume = sfxVolume;
-        if (interactions) interactions.volume = sfxVolume;
-        if (items) items.volume = sfxVolume;
-        if (echo) echo.volume = sfxVolume;
+        if (feet.volume == Gain) return;
+        feet.volume = actions.volume = Gain;
+        if (interactions) interactions.volume = Gain;
+        if (items) items.volume = Gain;
+        if (echo) echo.volume = Gain;
     }
 
     void OnTriggerEnter(Collider other)
@@ -74,7 +75,7 @@ public sealed class PlayerSounds : MonoBehaviour
         bool surfaceRun = step && running;
         if (!step) step = running ? run : walk;
         feet.pitch = (alternate ? .965f : 1.035f) * (surfaceRun ? 1.12f : 1f);
-        feet.volume = sfxVolume;
+        feet.volume = Gain;
         if (step) feet.PlayOneShot(step, low ? .45f : surfaceRun ? 1f : .85f);
     }
 
@@ -88,7 +89,7 @@ public sealed class PlayerSounds : MonoBehaviour
         };
         if(!clip) return;
         if(!echo) echo=CreateSource(true);
-        echo.volume=sfxVolume;
+        echo.volume=Gain;
         echo.pitch=kind==Omen.Mummy ? .51f : .68f;
         echo.PlayOneShot(clip,.48f);
     }
@@ -115,7 +116,7 @@ public sealed class PlayerSounds : MonoBehaviour
         }
         if(!echo) echo=CreateSource(true);
         echo.Stop();
-        echo.volume=sfxVolume;
+        echo.volume=Gain;
         echo.pitch=1;
         echo.PlayOneShot(ring,.66f);
     }

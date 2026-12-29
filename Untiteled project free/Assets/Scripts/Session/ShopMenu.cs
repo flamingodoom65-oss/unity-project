@@ -12,6 +12,11 @@ public sealed partial class SessionMenu
         for(int i=0;i<(other?4:3);i++)
         {
             Product product=(Product)(i+(other?3:0));
+            if(!Run.Home.Rules.CanBuy(product))
+            {
+                if(i==0) Line("This course allows essentials and gifts only.",64);
+                continue;
+            }
             var goods=Goods.For(product);
             int left=Run.Home.Stock.Available(product,Run.Clock.Day);
             string count=left==int.MaxValue ? "" : left==0 ? "   /   SOLD OUT" : $"   /   {left} left";
@@ -107,7 +112,7 @@ public sealed partial class SessionMenu
                 string error=Run.Home.Collect(receipt,Run.Clock.Day,Run.Clock.WorldSeconds);
                 if(error==null) Cue(Station.Parcel);
                 ReceiptPage(receipt,true,error??(receipt.Product==Product.Snake?"Tank installed in the bedroom.":
-                    Specialty.IsSpecial(receipt.Product)?"Collected. I / Gear & Pet.":"Collected. Added to pockets."));
+                    Specialty.IsSpecial(receipt.Product)?$"Collected. {GameInput.BagName} / Gear & Pet.":"Collected. Added to pockets."));
             });
         if(receipt.Refund>0)
             ButtonAt(root,(returning?"CONFIRM":"REFUND")+$"   ${receipt.Refund}",135,-107,252,()=>

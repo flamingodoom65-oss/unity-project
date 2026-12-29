@@ -19,7 +19,7 @@ public sealed partial class SessionMenu
         var root=Page("SOMETHING STIRS",538,664);
         Paragraph(Horror.HighThreat && Bag.Protected?"HIGH THREAT / Your equipped ward can prevent one fatal failure.":Horror.HighThreat?"HIGH THREAT   /   Time running out or three wrong signs will end this run.":
             "Something dark is sitting where your feet should be.",121,true);
-        Paragraph("Repeat three signs. Click or use A, S and D. Esc pauses.\nResolve the dream before sleeping and saving.",43);
+        Paragraph($"Repeat three signs. Click or use {GameInput.Signs}. Esc pauses.\nResolve the dream before sleeping and saving.",43);
         TimingButton(root,-35);
         ButtonAt(root,"FACE THE DREAM",0,-103,390,StartDream);
         ButtonAt(root,"STAY AWAKE   /   ESC",0,-197,390,Withdraw);
@@ -49,7 +49,7 @@ public sealed partial class SessionMenu
             Cut(frame.transform,Mark[goal],0,9,6,FocusColor);
             hud.Label(frame.transform,i<dream.Matched?"MATCH":Signs[goal],0,-32,102,TextAlignmentOptions.Center).fontSize=14;
             Cut(root,Mark[i],x,-37,6,FocusColor);
-            ButtonAt(root,"ASD"[i]+"    "+Signs[i],x,-101,151,()=>ChooseSign(sign));
+            ButtonAt(root,GameInput.Name(GameInput.Sign(i))+"    "+Signs[i],x,-101,151,()=>ChooseSign(sign));
         }
         Line($"Matches {dream.Matched} of 3    /    Misses {dream.Mistakes} of 3",-158,true);
         ButtonAt(root,"HOLD   /   ESC",0,-230,350,()=>HoldPuzzle(true));
@@ -61,7 +61,7 @@ public sealed partial class SessionMenu
         int now=(int)Math.Ceiling(left);
         if(tickShown==now) return;
         tickShown=now;
-        countdown.text=noDeadline?"Untimed   /   Click a sign or use A, S, D":$"Wake in {now}s   /   Click a sign or use A, S, D";
+        countdown.text=(noDeadline?"Untimed":$"Wake in {now}s")+"   /   Click a sign or use "+GameInput.Signs;
     }
 
     void ChooseSign(int sign)
@@ -91,9 +91,9 @@ public sealed partial class SessionMenu
         if(holding) return;
         if(!noDeadline && (left-=Time.unscaledDeltaTime)<=0) { NightFailure("The last sign went out.");return; }
         TimerText();
-        if(Input.GetKeyDown(KeyCode.A)) ChooseSign(0);
-        else if(Input.GetKeyDown(KeyCode.S)) ChooseSign(1);
-        else if(Input.GetKeyDown(KeyCode.D)) ChooseSign(2);
+        if(GameInput.Pressed(GameInput.Sign(0))) ChooseSign(0);
+        else if(GameInput.Pressed(GameInput.Sign(1))) ChooseSign(1);
+        else if(GameInput.Pressed(GameInput.Sign(2))) ChooseSign(2);
     }
 
     static readonly string[] Things={"WINDOW","LAMP","CLOCK","BOOKS","CUP","RUG"};

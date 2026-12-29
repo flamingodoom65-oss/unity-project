@@ -5,6 +5,8 @@ public sealed class PlayerProfile
 {
     const string Prefix = "Untitled.Profile.";
     public float Volume { get; private set; } = Mathf.Clamp01(PlayerPrefs.GetFloat(Prefix + "Volume", 1f));
+    public int Effects { get; private set; } = Mathf.Clamp(PlayerPrefs.GetInt(Prefix+"Effects",100),0,100);
+    public void ChangeEffects(int steps)=>Effects=Mathf.Clamp(Effects+10*steps,0,100);
     public float LookScale { get; private set; } = Mathf.Clamp(PlayerPrefs.GetFloat(Prefix + "Look", 1f), .2f, 2f);
     public int Distortion { get; private set; } = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Distortion", 100), 0, 100);
     public int FieldOfView { get; private set; } = Mathf.Clamp(PlayerPrefs.GetInt(Prefix + "Fov", 60), 50, 100);
@@ -23,6 +25,7 @@ public sealed class PlayerProfile
 
     public void Save()
     {
+        PlayerPrefs.SetInt(Prefix+"Effects",Effects);
         PlayerPrefs.SetFloat(Prefix + "Volume", Volume);
         PlayerPrefs.SetFloat(Prefix + "Look", LookScale);
         PlayerPrefs.SetInt(Prefix + "Fov", FieldOfView);

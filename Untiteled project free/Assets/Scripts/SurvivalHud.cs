@@ -34,7 +34,16 @@ public class SurvivalHud : MonoBehaviour
     bool isolationWarning;
     int rows, lastComfort = -1, lastSocial = -1, lastLock = -1;
     GameObject hint;
-    TMP_Text action;
+    TMP_Text action, useHint;
+    Image useSprite;
+    internal void UpdateBinding()
+    {
+        bool art=useSprite && GameInput.UseName=="E";
+        if(useSprite) useSprite.gameObject.SetActive(art);
+        useHint.gameObject.SetActive(!art);
+        useHint.text="PRESS  "+GameInput.UseName;
+        lastCount=-1;
+    }
     string current;
 
     void Awake()
@@ -87,8 +96,10 @@ public class SurvivalHud : MonoBehaviour
         var prompt = Box(transform, "Interaction", 0, -86, 226, 86, Ink);
         hint = prompt.gameObject;
         Art.Corners(prompt.rectTransform, 24);
-        if (!Art.Stamp(prompt.transform, "PressE", 0, 13, 184, 39))
-            Label(prompt.transform, "PRESS  E", 0, 13, 180, TextAlignmentOptions.Center).color = FocusColor;
+        useSprite=Art.Stamp(prompt.transform,"PressE",0,13,184,39);
+        useHint=Label(prompt.transform,"",0,13,195,TextAlignmentOptions.Center);
+        useHint.color=FocusColor;
+        UpdateBinding();
         action = Label(prompt.transform, "", 0, -22, 200, TextAlignmentOptions.Center);
         hint.SetActive(false);
     }
@@ -132,7 +143,7 @@ public class SurvivalHud : MonoBehaviour
             {
                 lastCount = count;
                 isolationWarning = warning;
-                bag.text = warning ? $"[I]  {count}     !  ISOLATION" : $"[I]   POCKETS      /      {count} ITEMS";
+                bag.text = warning ? $"[{GameInput.BagName}]  {count}     !  ISOLATION" : $"[{GameInput.BagName}]   POCKETS      /      {count} ITEMS";
                 bag.color = warning ? FocusColor : Color.white;
             }
             int comfort = (int)System.Math.Ceiling(stats.Current.Comfort);

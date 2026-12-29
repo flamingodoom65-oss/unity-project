@@ -99,6 +99,7 @@ public sealed partial class Supplies
 
     public string UseExtra(Product product,Vitals v)
     {
+        if(v.House!=null && !v.House.Rules.CanBuy(product)) return "Disabled in this mode.";
         if(product!=Product.Cigarettes && product!=Product.Tablets) return "Keep this item for later.";
         if(InBag(product)==0) return "None in your pockets.";
         string result;
@@ -170,6 +171,7 @@ public sealed partial class Household
         receipt=null;
         if(Evicted || quantity<1 || quantity>5 || (uint)product>=7+Specialty.Count || (uint)to>2 ||
             (to==Destination.Fridge && (int)product>=3)) return "Order unavailable.";
+        if(!Rules.CanBuy(product)) return "Disabled in this mode.";
         bool special=Specialty.IsSpecial(product);
         if(special)
         {

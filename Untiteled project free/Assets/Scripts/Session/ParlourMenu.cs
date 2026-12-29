@@ -131,6 +131,16 @@ public sealed partial class SessionMenu
         var v=Run.Stats;
         Line($"Base sanity {v.Sanity:0.#}    /    Effective {v.EffectiveSanity:0.#}    /    Fright {v.Fright:0.#}",202,true);
         Line($"Hunger {v.Hunger:0.#}    /    Thirst {v.Thirst:0.#}    /    Cash ${Run.Home.Cash}    /    Social {v.Social:0.#}",165);
+        if(!Rules.Modifiers)
+        {
+            Line($"{Run.Home.Mode}    /    Seed {Run.Seed}",94,true);
+            Paragraph(Rules.Guided ? "Manager   /   "+File.Manager+"\nCompare the two records on the notebook board." :
+                ModeRules.TimeText(Run.Home.Elapsed)+(Record.Trial || Run.Home.Practice?"   /   Practice":"   /   File a correct report"),26);
+            Line($"Pass sources    {(File.NoticeDay>0?1:0)+(File.StatementDay>0?1:0)} / 2    /    Dispatch    "+(File.DispatchDay>0?"Heard":"Missing"),-64);
+            Paragraph(File.Next(Day),-132,true);
+            ButtonAt(root,"CLOSE",0,-239,380,Resume);
+            return;
+        }
         string list="";
         for(int i=0;i<Fortune.Count;i++)
             if(Cards.Remaining[i]>0)

@@ -58,12 +58,15 @@ public sealed partial class SessionMenu
         Line(message,96,true);
         ButtonAt(root, Work.JobDone ? "PARCEL DESK   /   DONE TODAY" : $"PARCEL DESK   /   +${Run.Home.Earn(Desk.JobPay)}   /   SAFE",
             0,39,538,()=> { if (Work.JobDone) Desktop("Another shift opens tomorrow."); else Parcels(0); });
-        ButtonAt(root, $"NIGHT WINDOWS   /   +{Work.Risk(Run):0.#} SUSPICION",
+        ButtonAt(root, Run.Home.Rules.Guided && Work.Attempts>0 ? "NIGHT WINDOWS   /   DONE TODAY" : $"NIGHT WINDOWS   /   +{Work.Risk(Run):0.#} SUSPICION",
             0,-16,538,Briefing);
         Line($"Attempts today   {Work.Attempts}      /      A day off clears {Work.RestDecay(day)} suspicion.",-68);
-        Line("50   Faster recovery      80   Shop      100   1.25x pay", -99).fontSize = 15;
+        Line(Rules.Guided ? "One attempt per day. Fixed $60 payout." :
+            Rules.Timed ? "Fixed $60 payout. No specialty items." :
+            "50   Faster recovery      80   Shop      100   1.25x pay", -99).fontSize = 15;
         ButtonAt(root, "LEDGER",-137,-159,264,()=>Ledger(0));
-        ButtonAt(root, Work.Specialist ? "SPECIALTY SHOP" : "SHOP   /   LOCKED",137,-159,264,Shop);
+        if(Run.Home.Rules.Modifiers) ButtonAt(root, Work.Specialist ? "SPECIALTY SHOP" : "SHOP   /   LOCKED",137,-159,264,Shop);
+        else ButtonAt(root,"MODE RULES",137,-159,264,()=>Desktop("No specialty items, privacy or payout bonuses."));
         ButtonAt(root,"LOG OFF   /   E OR ESC",0,-235,538,Resume);
     }
 
@@ -98,15 +101,17 @@ public sealed partial class SessionMenu
     void Briefing()
     {
         if (Record.Suspended(Day)) { Desktop($"Desk agreement until Day {Record.StandDownUntil}. Paid shifts are available."); return; }
-        if (!Work.CanPlay(Run.Home)) { Desktop("Wheel of Fortune / three attempts used today."); return; }
+        if (!Work.CanPlay(Run.Home)) { Desktop(Run.Home.Rules.Guided ? "Today's attempt is spent. Try tomorrow." : "Wheel of Fortune / three attempts used today."); return; }
         var root = Page("NIGHT WINDOWS",494,606);
         int day = Run.Clock.Day;
         Line("Light the windows to match the row of symbols.",124);
         Line("Each key flips its window and both neighbours.",88);
         Line("Take as many moves as you like. Submit once.",52);
-        Line($"Win  ${Run.Home.Earn(Work.Mastery==100?25:20)} - ${Run.Home.Earn(Work.MaxPay(Run.Home))}   /   "+(Work.Mastery==100?"Mastery complete":"+5 mastery"),1,true);
+        Line(!Rules.Modifiers ? "Match pays $60   /   No mastery bonus" :
+            $"Win  ${Run.Home.Earn(Work.Mastery==100?25:20)} - ${Run.Home.Earn(Work.MaxPay(Run.Home))}   /   "+
+            (Work.Mastery==100?"Mastery complete":"+5 mastery"),1,true);
         Line($"+{Work.Risk(Run):0.#} suspicion on start, even if you leave or lose.",-39);
-        Line(Work.Rejection(Run.Home)>0 ? $"Gamma / {Work.Rejection(Run.Home)}% rejection even on a match." :
+        Line(Run.Home.Rules.Guided ? "Starting uses your one attempt today." : Work.Rejection(Run.Home)>0 ? $"Gamma / {Work.Rejection(Run.Home)}% rejection even on a match." :
             Run.Home.Cards.Active(Card.Wheel)?$"Wheel / {3-Work.Attempts} attempts left today.":Work.Warning,-99,true);
         ButtonAt(root,"BACK",-138,-180,258,Computer);
         ButtonAt(root,"START",138,-180,258,()=>RiskCheck(Work.Risk(Run),()=>

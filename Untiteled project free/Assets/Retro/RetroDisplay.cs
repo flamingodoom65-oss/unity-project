@@ -49,7 +49,9 @@ public sealed class RetroDisplay : MonoBehaviour
     void LateUpdate()
     {
         if (!palette) return;
-        int height = Mathf.Clamp(verticalPixels, 180, 540);
+        var session=GameSession.Current;
+        int detail=session?DisplayChoice.Rows[session.Video.Pixels]:0;
+        int height = detail>0?detail:Mathf.Clamp(verticalPixels,180,540);
         int width = Mathf.Max(1, Mathf.RoundToInt(height * (float)Screen.width / Mathf.Max(1, Screen.height)));
         if (!frame || frame.width != width || frame.height != height)
         {
@@ -66,7 +68,7 @@ public sealed class RetroDisplay : MonoBehaviour
         }
         // Leave contrast, brightness, pixel resolution and the native HUD alone.
         float strength = GameSession.Current ? GameSession.Current.Profile.Distortion * .01f : 1f;
-        var session=GameSession.Current;
+        if(session && session.Profile.Reduced) strength=0;
         if(session && !session.Profile.Reduced && session.Run.Home.Horror.Patrol && session.Run.Home.Horror.Warped)
         {
             // A slow bend in the world pass only. The monitor UI and journal stay fixed.

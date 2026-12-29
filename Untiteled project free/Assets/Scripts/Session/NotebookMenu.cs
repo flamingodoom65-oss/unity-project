@@ -25,7 +25,7 @@ public sealed partial class SessionMenu
 
         Entry("Comfort", $"+{System.Math.Ceiling(stats.Comfort)}", -77, false);
         Entry("Social", $"{(int)stats.Social}", -77, true);
-        Entry("Pockets  [I]", $"{home.Stock.Count}", -121, false);
+        Entry($"Pockets  [{GameInput.BagName}]", $"{home.Stock.Count}", -121, false);
         Entry("Cash", $"${home.Cash}", -121, true);
         Rule(-99, FaintRule);
         Rule(-143, FaintRule);
@@ -33,7 +33,7 @@ public sealed partial class SessionMenu
         bool warning=home.Isolation || home.IsolatedDays>=8;
         if (warning)
             Write(home.Isolation ? "Isolation" : "At risk of isolation", -117, -201, 194, 16, RedPen);
-        ButtonAt(notebookPage,"STATUS & CARDS",warning?104:0,-202,warning?218:287,()=>Truth(false));
+        ButtonAt(notebookPage,Rules.Modifiers?"STATUS & CARDS":"STATUS",warning?104:0,-202,warning?218:287,()=>Truth(false));
 
         ButtonAt(notebookPage,"PEOPLE",-161,-254,127,Directory);
         ButtonAt(notebookPage,"CASE FILE",0,-254,176,CaseNotes);

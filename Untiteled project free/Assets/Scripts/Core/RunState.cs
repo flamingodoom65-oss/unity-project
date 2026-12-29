@@ -31,8 +31,12 @@ public sealed class RunState
     public Vitals Stats { get; private set; }
     public Household Home { get; private set; } = new Household();
 
-    public RunState(int seed, double dayLength = 720, bool testHostile = false)
+    public RunState(int seed, double dayLength = 720, bool testHostile = false, RunMode mode = RunMode.Basic)
     {
+        Home.Mode=mode;
+        if(!Home.Rules.Modifiers && (ModeRules.Course(seed)<0 || dayLength!=ModeRules.DaySeconds ||
+            (!Home.Rules.Guided && !Home.Rules.Timed))) throw new ArgumentException("Unknown course.");
+        Home.Horror.Enabled=Home.Rules.Modifiers;
         Seed = seed;
         Clock = new RunClock(dayLength);
         var seeds = new Random(seed);
@@ -41,7 +45,7 @@ public sealed class RunState
         Cosmetics = new RunRandom((uint)seeds.Next());
         Work = new RunRandom((uint)seeds.Next());
         Chance = new RunRandom((uint)seeds.Next());
-        Home.Case=CaseFile.Draw(Roles,testHostile);
+        Home.Case=CaseFile.Draw(Roles,testHostile && Home.Rules.Modifiers);
         Home.Record.Id=Guid.NewGuid().ToString("N");
         Clock.ActiveMinuteCompleted += _ => Home.Horror.Minute(this);
         Clock.DayStarted += day => Home.StartDay(day, Stats);
@@ -56,6 +60,9 @@ public sealed class RunState
         if (data.Work != 0) Work = new RunRandom(data.Work);
         if (data.Chance!=0) Chance = new RunRandom(data.Chance);
         Home = data.Home;
+        Home.Horror.Enabled=Home.Rules.Modifiers;
+        // Sleeping reuses the live instance. Only restoring from disk enters practice.
+        Home.Practice=Home.Rules.Timed;
         if (data.Version==1)
         {
             // Legacy runs never drew roles. Continue their recorded stream exactly once.
@@ -90,9 +97,16 @@ public sealed class RunState
         return Stats;
     }
 
-    public void Tick(double seconds)
+    public void Tick(double seconds) => Tick(seconds,seconds);
+
+    public void Tick(double seconds,double unscaled)
     {
-        if (Paused) return;
+        if (Paused || !(seconds>0) || double.IsInfinity(seconds)) return;
+        if (Home.Rules.Timed && !Home.Case.Solved)
+        {
+            if(!(unscaled>0) || double.IsInfinity(unscaled)) Home.Practice=true;
+            else Home.Elapsed+=unscaled;
+        }
         Home.Record.Observe(Stats);
         Clock.Tick(seconds);
         Home.Horror.Expire(Clock.ActiveSeconds);

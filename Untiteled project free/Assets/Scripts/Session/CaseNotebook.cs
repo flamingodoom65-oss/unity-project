@@ -25,7 +25,7 @@ public sealed partial class SessionMenu
     void Directory()
     {
         Sheet("PEOPLE");
-        Memo("Trust     /     Social connection "+(int)Run.Stats.Social,196,true);
+        Memo((Run.Home.Rules.Guided ? "Manager   "+File.Manager+"   /   " : "Trust     /     ")+"Social connection "+(int)Run.Stats.Social,196,true);
         for(int i=0;i<8;i++)
         {
             var who=(Resident)i;
@@ -42,7 +42,7 @@ public sealed partial class SessionMenu
     void CaseNotes()
     {
         Sheet("CASE FILE");
-        Memo("Who signed for the observer pass?",193,true);
+        Memo(Run.Home.Rules.Guided ? "Building manager   /   "+File.Manager : "Who signed for the observer pass?",193,true);
         Memo(File.Solved?File.Outcome:File.Next(Day),142,File.Solved);
         Rule(107,FaintRule);
         ButtonAt(notebookPage,"OBSERVATIONS",-111,65,210,()=>Notes(false));
@@ -124,13 +124,17 @@ public sealed partial class SessionMenu
             Memo(File.NoticeDay==0?"Pass register missing":"Pad   /   "+File.Pair,189);
             Memo(File.StatementDay==0?"Postal seal missing":"Seal   /   "+File.Signers,139);
             Rule(101,FaintRule);
-            Memo(File.Next(Day),68,true);
+            Memo(Run.Home.Rules.Guided && File.CanFile(Day) ?
+                "Count the matching records. Both must agree." : File.Next(Day),68,true);
             if(File.CanFile(Day))
             {
                 for(int i=0;i<8;i++)
                 {
                     int choice=i==7?CaseFile.Outside:i;
-                    ButtonAt(notebookPage,choice<0?"NO RESIDENT":CaseFile.Entry(choice).ToUpperInvariant(),
+                    string entry=choice<0?"NO RESIDENT":CaseFile.Entry(choice).ToUpperInvariant();
+                    if(Run.Home.Rules.Guided)
+                        entry+="   "+((File.OnPermit(choice)?1:0)+(File.OnStatement(choice)?1:0))+"/2";
+                    ButtonAt(notebookPage,entry,
                         i%2==0?-107:107,8-(i/2)*58,200,()=>ConfirmReport(choice));
                 }
             }
@@ -147,9 +151,14 @@ public sealed partial class SessionMenu
         Rule(52,FaintRule);
         Memo("A wrong report costs 15 trust with "+(choice<0?"the manager":CaseFile.Entry(choice))+
             ". Try again tomorrow.",-9,true,85);
-        Memo("You can keep investigating without filing.",-114);
+        Memo(Run.Home.Rules.Timed ? "A correct report stops the clock and ends this run." :
+            "You can keep investigating without filing.",-114);
         Tabs("GO BACK",BoardPage,"CONFIRM",()=>{
-            if(Run.Home.FileConclusion(choice,Day)) BoardPage();
+            if(Run.Home.FileConclusion(choice,Day))
+            {
+                if(Run.Home.Rules.Timed) End(Ending.Case);
+                else BoardPage();
+            }
             else
             {
                 Sheet("REJECTED");

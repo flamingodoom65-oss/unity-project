@@ -96,7 +96,7 @@ public sealed partial class Household
         if (Jobs==null || !Jobs.Valid() || EvictionDay<0 || PaidRentDay<0 || PaidRentDay>day ||
             GraceDay<0 || GraceDay>day || NoticeRead<0 || NoticeRead>day ||
             (Arrears==0 && EvictionDay!=0) || (Evicted && (Arrears==0 || EvictionDay>day))) return false;
-        if (Desk == null || !Desk.Valid() || People==null || !People.Valid(day,Jobs.Trust)) return false;
+        if (Desk == null || !Desk.Valid() || People==null || !People.Valid(day,Jobs.Trust,Rules.Guided)) return false;
         if (Stock == null || !Stock.Valid() || !Stock.ValidOrders(day) || FriendsToday == null || SocialGain < 0 || SocialGain > 6)
             return false;
         if (Cash < 0 || LastRestDay < 0 || LastRestDay > day || NextRent <= day ||

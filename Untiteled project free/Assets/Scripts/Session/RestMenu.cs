@@ -17,10 +17,10 @@ public sealed partial class SessionMenu
     void SetupCampaign(Transform root)
     {
         file = new CheckpointFile(Application.persistentDataPath);
-        rent = hud.Label(root, "", 0, -74, 458, TextAlignmentOptions.Center);
+        rent = hud.Label(root, "", 0, -15, 458, TextAlignmentOptions.Center);
         rent.color = FocusColor;
-        ButtonAt(root, "CONTINUE", -113, -251, 214, Continue);
-        ButtonAt(root, "QUIT", 113, -251, 214, ConfirmQuit);
+        ButtonAt(root, "CONTINUE", -113, -283, 214, Continue);
+        ButtonAt(root, "QUIT", 113, -283, 214, ConfirmQuit);
         if (!string.IsNullOrEmpty(session.WakeMessage))
         {
             StartCoroutine(WakeNotice(session.WakeMessage));
@@ -95,11 +95,22 @@ public sealed partial class SessionMenu
         return shade;
     }
 
+    TMP_Text progressText;
+    int loadedPercent=-1;
+    public void BeginLoading(RunState next)
+    {
+        transition=true;
+        var shade=Curtain();
+        var title=hud.Label(shade.transform,next.Home.Mode+"    /    Day "+next.Clock.Day,0,20,540,TextAlignmentOptions.Center);
+        title.color=FocusColor;
+        progressText=hud.Label(shade.transform,"Loading...",0,-24,452,TextAlignmentOptions.Center);
+    }
+
     IEnumerator Rest()
     {
         transition = true;
         var shade = Curtain();
-        for (float t=0; t<1; t+=Time.unscaledDeltaTime*3)
+        for (float t=0; !session.Profile.Reduced && t<1; t+=Time.unscaledDeltaTime*3)
         {
             shade.color = new Color(0,0,0,t);
             yield return null;
@@ -125,7 +136,7 @@ public sealed partial class SessionMenu
     IEnumerator WakeNotice(string message)
     {
         var shade = Curtain();
-        for (float t=1; t>0; t-=Time.unscaledDeltaTime*3)
+        for (float t=1; !session.Profile.Reduced && t>0; t-=Time.unscaledDeltaTime*3)
         {
             shade.color = new Color(0,0,0,t);
             yield return null;
@@ -153,9 +164,9 @@ public sealed partial class SessionMenu
             ButtonAt(root,"BACK",0,-115,260,()=>Show(options));
             return;
         }
-        Line($"Day {saved.Clock.Day}   /   {Minutes(saved.Clock.SecondsToday)}   /   ${saved.Home.Cash}",70,true);
+        Line($"{saved.Home.Mode}   /   Day {saved.Clock.Day}   /   {Minutes(saved.Clock.SecondsToday)}   /   ${saved.Home.Cash}",70,true);
         Line(backup ? "Using the backup checkpoint." : "Load the last wake-up?",20);
-        Line("Unsaved progress will be lost.",-26);
+        Line(saved.Home.Rules.Timed ? "Progress lost. Resume in practice only." : "Unsaved progress will be lost.",-26);
         ButtonAt(root,"BACK",-113,-135,214,()=>Show(options));
         ButtonAt(root,"LOAD",113,-135,214,()=>
         {

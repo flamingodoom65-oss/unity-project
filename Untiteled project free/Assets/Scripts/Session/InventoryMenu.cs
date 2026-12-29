@@ -69,9 +69,17 @@ public sealed partial class SessionMenu
         else
         {
             Line(home.Jobs.Objective,-112,true).fontSize=15;
-            ButtonAt(root,"OTHER GOODS",-180,-158,168,()=>OtherItems());
-            ButtonAt(root,Bag.Protected?"WARD   /   1":"GEAR & PET",0,-158,172,()=>Gear());
-            ButtonAt(root,"STATUS & CARDS",180,-158,168,()=>Truth(false));
+            if(Rules.Modifiers)
+            {
+                ButtonAt(root,"OTHER GOODS",-180,-158,168,()=>OtherItems());
+                ButtonAt(root,Bag.Protected?"WARD   /   1":"GEAR & PET",0,-158,172,()=>Gear());
+                ButtonAt(root,"STATUS & CARDS",180,-158,168,()=>Truth(false));
+            }
+            else
+            {
+                hud.Label(root,$"Gifts   {stock.InBag(Product.Gift)}     /     {home.Mode}",-134,-158,250,TMPro.TextAlignmentOptions.Center);
+                ButtonAt(root,"STATUS",134,-158,256,()=>Truth(false));
+            }
         }
         ButtonAt(root, fridge ? "CLOSE   /   E OR ESC" : "CLOSE   /   I OR ESC", -134, -216, 256, Resume);
         ButtonAt(root, selected == Supply.Water ? "DRINK  1" : "EAT  1", 134,-216,256,()=>

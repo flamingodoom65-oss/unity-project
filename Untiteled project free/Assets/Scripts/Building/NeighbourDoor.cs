@@ -49,7 +49,7 @@ public sealed class NeighbourDoor : MonoBehaviour
         source.ignoreListenerPause = knock;
         source.pitch = pitch;
         source.maxDistance = knock ? 11f : 8.5f;
-        source.volume = (sounds ? sounds.sfxVolume : .35f) * (knock ? .65f : .6f);
+        source.volume = (sounds ? sounds.Gain : .35f) * (knock ? .65f : .6f);
         source.clip = clip;
         source.Play();
     }

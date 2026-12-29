@@ -45,6 +45,26 @@ public sealed class CollectionBook
     public List<string> Completed=new List<string>();
     public List<int> Boxes=new List<int>();
     public RunReport Last;
+    public double[] BestTimes=new double[ModeRules.Courses];
+
+    void RecordCourse(RunState run,RunReport report)
+    {
+        if(!run.Home.Rules.Timed || !report.Eligible) return;
+        report.Eligible=false;
+        int course=ModeRules.Course(run.Seed);
+        var h=run.Home;
+        var file=h.Case;
+        if(course<0 || h.Practice || h.Evicted || h.Record.Arrested || h.Record.PartialHistory ||
+            file.ResolvedDay!=run.Clock.Day || !file.Both || file.DispatchDay<3 ||
+            !(h.Elapsed>0) || run.Clock.ActiveSeconds<=0 || !new Checkpoint(run).Valid()) return;
+        var original=new RunState(run.Seed,mode:RunMode.Speedrun).Home.Case;
+        if(file.Assignment!=original.Assignment || file.Manager!=original.Manager) return;
+        report.Ranked=report.Eligible=true;
+        if(BestTimes[course]>0 && h.Elapsed>=BestTimes[course]) return;
+        BestTimes[course]=h.Elapsed;
+        report.Best=true;
+    }
+
     public uint DrawState;
     public bool NoEchoes, Waiting;
     public bool Has(int id)=>(uint)id<Count && (Owned&(1<<id))!=0;
@@ -78,6 +98,7 @@ public sealed class CollectionBook
             result.Eligible=false;
             return result;
         }
+        RecordCourse(run,result);
         Remember(run);
         if(result.Eligible)
         {
@@ -134,6 +155,10 @@ public sealed class CollectionBook
 
     public bool Valid()
     {
+        if(BestTimes==null || BestTimes.Length!=ModeRules.Courses ||
+            Array.Exists(BestTimes,t=>!(t>=0 && t<1e11))) return false;
+        if(Last!=null && ((uint)Last.Mode>2 || !(Last.Elapsed>=0 && Last.Elapsed<1e11) ||
+            Last.Mode==RunMode.Speedrun && ModeRules.Course(Last.Seed)<0)) return false;
         if((uint)Owned>=1<<Count || Stamps<0 || Slots==null || Slots.Length!=3 ||
             Completed==null || Boxes==null || Boxes.Count>Completed.Count ||
             Completed.Exists(string.IsNullOrEmpty) || new HashSet<string>(Completed).Count!=Completed.Count ||
@@ -171,7 +196,33 @@ public sealed class CollectionFile
         { return null; }
     }
 
-    public CollectionBook Load()=>Read(path)??Read(path+".bak")??new CollectionBook();
+    public string Recovery { get; private set; }="";
+    bool preserveBroken;
+    public CollectionBook Load()
+    {
+        Recovery="";
+        preserveBroken=false;
+        var book=Read(path);
+        if(book!=null) return book;
+        book=Read(path+".bak");
+        if(book!=null)
+        {
+            Recovery="Collection restored from backup.";
+            return book;
+        }
+        preserveBroken=File.Exists(path) || File.Exists(path+".bak");
+        if(preserveBroken) Recovery="Collection unreadable. Starting a fresh profile.";
+        return new CollectionBook();
+    }
+
+    void PreserveOriginals()
+    {
+        if(!preserveBroken) return;
+        string suffix=".unreadable-"+Guid.NewGuid().ToString("N");
+        foreach(string original in new[]{path,path+".bak"})
+            if(File.Exists(original)) File.Copy(original,original+suffix);
+        preserveBroken=false;
+    }
 
     public bool Save(CollectionBook book)
     {
@@ -186,6 +237,7 @@ public sealed class CollectionFile
                 output.Flush(true);
             }
             if(Read(temp)==null) return false;
+            PreserveOriginals();
             if(File.Exists(path)) File.Replace(temp,path,null);
             else File.Move(temp,path);
             File.Copy(path,path+".bak",true);

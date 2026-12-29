@@ -58,7 +58,7 @@ public sealed partial class Supplies
 
     public bool Feed(RunState run)
     {
-        if(!Snake || run.Home.Stock!=this || FedDay>=run.Clock.Day || InBag(Product.PetFood)<1) return false;
+        if(!run.Home.Rules.Modifiers || !Snake || run.Home.Stock!=this || FedDay>=run.Clock.Day || InBag(Product.PetFood)<1) return false;
         Spend(Product.PetFood);
         FedDay=run.Clock.Day;
         CareDays++;
@@ -70,7 +70,7 @@ public sealed partial class Supplies
 
     public bool BreakToken(Product item,Vitals v)
     {
-        if((item!=Product.Ember && item!=Product.Coin) || InBag(item)==0 || v.House?.Stock!=this) return false;
+        if((item!=Product.Ember && item!=Product.Coin) || InBag(item)==0 || v.House?.Stock!=this || !v.House.Rules.Modifiers) return false;
         var t=Specialty.For(item);
         if((t.Comfort>0 && v.Comfort>=25) || (t.Sanity>0 && v.Sanity>=100) ||
             v.Thirst<t.Thirst || v.Hunger<t.Hunger) return false;
@@ -88,7 +88,7 @@ public sealed partial class Supplies
     public bool Intercede(RunState run)
     {
         var h=run.Home.Horror;
-        if(!Protected || run.Home.Stock!=this || run.Home.Evicted || run.Home.Record.Arrested ||
+        if(!run.Home.Rules.Modifiers || !Protected || run.Home.Stock!=this || run.Home.Evicted || run.Home.Record.Arrested ||
             !h.Warned || !h.HighThreat || !(h.Current==Omen.Dream || h.Patrol || h.Current==Omen.TheShadow)) return false;
         h.Finish("The silver cross broke. You are safe.");
         WardEquipped=false;

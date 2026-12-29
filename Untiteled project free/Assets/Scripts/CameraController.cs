@@ -13,7 +13,7 @@ public class CameraController : MonoBehaviour
 
     void Start()
     {
-        Cursor.lockState = CursorLockMode.Locked;
+        if (!GameSession.Current || !GameSession.Current.Run.Paused) Cursor.lockState = CursorLockMode.Locked;
         player = transform.parent;
         xRotation = Mathf.Clamp(Mathf.DeltaAngle(0f, transform.localEulerAngles.x), -90f, 90f);
         yaw = player.eulerAngles.y;

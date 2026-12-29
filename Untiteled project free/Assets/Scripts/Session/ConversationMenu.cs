@@ -29,7 +29,7 @@ public sealed partial class SessionMenu
             "1   Nadia    /    00-09      -      Notices and mailboxes"
         };
         for(int i=0;i<labels.Length;i++)Line(labels[i],143-36*i);
-        Line(People.Objective,-56,true);
+        Line((Run.Home.Rules.Guided ? $"Manager   {File.Manager}    /    " : "")+People.Objective,-56,true);
         if(People.Floor==floor)
         {
             var person=(Resident)People.Promise;
@@ -100,7 +100,7 @@ public sealed partial class SessionMenu
             else ButtonAt(root,"ASK ABOUT THE TRAIN",0,-89,385,()=>Conversation(who,Neighbourhood.Line(who,Topic.Context,Day)));
         }
         if(who==Resident.Nadia) ButtonAt(root,"SHOP",-141,-231,268,()=>Groceries());
-        bool table=!refuses && !warning && routine.Where==Place.Home && (who==Resident.Iris || who==Resident.Darius);
+        bool table=Run.Home.Rules.Modifiers && !refuses && !warning && routine.Where==Place.Home && (who==Resident.Iris || who==Resident.Darius);
         if(table) ButtonAt(root,who==Resident.Iris?"TAROT":"DICE",-141,-231,268,()=>
         {
             if(who==Resident.Iris) Tarot(); else Dice();

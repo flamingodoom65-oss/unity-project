@@ -34,13 +34,13 @@ public sealed class Relationships
     public string Objective => Promise < 0 ? "No promises outstanding" :
         $"{(Resident)Promise}   /   Floor {Floor} guide   /   by end of Day {Due}";
 
-    internal bool Valid(int day, int[] trust)
+    internal bool Valid(int day, int[] trust, bool neutral)
     {
         if (Standing == null || Standing.Length != 8 || ((Talked|Gifted|Helped|Pressed|Apologised)&~255)!=0
             || ((Helped|Pressed|Apologised)&128)!=0 || Choice<0 || Choice>1 || Promise< -1 || Promise>=7
             || (Promise<0 ? Due!=0 : Due<day || Due>day+1 || (Helped & (1<<Promise))!=0)) return false;
         for(int i=0;i<8;i++)
-            if (Standing[i]!=Resolve(Standing[i],trust[i]) || (i==7 && trust[i]<0)) return false;
+            if (Standing[i]!=(neutral ? Disposition.Neutral : Resolve(Standing[i],trust[i])) || (i==7 && trust[i]<0)) return false;
         return true;
     }
 
@@ -62,7 +62,7 @@ public sealed partial class Household
     {
         int i = (int)who;
         Jobs.Trust[i] = Math.Max(who==Resident.Luca ? 0 : -100, Math.Min(100,Jobs.Trust[i]+delta));
-        People.Standing[i] = Relationships.Resolve(People.Standing[i],Jobs.Trust[i]);
+        People.Standing[i] = Rules.Guided ? Disposition.Neutral : Relationships.Resolve(People.Standing[i],Jobs.Trust[i]);
         Record.ManagerFriendly|=FriendlyManager;
     }
 

@@ -95,7 +95,7 @@ public sealed class Fortune
     public Spread Deal(RunState run,Resident friend)
     {
         int day=run.Clock.Day;
-        if (run.Home.Cards!=this || LastReading==day || !BuildingLife.Adult(friend) || run.Home.Horror.Busy ||
+        if (!run.Home.Rules.Modifiers || run.Home.Cards!=this || LastReading==day || !BuildingLife.Adult(friend) || run.Home.Horror.Busy ||
             run.Home.Evicted || !run.Home.Post(day,-Price,"Iris / three cards")) return null;
         LastReading=day;
         var spread=new Spread(this,friend);
@@ -133,7 +133,7 @@ public sealed class Fortune
 
     public bool Apply(RunState run,Spread spread)
     {
-        if (run.Home.Cards!=this || spread==null || spread.Owner!=this || spread.Applied || spread.Draw.Count!=3) return false;
+        if (!run.Home.Rules.Modifiers || run.Home.Cards!=this || spread==null || spread.Owner!=this || spread.Applied || spread.Draw.Count!=3) return false;
         spread.Applied=true;
         run.Home.Record.Played=true;
         run.Home.Record.Lucky|=!spread.Draw.Exists(Harmful);
@@ -204,7 +204,7 @@ public sealed class Fortune
     public Throw? Roll(RunState run,int stake)
     {
         var home=run.Home;
-        if (home.Cards!=this || home.Evicted || stake<MinStake || stake>StakeCap(home.Cash)) return null;
+        if (!home.Rules.Modifiers || home.Cards!=this || home.Evicted || stake<MinStake || stake>StakeCap(home.Cash)) return null;
         int day=run.Clock.Day;
         if(!home.Post(day,-stake,"Darius / stake")) return null;
         // An announced Gamma interruption returns the entire stake before either
