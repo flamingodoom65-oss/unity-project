@@ -18,7 +18,7 @@ Resume to save these preferences between launches. The day timer shows elapsed m
 In the Unity editor or a development build, F1 opens Run Tools. You can also choose
 Run Tools from the Esc menu if the keyboard or editor intercepts F1.
 Menus freeze both clocks. E closes interaction screens, I toggles pockets and Esc closes menus.
-Only the Gameplay scene has apartment progression. A new play session starts fresh.
+Only the Gameplay scene has apartment progression. After finishing a run, the next launch opens the landing.
 Choose Esc, Continue, Load to restore a previous wake-up before making a new checkpoint.
 
 ## From the apartment to the street
@@ -28,7 +28,7 @@ Facing the flights, left climbs and right descends. Turn around at the half land
 each floor. Follow the floor signs back to HOME. Stand clear of the outward swing.
 The player can walk the entire building without a loading screen, a jump or a crouch.
 
-- Floor 1 has Nadia's counter, a noticeboard opposite it, mailboxes closer to the entrance and a locked street exit.
+- Floor 1 has Nadia's counter, a noticeboard opposite it, mailboxes closer to the entrance and the street door for story endings.
 - Floor 2 has Darius's green dice table. Floor 4 has Iris's reading table and candles after minute 08.
   Press E at either table while its host is home. You can also ask to play in conversation.
 - Floor 3 has four doors. Knock with E and accept an invitation during posted hours. Visit Mara,
@@ -87,7 +87,10 @@ trust once a day. An unwelcome visitor can always leave. Passing on an invitatio
 
 The district office independently reviews Night Windows activity. Read District Mail at
 the mailboxes. Suspicion thresholds are 25, 50, 75 and 90. Take days off to bring risk down.
-Arrest and ending sequences belong to the later ending phase.
+Reaching 90 opens a district summons with the first piece of evidence. Acknowledge it
+or stand down for three days. Ordinary paid work stays available. A day without Night
+Windows reduces suspicion. Getting below 90 closes the case. While a warning is active,
+another action that adds suspicion requires confirmation and can lead to arrest.
 
 ### Replaying cases
 
@@ -149,7 +152,7 @@ For bulk orders, delivery, returns and non-food items use the ground floor.
 4. I opens Pockets. Other Goods shows consumables and stored supplies. The fictional pill
    replenishes comfort up to 25, with ten active minutes between uses. Cigarettes pause
    passive needs-related sanity drain for one active minute. After ten in a week each
-   extra use costs three sanity. Offer gifts in conversation. Pet food is reserved for later.
+   extra use costs three sanity. Offer gifts in conversation. Buy $8 pet food for the ribbon snake.
 5. The noticeboard has three jobs. Take one at a time. Check I for your current objective.
    Use E at each target. Unfinished progress survives sleep. Use Drop Job on the board to
    give up an assignment. The next day resets completed jobs. Each pays once per day,
@@ -246,6 +249,69 @@ A tie returns the stake. Gross wins and losses have separate $1,000 daily limits
 The maximum stake also respects cash on hand and the space left under both limits.
 Bad luck affects The Star's rescue chance. It never changes the faces on the dice.
 
+## Specialty shop and pet care
+
+At mastery 80, press E at the laptop and choose **Specialty Shop**. Check each offer for
+price, delivery and risk. The privacy service starts immediately. Collect other purchases
+at the Floor 1 mailboxes after 60 world seconds. Refunds leave the recorded suspicion in place.
+
+| Item | Cost | Effect |
+| --- | ---: | --- |
+| Privacy service | $120 | Seven days of half attempt risk and double recovery on days off. Adds 5 suspicion. |
+| Silver cross | $180 | One charge. Adds 5 suspicion. Equip it at home using I > Gear & Pet. |
+| Ribbon snake | $160 | Collection installs a tank in the bedroom. |
+| Cinder bead | $90 | Single use. Up to 15 comfort for 10 thirst. |
+| Hollow coin | $140 | Single use. Up to 8 base sanity for 15 hunger. |
+
+Press E at the tank or use **Gear & Pet** at home. Feed once per day for up to 2 base
+sanity and 3 comfort. The tank, care date and ward state belong to this tenancy.
+A ward breaks only when a high-threat dream or patrol failure would end the run.
+Ordinary failures, safe exits, arrest, eviction and story endings leave the charge alone.
+Every challenge still has a safe response without a ward.
+
+## Finishing and reviewing a run
+
+- Use the Floor 1 street door. Leave with the signed record after solving the case,
+  take the bus from Day 30 with rent paid, or meet the man by the lift. The conversation
+  with Him is optional. Leave at any time or take the lamp to unlock another ending.
+- At Day 100, finish or continue in Endurance. Continuing keeps the same run and score.
+- Choose **Esc > Run & Collection** to preview a score or confirm End Run. Review your
+  outcome, evidence, choices, achievements and point breakdown. The landing lets you
+  inspect rewards, adjust settings, load your checkpoint or confirm New Run.
+- A new run starts at the bed with a fresh seed. Toggle Loop Details to disable the
+  familiar welcome line. This setting has no effect on the case, clock, meters or odds.
+
+The score starts at 1,000. Score Details lists every adjustment, the raw sum and the
+result capped at 500–1,500. Only the better cash bonus applies. Arrest and fatal encounter
+deductions are mutually exclusive. Seven consecutive calendar days with cheap food cost
+25 points. A day without cheap food breaks the sequence. Earlier saves lack complete
+history. Their score sheets flag this and omit unverifiable full-run food and meter bonuses.
+
+## Collection and reward rules
+
+Reach Day 7 or solve the pass mystery, then finish the run to earn one box. Replaying a
+sleep checkpoint cannot grant a second box for that run. Early failure or reset alone
+earns nothing. Achievements unlock their own pieces for specific milestones.
+
+| Final score | Box | Common | Rare | Epic | Legendary |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 500–749 | Common | 50% | 35% | 15% | 0% |
+| 750–999 | Uncommon | 45% | 35% | 20% | 0% |
+| 1,000–1,249 | Rare | 40% | 40% | 19% | 1% |
+| 1,250–1,499 | Very Rare | 30% | 40% | 25% | 5% |
+| 1,500 | Epic (SSS) | 20% | 30% | 40% | 10% |
+
+The Rare row assigns the draft's five missing percentage points to Rare items.
+A box draws an unowned piece within its rarity. If the set is complete, it grants a
+stamp. Trade three stamps for any missing box item. The 16 box pieces and 12 achievement
+pieces are cosmetic. Inspect them, move them among three framed bedroom displays, remove
+one or restore the empty wall. Right-click to replay an inspection or listen to the phone.
+Reduced Effects disables the inspection movement.
+
+The collection, last review, completed run IDs, unclaimed boxes and wall arrangement live
+in `collection.xml` with a backup beside the bed save. Sleeping and restoring checkpoints
+leave the collection intact. If a save error appears, use Retry in Collection.
+
 ## Room 13
 
 The scene uses `Assets/Prefabs/Room13Apartment.prefab`. The nested `room13.fbx` instance
@@ -319,3 +385,13 @@ affect only the visible meter.
 14. Visit both tables during their shifts. Close a reading with E and check the album and
     ledger. Compare the stake and balance after a tie. Sleep, reload and verify that
     unexpired cards, the remaining daily limits and the latest reading survive.
+15. Use F1 > Progression in the editor or development build. Give yourself mastery and
+    funds, buy a cross and the snake, advance the world clock one minute and collect both.
+    Buy feed, go home, equip the cross and try feeding twice on the same day.
+16. Use the high-threat ward test. Fail the dream and check the spent charge, then try
+    an unprotected high-threat failure. Check the summons, cancel a risky action and verify
+    that a confirmed second risk leads to arrest. Try the Day 30 and Day 100 shortcuts.
+17. Use an ordinary run to test rewards. Time skips from F1, meter refills, forced board
+    results and progression or encounter tests disable rewards for that run. Opening F1,
+    previewing thirst or changing HUD visibility is safe. Check a box, move a display,
+    reload the old checkpoint and verify the same run cannot claim twice.

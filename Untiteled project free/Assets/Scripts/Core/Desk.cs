@@ -48,7 +48,14 @@ public sealed class Desk
         : Suspicion >= 25 ? "NOTICE   /   Unusual activity was reported."
         : "QUIET   /   No activity reports.";
 
-    public bool CanPlay(Household home) => !home.Cards.Active(Card.Wheel) || Attempts<3;
+    public bool CanPlay(Household home) => !home.Record.Arrested && (!home.Cards.Active(Card.Wheel) || Attempts<3);
+
+    internal void RaiseRisk(Household h,int day,double risk,string source)
+    {
+        Suspicion=Math.Min(100,Suspicion+risk);
+        h.Case?.Review(Suspicion,day);
+        h.Record.Risk(risk,Suspicion,day,source);
+    }
     public double Risk(RunState run) => run.Home.Cards.Active(Card.Wheel) ? 0 : NextRisk(run.Clock.Day);
     public int MaxPay(Household home) => (Mastery==100?125:100)-(home.Cards.Active(Card.Wheel)?20:0);
     public int Rejection(Household home) => home.Horror.Gamma ? HorrorRules.Failure(home.Horror.Level) : 0;
@@ -63,10 +70,9 @@ public sealed class Desk
 
     public bool BuyPrivacy(Household home, int day)
     {
-        if (!Specialist || Private(day) || !home.Post(day,-120,"Privacy service")) return false;
+        if (!Specialist || Private(day) || home.Record.Suspended(day) || home.Record.Arrested || !home.Post(day,-120,"Privacy service")) return false;
         PrivacyUntil = day + 7;
-        Suspicion = Math.Min(100, Suspicion + 5);
-        home.Case?.Review(Suspicion,day);
+        RaiseRisk(home,day,5,"Privacy subscription");
         return true;
     }
 
@@ -81,10 +87,10 @@ public sealed class Desk
     // Charge on entry. Leaving, losing and re-opening can never undo an attempt.
     public WindowBoard Begin(RunState run)
     {
-        if (!CanPlay(run.Home)) return null;
+        if (!CanPlay(run.Home) || run.Home.Record.Suspended(run.Clock.Day)) return null;
         Rejected=false;
-        Suspicion = Math.Min(100, Suspicion + Risk(run));
-        run.Home.Case.Review(Suspicion,run.Clock.Day);
+        RaiseRisk(run.Home,run.Clock.Day,Risk(run),"Night Windows");
+        run.Home.Record.Played=true;
         Attempts++;
         return board = new WindowBoard(run.Work);
     }

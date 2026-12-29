@@ -30,6 +30,7 @@ public sealed partial class SessionMenu
 
     void ClearPage()
     {
+        inspection=null;
         if (!modal) return;
         if (notebookPage && sounds && isActiveAndEnabled) sounds.CloseNotebook();
         notebookPage = null;
@@ -166,8 +167,8 @@ public sealed partial class SessionMenu
     void ConfirmQuit()
     {
         var root = Page("QUIT GAME");
-        Line("Progress since your last sleep will be lost.",36,true);
-        ButtonAt(root,"BACK",-113,-135,214,()=>Show(options));
+        Line(finalNight?"Quit from the landing?":"Progress since your last sleep will be lost.",36,true);
+        ButtonAt(root,"BACK",-113,-135,214,()=>{if(finalNight) Lobby(); else Show(options);});
         ButtonAt(root,"QUIT",113,-135,214,()=>
         {
             SaveSettings();

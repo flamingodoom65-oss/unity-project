@@ -17,7 +17,7 @@ public sealed partial class SessionMenu
     {
         warningOpen=true;
         var root=Page("SOMETHING STIRS",538,664);
-        Paragraph(Horror.HighThreat?"HIGH THREAT   /   Time running out or three wrong signs will end this run.":
+        Paragraph(Horror.HighThreat && Bag.Protected?"HIGH THREAT / Your equipped ward can prevent one fatal failure.":Horror.HighThreat?"HIGH THREAT   /   Time running out or three wrong signs will end this run.":
             "Something dark is sitting where your feet should be.",121,true);
         Paragraph("Repeat three signs. Click or use A, S and D. Esc pauses.\nResolve the dream before sleeping and saving.",43);
         TimingButton(root,-35);
@@ -40,7 +40,7 @@ public sealed partial class SessionMenu
         var root=Page("AFTERIMAGE",620,644);
         tickShown=-1;
         countdown=Line("",188,true);
-        Line(Horror.HighThreat?"Three misses or a timeout ends the run.":"Repeat the top row from left to right.",147);
+        Line(Horror.HighThreat && Bag.Protected?"Silver cross ready. One charge.":Horror.HighThreat?"Three misses or a timeout ends the run.":"Repeat the top row from left to right.",147);
         for(int i=0;i<3;i++)
         {
             int sign=i, goal=dream.Sequence[i], x=(i-1)*166;

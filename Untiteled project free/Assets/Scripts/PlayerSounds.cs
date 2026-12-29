@@ -93,6 +93,34 @@ public sealed class PlayerSounds : MonoBehaviour
         echo.PlayOneShot(clip,.48f);
     }
     AudioSource echo;
+    AudioClip ring;
+
+    // A soft, narrow-band telephone ringback for the collectible phone.
+    // Generate it once on first inspection without adding a streaming dependency.
+    public void Telephone()
+    {
+        if(!ring)
+        {
+            const int rate=11025;
+            var samples=new float[rate];
+            for(int i=0;i<rate;i++)
+            {
+                float t=(i%(rate/2))/(float)rate;
+                if(t>=.32f) continue;
+                float edge=Mathf.Min(1f,Mathf.Min(t,.32f-t)*75);
+                samples[i]=.15f*edge*(Mathf.Sin(2*3.141593f*411*t)+Mathf.Sin(2*3.141593f*438*t));
+            }
+            ring=AudioClip.Create("Lobby receiver",rate,1,rate,false);
+            ring.SetData(samples,0);
+        }
+        if(!echo) echo=CreateSource(true);
+        echo.Stop();
+        echo.volume=sfxVolume;
+        echo.pitch=1;
+        echo.PlayOneShot(ring,.66f);
+    }
+
+    void OnDestroy() { if(ring) Destroy(ring); }
     public void RustleSheets() => PlayInteraction(bedSheets);
     public void OpenNotebook() => PlayInteraction(notebookOpen);
     public void CloseNotebook() => PlayInteraction(notebookClose);

@@ -169,7 +169,7 @@ public sealed partial class SessionMenu
         bool timed=h.Current==Omen.Mummy || h.Current==Omen.Dream;
         if(h.Current==Omen.HoleCake) Cut(root,(int)Card.Fool,0,-109,6,FocusColor);
         if(h.HighThreat)
-            Paragraph(h.Current==Omen.Mummy ? "HIGH THREAT / Second contact or timeout ends the run." :
+            Paragraph(Bag.Protected?"HIGH THREAT / Silver cross equipped. A fatal failure spends its one charge.":h.Current==Omen.Mummy ? "HIGH THREAT / Second contact or timeout ends the run." :
                 "HIGH THREAT / Three misses or timeout ends the run.",-24,true,56);
         else if(h.Current==Omen.Gamma || h.Current==Omen.TheCook || h.Current==Omen.TheShadow)
             Paragraph("I   /   Status & Cards   /   Check the record to dispel it.",-28,true);
@@ -222,6 +222,7 @@ public sealed partial class SessionMenu
             1=>"Iris keeps her table on Floor 4.",
             _=>"Darius works on Floor 2. You live on Floor 3."
         };
+        if(!shout) Record.CasesEscaped++;
         string line=Horror.AnswerCopy(Run,shout);
         Note("THE VOICE",fact,line,"Confirmed sources unchanged. The voice fades.");
     }
@@ -229,6 +230,7 @@ public sealed partial class SessionMenu
     void Withdraw()
     {
         warningOpen=challenge=false;
+        patrol=null;
         Horror.Finish("Stepped away safely.");
         Resume();
     }
@@ -236,6 +238,7 @@ public sealed partial class SessionMenu
     void Resolve(string text,int cost=0)
     {
         warningOpen=challenge=false;
+        if(cost==0 && Horror.Busy) Record.CasesEscaped++;
         if(cost>0) Run.Stats.Fright=Math.Min(10,Run.Stats.Fright+cost);
         Horror.Finish(text);
         patrol=null;
@@ -247,20 +250,19 @@ public sealed partial class SessionMenu
     {
         if(!Horror.HighThreat) { Resolve(why,2); return; }
         challenge=warningOpen=false;
-        finalNight=true;
-        Horror.Finish(why);
-        var root=Page("THE EMPTY FLAT",508,624);
-        Line($"Day {Day}   /   Run ended",123,true);
-        Paragraph(why+" The building falls silent.",61);
-        Paragraph("Your last sleep checkpoint is safe.",0);
-        ButtonAt(root,"NEW RUN",0,-78,350,session.NewTenancy);
-        if(file.Exists) ButtonAt(root,"LAST CHECKPOINT",0,-170,350,()=>
+        patrol=null;
+        if(Bag.Intercede(Run))
         {
-            var saved=file.Load(out bool backup);
-            if(saved!=null) session.Wake(saved,backup?"Backup loaded":"Checkpoint loaded");
-            else NightFailureUnavailable();
-        });
-        void NightFailureUnavailable()=>Line("No readable checkpoint.",-126,true);
+            Cue(Station.Tank);
+            var root=Page("SILVER CROSS",492,620);
+            Line("One charge spent. The room is safe.",110,true);
+            WardMark(root);
+            Paragraph("The figure is gone. You are free to leave.",-60);
+            ButtonAt(root,"RETURN TO THE ROOM",0,-161,378,Resume);
+            return;
+        }
+        Horror.Finish(why);
+        End(Ending.Encounter);
     }
 
     Vector3 PatrolPosition => building ? building.transform.InverseTransformPoint(hud.Stats.transform.position)
@@ -313,11 +315,12 @@ public sealed partial class SessionMenu
             ButtonAt(root,chosen.ToString().ToUpperInvariant(),i%2==1?-147:147,134-55*((i-1)/2),280,()=>Preview(chosen,false));
         }
         ButtonAt(root,"HIGH THREAT DREAM",0,-95,447,()=>Preview(Omen.Dream,true));
-        ButtonAt(root,"BASE SANITY 15",-147,-152,280,()=>{Run.Stats.Sanity=15;HorrorTests();});
+        ButtonAt(root,"BASE SANITY 15",-147,-152,280,()=>{Record.Trial=true;Run.Stats.Sanity=15;HorrorTests();});
         ButtonAt(root,"CLEAR EVENT",147,-152,280,Withdraw);
         ButtonAt(root,"BACK",0,-237,342,ShowDeveloperPanel);
         void Preview(Omen omen,bool severe)
         {
+            Record.Trial=true;
             Horror.Preview(omen,Run,severe);
             observed=Omen.None;
             Resume();

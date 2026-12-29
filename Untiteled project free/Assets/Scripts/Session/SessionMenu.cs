@@ -64,18 +64,30 @@ public sealed partial class SessionMenu : MonoBehaviour
         if (session.Campaign)
         {
             SetupCampaign(root);
-            ButtonAt(root,"ENCOUNTERS",0,-202,440,()=>Accessibility(true));
+            ButtonAt(root,"ENCOUNTERS",-113,-202,214,()=>Accessibility(true));
+            ButtonAt(root,"RUN & COLLECTION",113,-202,214,RunMenu);
         }
         ApplySettings();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         BuildDeveloperPanel();
 #endif
         overlay.SetActive(false);
+        if(session.Campaign && Book.Waiting && Book.Last!=null)
+        {
+            ended=Book.Last;
+            finalNight=true;
+            Lobby();
+        }
     }
 
     void Update()
     {
         if (transition) return;
+        if(session.Campaign)
+        {
+            AnimateRelic();
+            if(finalNight || requiredChoice) return;
+        }
         if (session.Campaign && (CheckTenancy() || CheckHorror())) return;
         if (session.Campaign && GameInput.BagPressed)
         {
@@ -135,6 +147,7 @@ public sealed partial class SessionMenu : MonoBehaviour
 #endif
         if (wakeNotice) wakeNotice.SetActive(false);
         if (whisper) whisper.SetActive(false);
+        if (postAlert) postAlert.SetActive(false);
         overlay.SetActive(true);
     }
 
@@ -260,13 +273,17 @@ public sealed partial class SessionMenu : MonoBehaviour
             detail.fontSize = 15;
             detail.color = FocusColor;
         }
+        if(session.Campaign)
+            hud.Label(root,"Time, refill and test shortcuts disable rewards.",0,175,456,TextAlignmentOptions.Center).fontSize=15;
         ButtonAt(root, "+1 WORLD MIN", -113, 6, 214, () =>
         {
+            if(session.Campaign) Record.Trial=true;
             session.Run.Clock.SkipWorldTime(60);
             RefreshDeveloperPanel();
         });
         ButtonAt(root, "REFILL METERS", 113, 6, 214, () =>
         {
+            if(session.Campaign) Record.Trial=true;
             foreach (SurvivalStats.Meter meter in System.Enum.GetValues(typeof(SurvivalStats.Meter)))
                 hud.Stats.Restore(meter, 100);
             RefreshDeveloperPanel();
@@ -289,7 +306,11 @@ public sealed partial class SessionMenu : MonoBehaviour
                 RefreshDeveloperPanel();
             });
         }
-        if(session.Campaign) ButtonAt(root,"ENCOUNTER TESTS",0,-202,440,HorrorTests);
+        if(session.Campaign)
+        {
+            ButtonAt(root,"ENCOUNTER TESTS",-113,-202,214,HorrorTests);
+            ButtonAt(root,"PROGRESSION",113,-202,214,ProgressTests);
+        }
         ButtonAt(root, "RESUME     /     F1", 0, session.Campaign ? -254 : -149, 440, Resume);
     }
 
@@ -305,7 +326,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         var v = run.Stats;
         if (statToggle) statToggle.text = session.ShowStats ? "ON-SCREEN STATS    [ ON ]" : "ON-SCREEN STATS    [ OFF ]";
         if (detail) detail.text = $"SAN {v.Sanity:0.#} + {v.Comfort:0.#}    /    SOCIAL {v.Social:0}    /    RISK {run.Home.Desk.Suspicion:0.#}    /    ${run.Home.Cash}";
-        timing.text = $"SEED  {run.Seed}     /     ACTIVE  {Minutes(run.Clock.ActiveSeconds)}";
+        timing.text = (session.Campaign && Record.Trial ? "TEST   " : "")+$"SEED  {run.Seed}     /     ACTIVE  {Minutes(run.Clock.ActiveSeconds)}";
         meters.text = $"REAL     STAMINA {v.Stamina:0}     HUNGER {v.Hunger:0}     THIRST {v.Thirst:0}";
     }
 #endif

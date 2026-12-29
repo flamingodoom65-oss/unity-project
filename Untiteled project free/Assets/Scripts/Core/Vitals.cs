@@ -58,6 +58,7 @@ public sealed class Vitals
         Hunger = Clamp(Hunger - hungerRate * dt);
         Thirst = Clamp(Thirst - thirstRate * dt);
         Comfort = Math.Max(0, Comfort - dt / 60);
+        House?.Record.Observe(this);
     }
 
     public bool Sprint(bool requested, double dt, double drain = 100d/14, double recovery = 5)
@@ -82,6 +83,7 @@ public sealed class Vitals
             LockSeconds = 20;
             if (!Has(Card.Empress)) Thirst = Clamp(Thirst - 5);
         }
+        House?.Record.Observe(this);
         return true;
     }
 }

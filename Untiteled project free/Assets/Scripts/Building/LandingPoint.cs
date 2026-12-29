@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum Station { Host, Door, Directory, Mail, Board, Counter, Dice, Tarot, Exit, Mop, Spill, Parcel, Phone, Keepsake }
+public enum Station { Host, Door, Directory, Mail, Board, Counter, Dice, Tarot, Exit, Mop, Spill, Parcel, Phone, Keepsake, Tank }
 
 public sealed class LandingPoint : MonoBehaviour, IInteractable
 {
@@ -25,6 +25,7 @@ public sealed class LandingPoint : MonoBehaviour, IInteractable
         Station.Counter => "Shop",
         Station.Dice => "Dice table",
         Station.Tarot => "Card table",
+        Station.Tank => "Feed the ribbon snake",
         Station.Exit => "Entrance",
         _ => "Floor guide"
     };

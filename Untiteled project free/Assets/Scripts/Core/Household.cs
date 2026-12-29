@@ -59,6 +59,7 @@ public sealed partial class Household
         if (Cards.Active(Card.Hermit) && person!=Cards.Friend.ToString()) return;
         int gain = Math.Min(6 - SocialGain, friendly ? 3 : 1);
         stats.Social = Vitals.Clamp(stats.Social + gain);
+        Record.Observe(stats);
         SocialGain += gain;
         if (!friendly || FriendsToday.Count >= 4 || FriendsToday.Contains(person)) return;
         FriendsToday.Add(person);
@@ -86,11 +87,12 @@ public sealed partial class Household
         Jobs.PaidToday=0;
         if((day-1)%7==0) Stock.SmokedThisWeek=0;
         RentDay(day);
+        Record.Dawn(day,this,stats);
     }
 
     public bool Valid(int day)
     {
-        if (Cards==null || !Cards.Valid(day)) return false;
+        if (Record==null || !Record.Valid(day) || Cards==null || !Cards.Valid(day)) return false;
         if (Jobs==null || !Jobs.Valid() || EvictionDay<0 || PaidRentDay<0 || PaidRentDay>day ||
             GraceDay<0 || GraceDay>day || NoticeRead<0 || NoticeRead>day ||
             (Arrears==0 && EvictionDay!=0) || (Evicted && (Arrears==0 || EvictionDay>day))) return false;

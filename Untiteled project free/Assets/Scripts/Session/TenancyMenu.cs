@@ -4,34 +4,13 @@ using static SurvivalHud;
 
 public sealed partial class SessionMenu
 {
-    bool evictionShown;
     int checkedPost=-1;
     GameObject postAlert;
     double alertEnd;
 
     bool CheckTenancy()
     {
-        if(Run.Home.Evicted)
-        {
-            if(!evictionShown)
-            {
-                evictionShown=true;
-                var root=Page("EVICTED",490,616);
-                Line($"Day {Run.Clock.Day}     /     Unpaid rent   ${Run.Home.Arrears}",120,true);
-                Line("The final payment deadline passed.",66);
-                Line(file.Exists ? "Your last sleep checkpoint is still available." : "No sleep checkpoint was made.",16);
-                ButtonAt(root,"NEW RUN",0,-64,380,session.NewTenancy);
-                ButtonAt(root,"QUIT",0,-157,380,()=>
-                {
-#if UNITY_EDITOR
-                    UnityEditor.EditorApplication.isPlaying=false;
-#else
-                    Application.Quit();
-#endif
-                });
-            }
-            return true;
-        }
+        if(CheckProgress()) return true;
         if(postAlert)
         {
             bool visible=!Run.Paused && Run.Clock.ActiveSeconds<alertEnd;

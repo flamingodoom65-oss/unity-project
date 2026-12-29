@@ -106,7 +106,8 @@ public sealed partial class SessionMenu
             {
                 string error=Run.Home.Collect(receipt,Run.Clock.Day,Run.Clock.WorldSeconds);
                 if(error==null) Cue(Station.Parcel);
-                ReceiptPage(receipt,true,error??"Collected. Added to pockets.");
+                ReceiptPage(receipt,true,error??(receipt.Product==Product.Snake?"Tank installed in the bedroom.":
+                    Specialty.IsSpecial(receipt.Product)?"Collected. I / Gear & Pet.":"Collected. Added to pockets."));
             });
         if(receipt.Refund>0)
             ButtonAt(root,(returning?"CONFIRM":"REFUND")+$"   ${receipt.Refund}",135,-107,252,()=>
@@ -137,12 +138,13 @@ public sealed partial class SessionMenu
             string label=goods.Name+"   x"+stock.InBag(item);
             if(i<2)
                 ButtonAt(root,"USE   /   "+label,0,y,486,()=>OtherItems(stock.UseExtra(item,Run.Stats)));
-            else Line(label+(item==Product.Gift?"   /   offer in conversation":"   /   kept for later"),y);
+            else Line(label+(item==Product.Gift?"   /   offer in conversation":"   /   feed in Gear & Pet"),y);
         }
         var stats=Run.Stats;
         Line($"This week   {stock.SmokedThisWeek}/10    /    Drain pause   {Math.Ceiling(stats.PauseDrain)}s    /    Pill wait   {Math.Ceiling(stats.DoseCooldown)}s",-99);
         Line(notice!=""?notice:"After ten cigarettes this week, each costs 3 sanity.",-142,true).fontSize=16;
-        ButtonAt(root,"FOOD AND WATER",-137,-212,260,()=>Inventory(false));
-        ButtonAt(root,"CLOSE   /   I OR ESC",137,-212,260,Resume);
+        ButtonAt(root,"FOOD AND WATER",-190,-212,184,()=>Inventory(false));
+        ButtonAt(root,"GEAR & PET",0,-212,184,()=>Gear());
+        ButtonAt(root,"CLOSE   /   I OR ESC",190,-212,184,Resume);
     }
 }

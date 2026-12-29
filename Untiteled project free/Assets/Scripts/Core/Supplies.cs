@@ -46,7 +46,7 @@ public sealed partial class Supplies
 {
     public int[] Bag = new int[3], Fridge = new int[3];
     public int CheapStreak;
-    public int Count => Bag[0] + Bag[1] + Bag[2]+Extras[0]+Extras[1]+Extras[2]+Extras[3];
+    public int Count => Bag[0] + Bag[1] + Bag[2]+Extras[0]+Extras[1]+Extras[2]+Extras[3]+Special[0]+Special[2]+Special[3];
 
     public bool Valid()
     {
@@ -74,12 +74,15 @@ public sealed partial class Supplies
     {
         var effect = Preview(item, stats);
         if (Bag[(int)item] <= 0 || !effect.Useful) return false;
+        stats.House?.Record.Observe(stats);
         Bag[(int)item]--;
         OpenUnit((Product)item);
         stats.Hunger += effect.Hunger;
         stats.Thirst += effect.Thirst;
         stats.Comfort += effect.Comfort;
         stats.Sanity -= effect.Penalty;
+        stats.House?.Record.Observe(stats);
+        if(item!=Supply.Water) stats.House?.Record.Meal(item);
         if (item == Supply.Cheap) CheapStreak++;
         if (item == Supply.Healthy) CheapStreak = 0;
         return true;

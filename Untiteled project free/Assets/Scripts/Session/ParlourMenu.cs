@@ -151,7 +151,7 @@ public sealed partial class SessionMenu
                 Truth(false);
             });
         else if(h.Patrol)
-            ButtonAt(root,"LEAVE THE PATROL",0,-182,430,()=>Resolve("Withdrew to safety."));
+            ButtonAt(root,"LEAVE THE PATROL",0,-182,430,Withdraw);
         else ButtonAt(root,"ENCOUNTER SETTINGS",0,-182,394,()=>Accessibility(false));
         ButtonAt(root,"CARD ALBUM",-147,-252,277,()=>Album(0,false));
         ButtonAt(root,"CLOSE",147,-252,277,Resume);

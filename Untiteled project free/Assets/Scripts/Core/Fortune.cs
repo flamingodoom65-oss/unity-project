@@ -135,6 +135,8 @@ public sealed class Fortune
     {
         if (run.Home.Cards!=this || spread==null || spread.Owner!=this || spread.Applied || spread.Draw.Count!=3) return false;
         spread.Applied=true;
+        run.Home.Record.Played=true;
+        run.Home.Record.Lucky|=!spread.Draw.Exists(Harmful);
         Friend=Active(Card.Hermit)?Friend:spread.Friend;
         var lines=new List<string>();
         foreach(Card c in spread.Draw)
@@ -212,6 +214,7 @@ public sealed class Fortune
             home.Post(day,stake,"Darius / void slip");
             return new Throw(0,0,stake);
         }
+        home.Record.Played=true;
         var result=new Throw(1+run.Chance.Next()%6,1+run.Chance.Next()%6,stake);
         if (result.Amount>=0)
             home.Post(day,stake+result.Amount,result.Amount==0?"Darius / tie refund":"Darius / winnings");

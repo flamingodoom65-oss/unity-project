@@ -42,6 +42,7 @@ public sealed class RunState
         Work = new RunRandom((uint)seeds.Next());
         Chance = new RunRandom((uint)seeds.Next());
         Home.Case=CaseFile.Draw(Roles,testHostile);
+        Home.Record.Id=Guid.NewGuid().ToString("N");
         Clock.ActiveMinuteCompleted += _ => Home.Horror.Minute(this);
         Clock.DayStarted += day => Home.StartDay(day, Stats);
     }
@@ -67,7 +68,17 @@ public sealed class RunState
             Home.EvictionDay=Clock.Day+1;
             Home.NoticeRead=0;
         }
+        if(string.IsNullOrEmpty(Home.Record.Id))
+        {
+            // Derive a stable identity for saves written before run IDs existed.
+            Home.Record.Id="legacy-"+Seed;
+            Home.Record.PartialHistory=true;
+            Home.Record.RentLate=Clock.Day>=30;
+            Home.Record.Played=Home.Cards.Seen!=0 || Home.Desk.Mastery>0;
+            Home.Record.Risk(1,Home.Desk.Suspicion,Clock.Day,"Earlier district record");
+        }
         Stats = data.Stats;
+        Home.Record.Observe(Stats);
         Stats.House = Home;
     }
 
@@ -75,12 +86,14 @@ public sealed class RunState
     {
         Stats ??= new Vitals(stamina, hunger, thirst);
         Stats.House=Home;
+        Home.Record.Observe(Stats);
         return Stats;
     }
 
     public void Tick(double seconds)
     {
         if (Paused) return;
+        Home.Record.Observe(Stats);
         Clock.Tick(seconds);
         Home.Horror.Expire(Clock.ActiveSeconds);
     }
@@ -92,6 +105,7 @@ public sealed class RunState
     public void Sleep(int minutes)
     {
         if (minutes < 3 || minutes > 6) throw new ArgumentOutOfRangeException(nameof(minutes));
+        Home.Record.Observe(Stats);
         Home.Horror.Finish("Restored by sleep.");
         Stats.PoorSleep = !GoodRest;
         Stats.Sanity += RestGain;

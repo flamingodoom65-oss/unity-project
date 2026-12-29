@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 // The first three IDs match the original food stacks in existing checkpoints.
-public enum Product { Healthy, Cheap, Water, Cigarettes, Tablets, PetFood, Gift }
+public enum Product { Healthy, Cheap, Water, Cigarettes, Tablets, PetFood, Gift, Ward, Snake, Ember, Coin }
 public enum Destination { Carry, Mailbox, Fridge }
 public enum OrderState { InPost, Received, Returned }
 
@@ -23,11 +23,16 @@ public readonly struct Goods
                 item==Product.Cheap ? "+50 hunger. Meal five costs 2 sanity." :
                 "+35 hunger, +5 comfort. Clears cheap meal streak.");
         }
+        if (Specialty.IsSpecial(item))
+        {
+            var spec=Specialty.For(item);
+            return new Goods(spec.Name,spec.Price,spec.Detail);
+        }
         return item switch
         {
             Product.Cigarettes => new Goods("Cigarettes",6,"Pause passive drain for 60s. After 10/week lose 3 sanity."),
             Product.Tablets => new Goods("Fictional pills",45,"6 doses. +25 comfort, 10 active minutes between uses.",6),
-            Product.PetFood => new Goods("Pet food",8,"Sealed tin. Reserve for a pet. No human food value."),
+            Product.PetFood => new Goods("Pet food",8,"Sealed tin. One feeding for the ribbon snake."),
             Product.Gift => new Goods("Wrapped gift",10,"Biscuits. Offer one gift per person per day."),
             _ => throw new ArgumentOutOfRangeException(nameof(item))
         };
@@ -62,7 +67,8 @@ public sealed partial class Supplies
     public int[] Extras = new int[4];
     public int SmokedThisWeek;
     public int Stored => Fridge[0]+Fridge[1]+Fridge[2];
-    public int InBag(Product item) => (int)item<3 ? Bag[(int)item] : Extras[(int)item-3];
+    public int InBag(Product item) => (int)item<3 ? Bag[(int)item] :
+        Specialty.IsSpecial(item) ? Special[(int)item-7] : Extras[(int)item-3];
 
     public int Available(Product item,int day)
     {
@@ -76,6 +82,7 @@ public sealed partial class Supplies
     internal void Add(Product product,int units,bool store)
     {
         if((int)product<3) (store ? Fridge : Bag)[(int)product]+=units;
+        else if(Specialty.IsSpecial(product)) Special[(int)product-7]+=units;
         else Extras[(int)product-3]+=units;
     }
 
@@ -110,6 +117,7 @@ public sealed partial class Supplies
             v.Comfort=25;
             result="Comfort replenished.";
         }
+        v.House?.Record.Observe(v);
         Add(product,-1,false);
         OpenUnit(product);
         return result;
@@ -125,12 +133,14 @@ public sealed partial class Supplies
     {
         if(Orders==null || Extras==null || Extras.Length!=4 || SmokedThisWeek<0) return false;
         foreach(int n in Extras) if(n<0 || n>BagLimit) return false;
-        int[] owed=new int[7];
+        if(!ValidGear(day)) return false;
+        int[] owed=new int[7+Specialty.Count];
         int previous=1;
         for(int i=0;i<Orders.Count;i++)
         {
             var r=Orders[i];
-            if(r==null || r.Number!=i+1 || r.Day<previous || r.Day>day || (uint)r.Product>=7 ||
+            if(r==null || r.Number!=i+1 || r.Day<previous || r.Day>day || (uint)r.Product>=owed.Length ||
+                (Specialty.IsSpecial(r.Product) && (r.Quantity!=1 || r.Destination!=Destination.Mailbox || r.Markup!=0)) ||
                 (uint)r.State>2 || (uint)r.Destination>2 || r.Quantity<1 || r.Quantity>5 ||
                 !(r.Due>=0 && r.Due<double.PositiveInfinity) ||
                 (uint)r.Markup>15 || r.Markup%5!=0 ||
@@ -147,7 +157,7 @@ public sealed partial class Supplies
             if(r.State==OrderState.Received) owed[(int)r.Product]+=r.Remaining;
             previous=r.Day;
         }
-        for(int i=0;i<7;i++)
+        for(int i=0;i<owed.Length;i++)
             if(owed[i]>InBag((Product)i)+(i<3?Fridge[i]:0)) return false;
         return true;
     }
@@ -158,8 +168,20 @@ public sealed partial class Household
     public string Purchase(Product product,int quantity,Destination to,int day,double world,out Receipt receipt, RunRandom random=null)
     {
         receipt=null;
-        if(Evicted || quantity<1 || quantity>5 || (uint)product>=7 || (uint)to>2 ||
+        if(Evicted || quantity<1 || quantity>5 || (uint)product>=7+Specialty.Count || (uint)to>2 ||
             (to==Destination.Fridge && (int)product>=3)) return "Order unavailable.";
+        bool special=Specialty.IsSpecial(product);
+        if(special)
+        {
+            if(Record.Arrested || (Record.Suspended(day) && Specialty.For(product).Suspicion>0))
+                return "Restricted by the district agreement.";
+            if(!Desk.Specialist || quantity!=1 || to!=Destination.Mailbox)
+                return "Specialty items require mastery 80 and mail delivery.";
+            if((product==Product.Snake || product==Product.Ward) &&
+                (product==Product.Snake && Stock.Snake || Stock.InBag(product)>0 ||
+                Stock.Orders.Exists(r=>r.Product==product && r.State==OrderState.InPost)))
+                return "You already have one or a parcel is on the way.";
+        }
         var goods=Goods.For(product);
         int units=goods.Pack*quantity;
         if(Stock.Available(product,day)<quantity) return "Not enough stock. Restock tomorrow.";
@@ -174,10 +196,12 @@ public sealed partial class Household
             random.Next()%100<HorrorRules.Fault(Horror.Level);
         if(damaged) to=Destination.Mailbox;
         receipt=new Receipt { Number=id, Day=day, Product=product, Quantity=quantity, Price=price,
-            Faulty=damaged, Markup=this.Markup,
+            Faulty=damaged, Markup=special ? 0 : this.Markup,
             Destination=to, Remaining=units, State=to==Destination.Mailbox?OrderState.InPost:OrderState.Received,
             CollectedDay=to==Destination.Mailbox ? 0 : day, Due=to==Destination.Mailbox && !damaged ? world+60 : world };
         Stock.Orders.Add(receipt);
+        if(special && Specialty.For(product).Suspicion>0)
+            Desk.RaiseRisk(this,day,Specialty.For(product).Suspicion,goods.Name);
         if(to!=Destination.Mailbox) Stock.Add(product,units,to==Destination.Fridge);
         return null;
     }
@@ -194,10 +218,12 @@ public sealed partial class Household
     public string Collect(Receipt receipt,int day,double world)
     {
         if(Evicted || receipt==null || !Stock.Orders.Contains(receipt) || receipt.Faulty || !receipt.Arrived(world)) return "No delivery ready.";
-        if(Stock.Count+receipt.Remaining>Supplies.BagLimit) return "Pockets full. Parcel held here.";
+        if(receipt.Product==Product.Snake && Stock.Snake) return "Tank already installed.";
+        if(receipt.Product!=Product.Snake && Stock.Count+receipt.Remaining>Supplies.BagLimit) return "Pockets full. Parcel held here.";
         Stock.Add(receipt.Product,receipt.Remaining,false);
         receipt.CollectedDay=day;
         receipt.State=OrderState.Received;
+        if(receipt.Product==Product.Snake) Stock.SettleSnake();
         Post(day,0,$"#{receipt.Number} collected");
         return null;
     }
@@ -206,6 +232,7 @@ public sealed partial class Household
     {
         if(Evicted || receipt==null || !Stock.Orders.Contains(receipt) ||
             receipt.State==OrderState.Returned || receipt.Refund<=0) return "No unopened goods to refund.";
+        if(receipt.Product==Product.Ward && Stock.Protected) return "Unequip the cross first.";
         int refund=receipt.Refund;
         int units=refund/receipt.Price*Goods.For(receipt.Product).Pack;
         var item=receipt.Product;

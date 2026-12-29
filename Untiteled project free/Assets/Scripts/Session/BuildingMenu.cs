@@ -38,9 +38,8 @@ public sealed partial class SessionMenu
                 else Dispatch();
                 break;
             case Station.Parcel: WorkAt(TaskSite.ParcelShelf); break;
-            case Station.Exit:
-                Note("FRONT ENTRANCE","The outer lock is stuck again.","For building services, check the noticeboard.","Please keep the stair door clear.");
-                break;
+            case Station.Tank: Pet(false); break;
+            case Station.Exit: Street(); break;
             case Station.Directory: Guide(point.Floor); break;
             case Station.Keepsake:
                 File.Inspect(who);

@@ -97,6 +97,7 @@ public sealed partial class SessionMenu
 
     void Briefing()
     {
+        if (Record.Suspended(Day)) { Desktop($"Desk agreement until Day {Record.StandDownUntil}. Paid shifts are available."); return; }
         if (!Work.CanPlay(Run.Home)) { Desktop("Wheel of Fortune / three attempts used today."); return; }
         var root = Page("NIGHT WINDOWS",494,606);
         int day = Run.Clock.Day;
@@ -108,7 +109,13 @@ public sealed partial class SessionMenu
         Line(Work.Rejection(Run.Home)>0 ? $"Gamma / {Work.Rejection(Run.Home)}% rejection even on a match." :
             Run.Home.Cards.Active(Card.Wheel)?$"Wheel / {3-Work.Attempts} attempts left today.":Work.Warning,-99,true);
         ButtonAt(root,"BACK",-138,-180,258,Computer);
-        ButtonAt(root,"START",138,-180,258,()=>Board(Work.Begin(Run)));
+        ButtonAt(root,"START",138,-180,258,()=>RiskCheck(Work.Risk(Run),()=>
+        {
+            var board=Work.Begin(Run);
+            if(Record.Arrested) End(Ending.Arrest);
+            else if(board!=null) Board(board);
+            else Computer();
+        },Briefing));
     }
 
     void Board(WindowBoard board)
@@ -132,8 +139,8 @@ public sealed partial class SessionMenu
         Line($"Suspicion   {Work.Suspicion:0.#} / 100      /      Attempt   {Work.Attempts}",-61,true);
         Line(Work.Warning,-109);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        ButtonAt(root,"TEST MATCH",-133,-244,249,()=> { board.PreviewResult(true); Board(board); });
-        ButtonAt(root,"TEST MISS",133,-244,249,()=> { board.PreviewResult(false); Board(board); });
+        ButtonAt(root,"TEST MATCH",-133,-244,249,()=> { Record.Trial=true; board.PreviewResult(true); Board(board); });
+        ButtonAt(root,"TEST MISS",133,-244,249,()=> { Record.Trial=true; board.PreviewResult(false); Board(board); });
 #endif
         ButtonAt(root,"FORFEIT",-133,-190,249,()=> { Work.Abandon(); Desktop("Attempt closed. No pay."); });
         ButtonAt(root,"SUBMIT",133,-190,249,()=>
@@ -143,20 +150,6 @@ public sealed partial class SessionMenu
             Desktop(Work.Rejected ? "Gamma rejected a match. $0 paid. Suspicion stays." : pay == 0 ? "Pattern missed. $0 earned. Suspicion stays."
                 : $"Matched. +${pay}   /   +{Work.Mastery-before} mastery.");
         });
-    }
-
-    void Shop()
-    {
-        if (!Work.Specialist) { Desktop("The specialty shop opens at mastery 80."); return; }
-        var root = Page("SPECIALTY SHOP", 458, 568);
-        int day = Run.Clock.Day;
-        Line($"Privacy subscription   /   7 days   /   Cash  ${Run.Home.Cash}",100,true);
-        Line("Halves new attempt risk. Doubles daily recovery.",49);
-        Line("Purchase adds 5 suspicion.",13);
-        if (Work.Private(day)) Line($"Active until Day {Work.PrivacyUntil}",-52,true);
-        else ButtonAt(root,"BUY   /   $120",0,-57,328,()=>
-            Desktop(Work.BuyPrivacy(Run.Home,day) ? "Privacy active for seven days." : "Not enough cash."));
-        ButtonAt(root,"BACK",0,-165,328,Computer);
     }
 
     void Ledger(int offset)

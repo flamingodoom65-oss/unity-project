@@ -63,6 +63,7 @@ public sealed partial class Household
         int i = (int)who;
         Jobs.Trust[i] = Math.Max(who==Resident.Luca ? 0 : -100, Math.Min(100,Jobs.Trust[i]+delta));
         People.Standing[i] = Relationships.Resolve(People.Standing[i],Jobs.Trust[i]);
+        Record.ManagerFriendly|=FriendlyManager;
     }
 
     internal void SocialContact(Resident who, Vitals stats)

@@ -186,7 +186,7 @@ public sealed partial class Household
         Cards.Active(Card.Judgment) && Cards.Curse==Omen.Gamma ? 5 : 0;
     public int MealLoss => Horror.Cook ? HorrorRules.FoodLoss(Horror.Level) :
         Cards.Active(Card.Judgment) && Cards.Curse==Omen.TheCook ? 10 : 0;
-    public int Quote(Product product) => Price(product,Markup);
+    public int Quote(Product product) => Price(product,Specialty.IsSpecial(product)?0:Markup);
     public static int Price(Product product,int surcharge) =>
         (Goods.For(product).Price*(100+surcharge)+99)/100;
 }

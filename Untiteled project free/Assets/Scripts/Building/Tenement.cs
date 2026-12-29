@@ -71,6 +71,7 @@ public sealed partial class Tenement : MonoBehaviour
         if(kind==Station.Counter && receiptTape) printTime=.48f;
         var sound=kind switch
         {
+            Station.Tank => glass,
             Station.Exit or Station.Mail => latch,
             Station.Counter or Station.Phone => click,
             Station.Mop or Station.Spill => cloth,
@@ -105,6 +106,7 @@ public sealed partial class Tenement : MonoBehaviour
         if(!GameSession.Current) return;
         var run=GameSession.Current.Run;
         UpdateApparitions(run);
+        UpdateRoom(run,GameSession.Current.Collection);
         if(run.Paused) return;
         UpdateTasks(run);
         int now=BuildingLife.Watch(run.Clock);
