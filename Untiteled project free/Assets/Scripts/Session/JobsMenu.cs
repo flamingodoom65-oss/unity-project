@@ -17,7 +17,7 @@ public sealed partial class SessionMenu
         for(int i=1;i<=3;i++)
         {
             var job=(Job)i;
-            string label=Errands.Name(job)+"   /   "+(jobs.Done(job)?"PAID TODAY":jobs.Active==job?"IN PROGRESS":$"+${Errands.Pay(job)}");
+            string label=Errands.Name(job)+"   /   "+(jobs.Done(job)?"PAID TODAY":jobs.Active==job?"IN PROGRESS":$"+${Run.Home.Earn(Errands.Pay(job))}");
             ButtonAt(root,label,0,55-55*(i-1),518,()=>Brief(job));
         }
         Line($"Manager  {Run.Home.Case.Manager}    /    Trust  {jobs.ManagerTrust}    /    "+
@@ -32,7 +32,7 @@ public sealed partial class SessionMenu
     {
         var root=VisitPage("JOB SLIP",484,640);
         var jobs=Run.Home.Jobs;
-        Line(Errands.Name(job)+$"   /   ${Errands.Pay(job)}",117,true);
+        Line(Errands.Name(job)+$"   /   ${Run.Home.Earn(Errands.Pay(job))}",117,true);
         Line(Errands.Brief(job),68);
         Line("No suspicion. Paid on completion, once per day.",20);
         bool assigned=jobs.Active==job;

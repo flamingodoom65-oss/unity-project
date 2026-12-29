@@ -40,6 +40,7 @@ public sealed class PlayerSounds : MonoBehaviour
         feet.volume = actions.volume = sfxVolume;
         if (interactions) interactions.volume = sfxVolume;
         if (items) items.volume = sfxVolume;
+        if (echo) echo.volume = sfxVolume;
     }
 
     void OnTriggerEnter(Collider other)
@@ -77,6 +78,21 @@ public sealed class PlayerSounds : MonoBehaviour
         if (step) feet.PlayOneShot(step, low ? .45f : surfaceRun ? 1f : .85f);
     }
 
+    public void OmenCue(Omen kind)
+    {
+        var clip=kind switch
+        {
+            Omen.Gamma => computerOff, Omen.TheCook => fridgeOpen,
+            Omen.TheShadow or Omen.Dream => bedSheets, Omen.HoleCake => notebookClose,
+            Omen.Mummy => crouch, Omen.Knock => walk, _ => lightOff
+        };
+        if(!clip) return;
+        if(!echo) echo=CreateSource(true);
+        echo.volume=sfxVolume;
+        echo.pitch=kind==Omen.Mummy ? .51f : .68f;
+        echo.PlayOneShot(clip,.48f);
+    }
+    AudioSource echo;
     public void RustleSheets() => PlayInteraction(bedSheets);
     public void OpenNotebook() => PlayInteraction(notebookOpen);
     public void CloseNotebook() => PlayInteraction(notebookClose);

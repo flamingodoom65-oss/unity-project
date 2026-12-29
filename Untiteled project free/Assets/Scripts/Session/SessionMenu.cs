@@ -27,6 +27,7 @@ public sealed partial class SessionMenu : MonoBehaviour
             return;
         }
         Current = this;
+        if (session.Campaign) building=FindFirstObjectByType<Tenement>();
         hud = GetComponent<SurvivalHud>();
         if (hud.Stats) sounds = hud.Stats.GetComponent<PlayerSounds>();
         // Allow pause and run tools even when the camera is outside the player hierarchy.
@@ -47,7 +48,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         shade.rectTransform.anchorMax = Vector2.one;
         overlay = shade.gameObject;
 
-        int shift = session.Campaign ? 52 : 0;
+        int shift = session.Campaign ? 80 : 0;
         options = Panel("PAUSED", 410 + 2 * shift);
         var root = options.transform;
         volume = Setting(root, "MASTER VOLUME", 80 + shift, session.Profile.ChangeVolume);
@@ -60,7 +61,11 @@ public sealed partial class SessionMenu : MonoBehaviour
 #else
         ButtonAt(root, "RESUME     /     ESC", 0, -149, 440, Resume);
 #endif
-        if (session.Campaign) SetupCampaign(root);
+        if (session.Campaign)
+        {
+            SetupCampaign(root);
+            ButtonAt(root,"ENCOUNTERS",0,-202,440,()=>Accessibility(true));
+        }
         ApplySettings();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         BuildDeveloperPanel();
@@ -71,7 +76,7 @@ public sealed partial class SessionMenu : MonoBehaviour
     void Update()
     {
         if (transition) return;
-        if (session.Campaign && CheckTenancy()) return;
+        if (session.Campaign && (CheckTenancy() || CheckHorror())) return;
         if (session.Campaign && GameInput.BagPressed)
         {
             if (inventoryView == InventoryView.Pockets) Resume();
@@ -110,6 +115,7 @@ public sealed partial class SessionMenu : MonoBehaviour
     void OnApplicationFocus(bool focused)
     {
         if (!focused && session && overlay && !session.Run.Paused) Show(options);
+        if (!focused && challenge) HoldPuzzle(true);
     }
 
     void Show(GameObject page)
@@ -117,6 +123,7 @@ public sealed partial class SessionMenu : MonoBehaviour
         session.SetPaused(true);
         if (page != modal)
         {
+            ApplySpread();
             SetInventoryView(InventoryView.Closed);
             LeaveComputer();
             ClearPage();
@@ -127,11 +134,13 @@ public sealed partial class SessionMenu : MonoBehaviour
         developer.SetActive(page == developer);
 #endif
         if (wakeNotice) wakeNotice.SetActive(false);
+        if (whisper) whisper.SetActive(false);
         overlay.SetActive(true);
     }
 
     void Resume()
     {
+        ApplySpread();
         SetInventoryView(InventoryView.Closed);
         LeaveComputer();
         ClearPage();
@@ -240,7 +249,7 @@ public sealed partial class SessionMenu : MonoBehaviour
 
     void BuildDeveloperPanel()
     {
-        developer = Panel("RUN TOOLS", session.Campaign ? 534 : 410);
+        developer = Panel("RUN TOOLS", session.Campaign ? 612 : 410);
         var root = developer.transform;
         timing = hud.Label(root, "", 0, 89, 460, TextAlignmentOptions.Center);
         meters = hud.Label(root, "", 0, 54, 460, TextAlignmentOptions.Center);
@@ -280,7 +289,8 @@ public sealed partial class SessionMenu : MonoBehaviour
                 RefreshDeveloperPanel();
             });
         }
-        ButtonAt(root, "RESUME     /     F1", 0, session.Campaign ? -202 : -149, 440, Resume);
+        if(session.Campaign) ButtonAt(root,"ENCOUNTER TESTS",0,-202,440,HorrorTests);
+        ButtonAt(root, "RESUME     /     F1", 0, session.Campaign ? -254 : -149, 440, Resume);
     }
 
     void Restart(int seed)

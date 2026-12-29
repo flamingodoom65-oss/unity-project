@@ -48,6 +48,11 @@ public sealed class Desk
         : Suspicion >= 25 ? "NOTICE   /   Unusual activity was reported."
         : "QUIET   /   No activity reports.";
 
+    public bool CanPlay(Household home) => !home.Cards.Active(Card.Wheel) || Attempts<3;
+    public double Risk(RunState run) => run.Home.Cards.Active(Card.Wheel) ? 0 : NextRisk(run.Clock.Day);
+    public int MaxPay(Household home) => (Mastery==100?125:100)-(home.Cards.Active(Card.Wheel)?20:0);
+    public int Rejection(Household home) => home.Horror.Gamma ? HorrorRules.Failure(home.Horror.Level) : 0;
+    [NonSerialized] public bool Rejected;
     public void EndDay(int day)
     {
         Abandon();
@@ -67,7 +72,7 @@ public sealed class Desk
 
     public bool FinishJob(RunState run)
     {
-        if (JobDone || !run.Home.Post(run.Clock.Day, JobPay, "Parcel desk")) return false;
+        if (JobDone || !run.Home.Post(run.Clock.Day, run.Home.Earn(JobPay), "Parcel desk")) return false;
         JobDone = true;
         run.Home.Contact(run.Stats, "Parcel desk", false);
         return true;
@@ -76,7 +81,9 @@ public sealed class Desk
     // Charge on entry. Leaving, losing and re-opening can never undo an attempt.
     public WindowBoard Begin(RunState run)
     {
-        Suspicion = Math.Min(100, Suspicion + NextRisk(run.Clock.Day));
+        if (!CanPlay(run.Home)) return null;
+        Rejected=false;
+        Suspicion = Math.Min(100, Suspicion + Risk(run));
         run.Home.Case.Review(Suspicion,run.Clock.Day);
         Attempts++;
         return board = new WindowBoard(run.Work);
@@ -92,8 +99,12 @@ public sealed class Desk
         bool success = board.Target == board.Lights;
         board = null;
         if (!success) return 0;
-        int pay = 20 + run.Work.Next() % 81;
+        int rejection=Rejection(run.Home);
+        Rejected=rejection>0 && run.Events.Next()%100<rejection;
+        if (Rejected) return 0;
+        int pay = 20 + run.Work.Next() % (run.Home.Cards.Active(Card.Wheel)?61:81);
         if (Mastery == 100) pay = pay * 5 / 4;
+        pay=run.Home.Earn(Math.Min(pay,MaxPay(run.Home)));
         if (!run.Home.Post(run.Clock.Day, pay, "Window board")) return 0;
         Mastery = Math.Min(100, Mastery + 5);
         return pay;

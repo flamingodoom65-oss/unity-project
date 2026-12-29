@@ -66,6 +66,12 @@ public sealed class RetroDisplay : MonoBehaviour
         }
         // Leave contrast, brightness, pixel resolution and the native HUD alone.
         float strength = GameSession.Current ? GameSession.Current.Profile.Distortion * .01f : 1f;
+        var session=GameSession.Current;
+        if(session && !session.Profile.Reduced && session.Run.Home.Horror.Patrol && session.Run.Home.Horror.Warped)
+        {
+            // A slow bend in the world pass only. The monitor UI and journal stay fixed.
+            strength*=1.24f+.22f*Mathf.Sin((float)session.Run.Clock.ActiveSeconds*2f);
+        }
         palette.SetVector("_Look", new Vector4(dithering * strength, vignette, grade, 0));
         Shader.SetGlobalVector("_HallRetro",
             new Vector4(width, height, vertexSnap * strength, affineWarp * strength));

@@ -26,6 +26,7 @@ public sealed class RunState
     public RunRandom Events { get; private set; }
     public RunRandom Work { get; private set; }
     public RunRandom Cosmetics { get; private set; }
+    public RunRandom Chance { get; private set; }
     public bool Paused { get; set; }
     public Vitals Stats { get; private set; }
     public Household Home { get; private set; } = new Household();
@@ -39,7 +40,9 @@ public sealed class RunState
         Events = new RunRandom((uint)seeds.Next());
         Cosmetics = new RunRandom((uint)seeds.Next());
         Work = new RunRandom((uint)seeds.Next());
+        Chance = new RunRandom((uint)seeds.Next());
         Home.Case=CaseFile.Draw(Roles,testHostile);
+        Clock.ActiveMinuteCompleted += _ => Home.Horror.Minute(this);
         Clock.DayStarted += day => Home.StartDay(day, Stats);
     }
 
@@ -50,6 +53,7 @@ public sealed class RunState
         Events = new RunRandom(data.Events);
         Cosmetics = new RunRandom(data.Cosmetics);
         if (data.Work != 0) Work = new RunRandom(data.Work);
+        if (data.Chance!=0) Chance = new RunRandom(data.Chance);
         Home = data.Home;
         if (data.Version==1)
         {
@@ -64,14 +68,21 @@ public sealed class RunState
             Home.NoticeRead=0;
         }
         Stats = data.Stats;
+        Stats.House = Home;
     }
 
-    public Vitals BindStats(float stamina, float hunger, float thirst) =>
+    public Vitals BindStats(float stamina, float hunger, float thirst)
+    {
         Stats ??= new Vitals(stamina, hunger, thirst);
+        Stats.House=Home;
+        return Stats;
+    }
 
     public void Tick(double seconds)
     {
-        if (!Paused) Clock.Tick(seconds);
+        if (Paused) return;
+        Clock.Tick(seconds);
+        Home.Horror.Expire(Clock.ActiveSeconds);
     }
 
     public bool GoodRest => Stats.Hunger >= Vitals.Critical && Stats.Thirst >= Vitals.Critical;
@@ -81,6 +92,7 @@ public sealed class RunState
     public void Sleep(int minutes)
     {
         if (minutes < 3 || minutes > 6) throw new ArgumentOutOfRangeException(nameof(minutes));
+        Home.Horror.Finish("Restored by sleep.");
         Stats.PoorSleep = !GoodRest;
         Stats.Sanity += RestGain;
         if (GoodRest) Home.LastRestDay = Clock.Day;

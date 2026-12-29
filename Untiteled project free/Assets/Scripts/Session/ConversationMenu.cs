@@ -100,7 +100,12 @@ public sealed partial class SessionMenu
             else ButtonAt(root,"ASK ABOUT THE TRAIN",0,-89,385,()=>Conversation(who,Neighbourhood.Line(who,Topic.Context,Day)));
         }
         if(who==Resident.Nadia) ButtonAt(root,"SHOP",-141,-231,268,()=>Groceries());
-        ButtonAt(root,"LEAVE   /   E OR ESC",who==Resident.Nadia?141:0,-231,268,Resume);
+        bool table=!refuses && !warning && routine.Where==Place.Home && (who==Resident.Iris || who==Resident.Darius);
+        if(table) ButtonAt(root,who==Resident.Iris?"TAROT":"DICE",-141,-231,268,()=>
+        {
+            if(who==Resident.Iris) Tarot(); else Dice();
+        });
+        ButtonAt(root,"LEAVE   /   E OR ESC",table || who==Resident.Nadia?141:0,-231,268,Resume);
     }
 
     void Gifts(Resident who)

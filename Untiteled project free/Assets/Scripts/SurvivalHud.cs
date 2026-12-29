@@ -148,6 +148,18 @@ public class SurvivalHud : MonoBehaviour
         {
             var meter = (SurvivalStats.Meter)i;
             float actual = meter == previewMeter ? previewValue : stats.Value(meter);
+            if (meter==SurvivalStats.Meter.Thirst && stats.Campaign && !GameSession.Current.Profile.Reduced &&
+                GameSession.Current.Run.Home.Horror.Cook && GameSession.Current.Run.Home.Horror.Uncertain)
+            {
+                if(last[i]!=-2)
+                {
+                    captions[i].text="THIRST ?";
+                    numbers[i].text="--";
+                    bars[i].fillAmount=0;
+                    last[i]=-2;
+                }
+                continue;
+            }
             int value = MeterNumber(actual);
             if (value == last[i] && (i != 0 || locked == lastLock)) continue;
             if (i == 0) lastLock = locked;

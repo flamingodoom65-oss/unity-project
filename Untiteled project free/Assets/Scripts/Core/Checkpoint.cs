@@ -8,7 +8,7 @@ public sealed class Checkpoint
 {
     public int Version, Seed;
     public double World, Active, DayLength;
-    public uint Roles, Events, Cosmetics, Work;
+    public uint Roles, Events, Cosmetics, Work, Chance;
     public Vitals Stats;
     public Household Home;
 
@@ -26,6 +26,7 @@ public sealed class Checkpoint
         Cosmetics = run.Cosmetics.State;
         Stats = run.Stats;
         Work = run.Work.State;
+        Chance = run.Chance.State;
         Home = run.Home;
     }
 
@@ -33,6 +34,7 @@ public sealed class Checkpoint
         && World >= 0 && World / DayLength < 1000000 && Active >= 0 && Active <= World
         && Roles != 0 && Events != 0 && Cosmetics != 0
         && Stats != null && Stats.Valid() && Home != null && Home.Valid((int)(World / DayLength) + 1)
+        && Home.Horror!=null && Home.Horror.Valid((int)(World/DayLength)+1,Active)
         && (Version==1 || Home.Case!=null && Home.Case.Valid((int)(World/DayLength)+1));
 }
 

@@ -57,6 +57,8 @@ public sealed partial class Tenement : MonoBehaviour
 
     public void SetVolume(float volume) => feedback.volume=volume;
 
+    internal void SoftKnock() => PlayFeedback(doorKnock);
+
     public void PlayVisit(LandingPoint point)
     {
         if (point.Door) point.Door.Knock();
@@ -102,6 +104,7 @@ public sealed partial class Tenement : MonoBehaviour
         }
         if(!GameSession.Current) return;
         var run=GameSession.Current.Run;
+        UpdateApparitions(run);
         if(run.Paused) return;
         UpdateTasks(run);
         int now=BuildingLife.Watch(run.Clock);

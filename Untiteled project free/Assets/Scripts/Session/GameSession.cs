@@ -41,6 +41,7 @@ public sealed class GameSession : MonoBehaviour
         Profile = new PlayerProfile();
         AudioListener.volume = Profile.Volume;
         Run = NewRun(fixedSeed);
+        Run.Home.Horror.Enabled=campaign;
     }
 
     RunState NewRun(int seed)
@@ -95,6 +96,7 @@ public sealed class GameSession : MonoBehaviour
         SetPaused(false);
         WakeMessage = message;
         Run = next;
+        Run.Home.Horror.Enabled=campaign;
         var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
         UnityEngine.SceneManagement.SceneManager.LoadScene(scene.buildIndex);
     }

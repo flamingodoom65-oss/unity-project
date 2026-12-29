@@ -56,9 +56,9 @@ public sealed partial class SessionMenu
         Line($"Cash  ${Run.Home.Cash}      /      Mastery  {Work.Mastery}      /      Suspicion  {Work.Suspicion:0.#}",178,true);
         Line(Work.Warning,141).color = Work.Suspicion >= 50 ? new Color(1,.57f,.44f) : Color.white;
         Line(message,96,true);
-        ButtonAt(root, Work.JobDone ? "PARCEL DESK   /   DONE TODAY" : $"PARCEL DESK   /   +${Desk.JobPay}   /   SAFE",
+        ButtonAt(root, Work.JobDone ? "PARCEL DESK   /   DONE TODAY" : $"PARCEL DESK   /   +${Run.Home.Earn(Desk.JobPay)}   /   SAFE",
             0,39,538,()=> { if (Work.JobDone) Desktop("Another shift opens tomorrow."); else Parcels(0); });
-        ButtonAt(root, $"NIGHT WINDOWS   /   +{Work.NextRisk(day):0.#} SUSPICION",
+        ButtonAt(root, $"NIGHT WINDOWS   /   +{Work.Risk(Run):0.#} SUSPICION",
             0,-16,538,Briefing);
         Line($"Attempts today   {Work.Attempts}      /      A day off clears {Work.RestDecay(day)} suspicion.",-68);
         Line("50   Faster recovery      80   Shop      100   1.25x pay", -99).fontSize = 15;
@@ -77,7 +77,7 @@ public sealed partial class SessionMenu
     {
         var root = Page("PARCEL DESK   /   SORTING", 470, 560);
         int pick = (Run.Clock.Day * 3 + index * 5) % Streets.Length;
-        Line($"Parcel  {index+1} / 3     +${Desk.JobPay} for all three     No suspicion",113);
+        Line($"Parcel  {index+1} / 3     +${Run.Home.Earn(Desk.JobPay)} for all three     No suspicion",113);
         Line("Sort by the first letter of the street name.",75);
         Line(Streets[pick],23,true).fontSize = 23;
         string[] bins = { "A - D", "E - K", "L - R", "S - Z" };
@@ -88,7 +88,7 @@ public sealed partial class SessionMenu
             {
                 if (bin != pick/2) Parcels(index,true);
                 else if (index < 2) Parcels(index+1);
-                else Desktop(Work.FinishJob(Run) ? $"Shift complete. +${Desk.JobPay}   /   Contact made." : "Shift closed.");
+                else Desktop(Work.FinishJob(Run) ? $"Shift complete. +${Run.Home.Earn(Desk.JobPay)}   /   Contact made." : "Shift closed.");
             });
         }
         Line(retry ? "Wrong bin. Check the first letter and try again." : "One paid shift per day.",-105,true);
@@ -97,14 +97,16 @@ public sealed partial class SessionMenu
 
     void Briefing()
     {
+        if (!Work.CanPlay(Run.Home)) { Desktop("Wheel of Fortune / three attempts used today."); return; }
         var root = Page("NIGHT WINDOWS",494,606);
         int day = Run.Clock.Day;
         Line("Light the windows to match the row of symbols.",124);
         Line("Each key flips its window and both neighbours.",88);
         Line("Take as many moves as you like. Submit once.",52);
-        Line(Work.Mastery == 100 ? "Win  $25 - $125   /   Mastery complete" : "Win  $20 - $100   /   +5 mastery",1,true);
-        Line($"+{Work.NextRisk(day):0.#} suspicion on start, even if you leave or lose.",-39);
-        Line(Work.Warning,-99,true);
+        Line($"Win  ${Run.Home.Earn(Work.Mastery==100?25:20)} - ${Run.Home.Earn(Work.MaxPay(Run.Home))}   /   "+(Work.Mastery==100?"Mastery complete":"+5 mastery"),1,true);
+        Line($"+{Work.Risk(Run):0.#} suspicion on start, even if you leave or lose.",-39);
+        Line(Work.Rejection(Run.Home)>0 ? $"Gamma / {Work.Rejection(Run.Home)}% rejection even on a match." :
+            Run.Home.Cards.Active(Card.Wheel)?$"Wheel / {3-Work.Attempts} attempts left today.":Work.Warning,-99,true);
         ButtonAt(root,"BACK",-138,-180,258,Computer);
         ButtonAt(root,"START",138,-180,258,()=>Board(Work.Begin(Run)));
     }
@@ -138,7 +140,7 @@ public sealed partial class SessionMenu
         {
             int before = Work.Mastery;
             int pay = Work.Submit(Run);
-            Desktop(pay == 0 ? "Pattern missed. $0 earned. Suspicion stays."
+            Desktop(Work.Rejected ? "Gamma rejected a match. $0 paid. Suspicion stays." : pay == 0 ? "Pattern missed. $0 earned. Suspicion stays."
                 : $"Matched. +${pay}   /   +{Work.Mastery-before} mastery.");
         });
     }

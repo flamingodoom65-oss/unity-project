@@ -15,12 +15,20 @@ public sealed partial class SessionMenu
             var goods=Goods.For(product);
             int left=Run.Home.Stock.Available(product,Run.Clock.Day);
             string count=left==int.MaxValue ? "" : left==0 ? "   /   SOLD OUT" : $"   /   {left} left";
-            ButtonAt(root,$"{goods.Name}    ${goods.Price}{count}",0,97-52*i,500,()=>OrderForm(product));
+            ButtonAt(root,$"{goods.Name}    ${Run.Home.Quote(product)}{count}",0,97-52*i,500,()=>OrderForm(product));
         }
         if(!other)Line("Essentials always in stock. Mail takes one world minute.",-64);
         ButtonAt(root,other?"GROCERIES":"OTHER GOODS",-127,-126,242,()=>Groceries(!other));
         ButtonAt(root,"RECEIPTS",127,-126,242,()=>Receipts(false));
         ButtonAt(root,"CLOSE   /   E OR ESC",0,-211,342,Resume);
+    }
+
+    string TradeWarning(Product item)
+    {
+        var h=Run.Home.Horror;
+        if (Run.Home.Markup>0) return $"Gamma / +{Run.Home.Markup}%, rounded up. Confirmed price is binding.";
+        if (!h.Cook && Run.Home.MealLoss>0 && (uint)item<3) return "Judgment / TheCook reduces restoration by 10%.";
+        return h.Cook && (uint)item<3 ? $"TheCook / {HorrorRules.Fault(h.Level)}% fault. Free replacement or refund." : "";
     }
 
     string Balance() => $"Cash  ${Run.Home.Cash}     /     Pockets  {Run.Home.Stock.Count} of {Supplies.BagLimit}";
@@ -30,22 +38,24 @@ public sealed partial class SessionMenu
         var goods=Goods.For(product);
         var root=VisitPage(goods.Name.ToUpperInvariant(),562,660);
         Line(Balance(),154,true);
-        Line(goods.Detail,111).fontSize=16;
+        Line(Run.Home.MealLoss>0 && (uint)product<3 ?
+            "If used now   /   "+ServingPreview((Supply)product) : goods.Detail,111).fontSize=15;
         StepAt(root,"-",-164,52,48,()=>OrderForm(product,Math.Max(1,quantity-1),delivery));
-        Line($"{quantity} x ${goods.Price}   /   ${goods.Price*quantity}",52,true);
+        Line($"{quantity} x ${Run.Home.Quote(product)}   /   ${Run.Home.Quote(product)*quantity}",52,true);
         StepAt(root,"+",164,52,48,()=>OrderForm(product,Math.Min(5,quantity+1),delivery));
         ButtonAt(root,(delivery?"":">   ")+"CARRY NOW",-132,-9,248,()=>OrderForm(product,quantity));
         ButtonAt(root,(delivery?">   ":"")+"MAILBOX",132,-9,248,()=>OrderForm(product,quantity,true));
         Line(delivery?"Delivery in 60 world seconds. Held until collected.":"Return unopened items with the receipt.",-68);
-        Line(error,-110,true);
+        Line(error!="" ? error : TradeWarning(product),-110,true).fontSize=15;
         ButtonAt(root,"CANCEL",-141,-193,264,()=>Groceries((int)product>=3));
-        ButtonAt(root,$"CONFIRM   /   ${goods.Price*quantity}",141,-193,264,()=>
+        ButtonAt(root,$"CONFIRM   /   ${Run.Home.Quote(product)*quantity}",141,-193,264,()=>
         {
             string reason=Run.Home.Purchase(product,quantity,delivery?Destination.Mailbox:Destination.Carry,
-                Run.Clock.Day,Run.Clock.WorldSeconds,out var receipt);
+                Run.Clock.Day,Run.Clock.WorldSeconds,out var receipt,Run.Events);
             if(reason!=null) { OrderForm(product,quantity,delivery,reason); return; }
             Cue(Station.Counter);
-            ReceiptPage(receipt,false,"Paid. Receipt saved.");
+            ReceiptPage(receipt,false,receipt.Markup>0 && !session.Profile.Reduced ?
+                $"Faint duplicate reads ${receipt.Price*quantity+17}. Only the line above was paid." : "Paid. Receipt saved.");
         });
     }
 
@@ -85,7 +95,13 @@ public sealed partial class SessionMenu
         string detail=receipt.State==OrderState.InPost ? "Cancel delivery and return the full order?" :
             "Return unopened goods from pockets and fridge?";
         Line(returning?detail:notice,-36,true).fontSize=16;
-        if(mail && !returning && receipt.Arrived(Run.Clock.WorldSeconds))
+        if(!returning && receipt.Faulty)
+            ButtonAt(root,"REPLACE   /   FREE",-135,-107,252,()=>
+            {
+                if (Run.Home.Replace(receipt,Run.Clock.WorldSeconds))
+                    ReceiptPage(receipt,mail,"Replacement sent to mailboxes.");
+            });
+        else if(mail && !returning && receipt.Arrived(Run.Clock.WorldSeconds))
             ButtonAt(root,"COLLECT",-135,-107,252,()=>
             {
                 string error=Run.Home.Collect(receipt,Run.Clock.Day,Run.Clock.WorldSeconds);

@@ -17,10 +17,10 @@ public sealed partial class SessionMenu
     void SetupCampaign(Transform root)
     {
         file = new CheckpointFile(Application.persistentDataPath);
-        rent = hud.Label(root, "", 0, -89, 458, TextAlignmentOptions.Center);
+        rent = hud.Label(root, "", 0, -74, 458, TextAlignmentOptions.Center);
         rent.color = FocusColor;
-        ButtonAt(root, "CONTINUE", -113, -205, 214, Continue);
-        ButtonAt(root, "QUIT", 113, -205, 214, ConfirmQuit);
+        ButtonAt(root, "CONTINUE", -113, -251, 214, Continue);
+        ButtonAt(root, "QUIT", 113, -251, 214, ConfirmQuit);
         if (!string.IsNullOrEmpty(session.WakeMessage))
         {
             StartCoroutine(WakeNotice(session.WakeMessage));
@@ -80,6 +80,7 @@ public sealed partial class SessionMenu
         ButtonAt(root, "CANCEL   /   E OR ESC", -117,-178,216,Resume);
         ButtonAt(root, "SLEEP AND SAVE", 117,-178,216, () =>
         {
+            if (Run.Home.Horror.DreamAtBed) { SleepWarning(); return; }
             if (!transition) StartCoroutine(Rest());
         });
     }

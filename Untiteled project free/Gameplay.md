@@ -30,7 +30,7 @@ The player can walk the entire building without a loading screen, a jump or a cr
 
 - Floor 1 has Nadia's counter, a noticeboard opposite it, mailboxes closer to the entrance and a locked street exit.
 - Floor 2 has Darius's green dice table. Floor 4 has Iris's reading table and candles after minute 08.
-  These are social visits. Dice and Tarot rules belong to the later activities milestone.
+  Press E at either table while its host is home. You can also ask to play in conversation.
 - Floor 3 has four doors. Knock with E and accept an invitation during posted hours. Visit Mara,
   Elena and Luca's household, Victor or Alex. The adult hosts keep different hours. The door
   swings inward and closes behind you once you're clear. Press E on the door from inside to
@@ -195,6 +195,57 @@ resets the streak. A day without contact costs 3 social points. Parcel work coun
 The HUD warns on day eight below 30 social. After ten such days, isolation costs 3 sanity per
 day until social exceeds 50.
 
+## Disturbances and accessibility
+
+In Gameplay, each completed minute of active play gets one roll. Menus and skipped sleep
+time never roll. Effective sanity includes comfort, calm, fright and The Devil. The odds
+at or above 80, 60, 40, 20 and 0 are 0%, 1%, 3%, 6% and 10% respectively. Day 1 has
+only ambient events. In Basic, major events start at least 120 active seconds apart with
+a limit of two starts per day. Events never overlap. Sleep ends a disturbance before saving.
+
+Use Esc > Encounters for captions, reduced effects and standard, double or unlimited time.
+At the warning you can step away safely. The journal and I > Status & Cards always show
+real values. Reduced effects hides misleading readings, duplicate totals and extra warping.
+High-threat challenges explicitly warn of run loss before you enter. They leave the previous
+sleep checkpoint available. An ordinary failure costs at most temporary sanity.
+
+- **A Second Key** compares two illustrations of the apartment. Mark three changed objects,
+  then take the door whose seal matches the real room. This puzzle has no deadline.
+- **Afterimage** gives 25 seconds to match three signs from left to right with clicks or
+  A, S and D. Esc holds the timer. Continue, switch to untimed or wake up safely.
+- **Gamma** changes shop prices by 5–15% for one active minute. Prices round up per unit.
+  Trust the confirmation, ledger and real receipt. Night Windows shows any extra rejection
+  risk. Darius refunds an interrupted game before rolling.
+- **HoleCake** borrows a neighbour's voice. Compare the claim with a known fact or leave.
+  Shouting can cost five social points if overheard. A phantom never contributes evidence.
+- **TheCook** reduces restoration for one active minute. The thirst reading can become
+  uncertain once per day. Check the serving preview. A damaged order offers a free
+  replacement at the mailboxes or a refund for what you paid.
+- **TheShadow** waits near the bed for up to two active minutes. Approach the figure,
+  wait it out or check the record. A dream warning at bedtime lets you stay awake.
+- **Mummy** patrols the apartment hall. Hold Ctrl to keep quiet and stay out of sight.
+  Reach the lit refuge at the hall window or leave through the front door within 40 seconds.
+  First contact costs up to ten temporary sanity and gives five seconds of grace. You can
+  also leave the patrol from Status & Cards.
+
+Use **Check the Record** in Status & Cards to dismiss Gamma, TheCook or TheShadow early.
+Judgment is a timed card effect. It occupies the single modifier slot for its full term.
+
+## Iris and Darius
+
+**Iris, Floor 4, 04–12.** Choose a neighbour in case The Hermit turns up, then pay $100
+in game cash for a single daily reading. Iris deals three different cards from a deck of
+15, excluding conflicts and active cards. The Fool and The Star show any replacements
+before the effects begin. Accepting or leaving the spread applies the cards once.
+Check Status & Cards for the current effects and the Card Album for previous discoveries.
+Timed cards count down at day changes. The Hanged Man's calm fades by one point per
+active minute. The Sun can hint at a red scarf. It cannot confirm evidence or invent an agent.
+
+**Darius, Floor 2, 03–11.** Choose a stake between $5 and $1,000. Higher die wins.
+A tie returns the stake. Gross wins and losses have separate $1,000 daily limits.
+The maximum stake also respects cash on hand and the space left under both limits.
+Bad luck affects The Star's rescue chance. It never changes the faces on the dice.
+
 ## Room 13
 
 The scene uses `Assets/Prefabs/Room13Apartment.prefab`. The nested `room13.fbx` instance
@@ -230,7 +281,7 @@ Set Seconds Per Day (default 720) and Fixed Seed (0 for random) before pressing 
 The Player prefab drains 7 hunger and 9 thirst per active minute. Its Inspector rates are per second.
 
 Use Run.Clock for world time and ActiveMinuteCompleted for events. SkipWorldTime advances
-only the calendar. Choose Run.Roles, Run.Events, Run.Work or Run.Cosmetics for random draws so changes
+only the calendar. Choose Run.Roles, Run.Events, Run.Work, Run.Chance or Run.Cosmetics for random draws so changes
 to decor cannot change the mystery. Use SurvivalStats.Value for game decisions. HUD previews
 affect only the visible meter.
 
@@ -260,3 +311,11 @@ affect only the visible meter.
 11. Open a door, switch off a light, eat a meal and store water. Sleep into Day 2, note
     your balances, change a few things and use Continue. Confirm that the room and
     supplies match the checkpoint, including the absence of collected counter items.
+12. In the editor or a development build, use F1 > Encounter Tests. Set base sanity to 15
+    and trigger each encounter. Previews bypass the day and cooldown checks and affect
+    the current run. Check the safe exits, both patrol escapes and a paused dream.
+13. Try a high-threat dream with a sleep checkpoint. Verify that losing offers a reload.
+    Check reduced effects against TheCook and compare the journal with the optional HUD.
+14. Visit both tables during their shifts. Close a reading with E and check the album and
+    ledger. Compare the stake and balance after a tie. Sleep, reload and verify that
+    unexpired cards, the remaining daily limits and the latest reading survive.

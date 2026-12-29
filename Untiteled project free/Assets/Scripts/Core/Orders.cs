@@ -43,10 +43,11 @@ public class Receipt
     public Destination Destination;
     public OrderState State;
     public double Due;
-    public bool Notified;
+    public bool Notified, Gift, Faulty;
+    public int Markup;
     public int Refund => Remaining / Goods.For(Product).Pack * Price;
     public bool Arrived(double world) => State==OrderState.InPost && world>=Due;
-    public string Status(double world) => State switch
+    public string Status(double world) => Faulty ? "Damaged / replace or refund" : State switch
     {
         OrderState.InPost => Arrived(world) ? "Ready at mailboxes" : $"In transit   /   {Math.Ceiling(Due-world)}s",
         OrderState.Returned => $"Refunded ${Credited} on Day {RefundDay}",
@@ -114,6 +115,12 @@ public sealed partial class Supplies
         return result;
     }
 
+    internal void SendGift(Product product,RunClock clock)
+    {
+        Orders.Add(new Receipt { Number=Orders.Count+1, Day=clock.Day, Product=product, Quantity=1,
+            Remaining=1, Gift=true, Destination=Destination.Mailbox, Due=clock.WorldSeconds+60 });
+    }
+
     internal bool ValidOrders(int day)
     {
         if(Orders==null || Extras==null || Extras.Length!=4 || SmokedThisWeek<0) return false;
@@ -125,7 +132,11 @@ public sealed partial class Supplies
             var r=Orders[i];
             if(r==null || r.Number!=i+1 || r.Day<previous || r.Day>day || (uint)r.Product>=7 ||
                 (uint)r.State>2 || (uint)r.Destination>2 || r.Quantity<1 || r.Quantity>5 ||
-                !(r.Due>=0 && r.Due<double.PositiveInfinity) || r.Price!=Goods.For(r.Product).Price ||
+                !(r.Due>=0 && r.Due<double.PositiveInfinity) ||
+                (uint)r.Markup>15 || r.Markup%5!=0 ||
+                (r.Gift ? r.Price!=0 || r.Quantity!=1 || (uint)r.Product>=3 || r.Destination!=Destination.Mailbox :
+                 r.Price!=Household.Price(r.Product,r.Markup)) ||
+                (r.Faulty && (r.State!=OrderState.InPost || r.Gift || (uint)r.Product>=3)) ||
                 r.Remaining<0 || r.Remaining>r.Quantity*Goods.For(r.Product).Pack) return false;
             if(r.State==OrderState.InPost && (r.Destination!=Destination.Mailbox ||
                 r.Remaining!=r.Quantity*Goods.For(r.Product).Pack)) return false;
@@ -144,7 +155,7 @@ public sealed partial class Supplies
 
 public sealed partial class Household
 {
-    public string Purchase(Product product,int quantity,Destination to,int day,double world,out Receipt receipt)
+    public string Purchase(Product product,int quantity,Destination to,int day,double world,out Receipt receipt, RunRandom random=null)
     {
         receipt=null;
         if(Evicted || quantity<1 || quantity>5 || (uint)product>=7 || (uint)to>2 ||
@@ -157,18 +168,32 @@ public sealed partial class Household
         if(to==Destination.Mailbox && Stock.Orders.FindAll(r=>r.State==OrderState.InPost).Count>=8)
             return "Mailbox full. Collect or return a parcel.";
         int id=Stock.Orders.Count+1;
-        if(!Post(day,-goods.Price*quantity,$"#{id} {goods.Name} x{quantity}")) return "Not enough cash.";
-        receipt=new Receipt { Number=id, Day=day, Product=product, Quantity=quantity, Price=goods.Price,
+        int price=Quote(product);
+        if(!Post(day,-price*quantity,$"#{id} {goods.Name} x{quantity}")) return "Not enough cash.";
+        bool damaged=Horror.Cook && (uint)product<3 && random!=null &&
+            random.Next()%100<HorrorRules.Fault(Horror.Level);
+        if(damaged) to=Destination.Mailbox;
+        receipt=new Receipt { Number=id, Day=day, Product=product, Quantity=quantity, Price=price,
+            Faulty=damaged, Markup=this.Markup,
             Destination=to, Remaining=units, State=to==Destination.Mailbox?OrderState.InPost:OrderState.Received,
-            CollectedDay=to==Destination.Mailbox ? 0 : day, Due=to==Destination.Mailbox ? world+60 : world };
+            CollectedDay=to==Destination.Mailbox ? 0 : day, Due=to==Destination.Mailbox && !damaged ? world+60 : world };
         Stock.Orders.Add(receipt);
         if(to!=Destination.Mailbox) Stock.Add(product,units,to==Destination.Fridge);
         return null;
     }
 
+    public bool Replace(Receipt receipt,double world)
+    {
+        if (Evicted || receipt==null || !receipt.Faulty || !Stock.Orders.Contains(receipt)) return false;
+        receipt.Faulty=false;
+        receipt.Notified=false;
+        receipt.Due=world+60;
+        return true;
+    }
+
     public string Collect(Receipt receipt,int day,double world)
     {
-        if(Evicted || receipt==null || !Stock.Orders.Contains(receipt) || !receipt.Arrived(world)) return "No delivery ready.";
+        if(Evicted || receipt==null || !Stock.Orders.Contains(receipt) || receipt.Faulty || !receipt.Arrived(world)) return "No delivery ready.";
         if(Stock.Count+receipt.Remaining>Supplies.BagLimit) return "Pockets full. Parcel held here.";
         Stock.Add(receipt.Product,receipt.Remaining,false);
         receipt.CollectedDay=day;
@@ -195,6 +220,7 @@ public sealed partial class Household
         if(bag>0) Stock.Add(item,-bag,false);
         if(fridge>0) Stock.Add(item,-fridge,true);
         // Any opened box has no remaining refund value.
+        receipt.Faulty=false;
         receipt.Remaining=0;
         receipt.RefundDay=day;
         receipt.Credited=refund;

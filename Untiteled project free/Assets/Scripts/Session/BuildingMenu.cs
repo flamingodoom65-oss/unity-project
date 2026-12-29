@@ -66,7 +66,11 @@ public sealed partial class SessionMenu
                 break;
             case Station.Dice:
             case Station.Tarot:
-                if(here) Conversation(who);
+                if(here && !Run.Home.People.Avoids(who) && !(File.Hostile==(int)who && Day>=3))
+                {
+                    if(point.Kind==Station.Dice) Dice(); else Tarot();
+                }
+                else if(here) Conversation(who);
                 else Note(who==Resident.Darius?"DICE":"TAROT",BuildingLife.Hours(who),
                     "The chair is empty.","The floor guide lists visiting hours.");
                 break;

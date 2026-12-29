@@ -33,9 +33,10 @@ public readonly struct Serving
     public Serving(Supply item, Vitals v, int streak)
     {
         Food food = Food.For(item);
-        Hunger = Math.Min(100 - v.Hunger, food.Hunger);
-        Thirst = Math.Min(100 - v.Thirst, food.Thirst);
-        Comfort = Math.Min(25 - v.Comfort, food.Comfort);
+        double scale=1-(v.House?.MealLoss??0)/100d;
+        Hunger = Math.Min(100 - v.Hunger, food.Hunger*scale);
+        Thirst = Math.Min(100 - v.Thirst, food.Thirst*scale);
+        Comfort = Math.Min(25 - v.Comfort, food.Comfort*scale);
         Penalty = item == Supply.Cheap && streak >= 4 ? Math.Min(v.Sanity, streak == 4 ? 2 : 1) : 0;
     }
 }

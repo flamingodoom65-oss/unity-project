@@ -64,7 +64,7 @@ public sealed class Errands
         }
         if(site==TaskSite.Post) { Steps=1; return Objective; }
         var job=Active;
-        if(!run.Home.Post(run.Clock.Day,Pay(job),Name(job))) return "Cash limit reached.";
+        if(!run.Home.Post(run.Clock.Day,run.Home.Earn(Pay(job)),Name(job))) return "Cash limit reached.";
         PaidToday|=1<<(int)job;
         LastDuration=Math.Max(0,run.Clock.ActiveSeconds-Started);
         var person=job==Job.Cleaning?Resident.Nadia:job==Job.Delivery?Resident.Darius:Resident.Iris;
@@ -72,7 +72,7 @@ public sealed class Errands
         ManagerTrust=Math.Min(100,ManagerTrust+8);
         run.Home.SocialContact(person,run.Stats);
         Cancel();
-        return $"Paid ${Pay(job)}   /   {person} +8   /   {Math.Ceiling(LastDuration)}s active";
+        return $"Paid ${run.Home.Earn(Pay(job))}   /   {person} +8   /   {Math.Ceiling(LastDuration)}s active";
     }
 
     public bool Valid()

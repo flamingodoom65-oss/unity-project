@@ -56,6 +56,7 @@ public sealed partial class Household
     public void Contact(Vitals stats, string person, bool friendly)
     {
         HadContact = true;
+        if (Cards.Active(Card.Hermit) && person!=Cards.Friend.ToString()) return;
         int gain = Math.Min(6 - SocialGain, friendly ? 3 : 1);
         stats.Social = Vitals.Clamp(stats.Social + gain);
         SocialGain += gain;
@@ -69,7 +70,7 @@ public sealed partial class Household
         NewSocialDay(day);
         Desk.EndDay(day - 1);
         Case?.Review(Desk.Suspicion,day);
-        if (stats != null)
+        if (stats != null && !Cards.Active(Card.Hermit))
         {
             if (!HadContact) stats.Social = Vitals.Clamp(stats.Social - 3);
             IsolatedDays = stats.Social < 30 ? IsolatedDays + 1 : 0;
@@ -77,6 +78,8 @@ public sealed partial class Household
             if (stats.Social > 50) Isolation = false;
             if (Isolation) stats.Sanity = Vitals.Clamp(stats.Sanity - 3 * stats.SleepModifier);
         }
+        Cards.NextDay();
+        Horror.MajorToday=0;
         HadContact = false;
         SocialGain = 0;
         FriendsToday.Clear();
@@ -87,6 +90,7 @@ public sealed partial class Household
 
     public bool Valid(int day)
     {
+        if (Cards==null || !Cards.Valid(day)) return false;
         if (Jobs==null || !Jobs.Valid() || EvictionDay<0 || PaidRentDay<0 || PaidRentDay>day ||
             GraceDay<0 || GraceDay>day || NoticeRead<0 || NoticeRead>day ||
             (Arrears==0 && EvictionDay!=0) || (Evicted && (Arrears==0 || EvictionDay>day))) return false;

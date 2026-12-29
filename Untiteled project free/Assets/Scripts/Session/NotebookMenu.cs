@@ -30,10 +30,10 @@ public sealed partial class SessionMenu
         Rule(-99, FaintRule);
         Rule(-143, FaintRule);
         Write(home.RentNotice(clock.Day), 0, -165, 424, 17, home.Arrears > 0 ? RedPen : Pen);
-        if (home.Isolation || home.IsolatedDays >= 8)
-            Write(home.Isolation ? "Isolation" : "At risk of isolation", 0, -201, 420, 18, RedPen);
-        else
-            hud.Art.Stamp(notebookPage, "Divider", 0, -202, 296, 21);
+        bool warning=home.Isolation || home.IsolatedDays>=8;
+        if (warning)
+            Write(home.Isolation ? "Isolation" : "At risk of isolation", -117, -201, 194, 16, RedPen);
+        ButtonAt(notebookPage,"STATUS & CARDS",warning?104:0,-202,warning?218:287,()=>Truth(false));
 
         ButtonAt(notebookPage,"PEOPLE",-161,-254,127,Directory);
         ButtonAt(notebookPage,"CASE FILE",0,-254,176,CaseNotes);

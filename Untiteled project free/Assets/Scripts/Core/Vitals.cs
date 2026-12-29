@@ -5,15 +5,19 @@ public sealed class Vitals
 {
     public double Stamina, Hunger, Thirst, Sanity = 100, Comfort, Social = 50;
     public double LockSeconds, SprintSeconds, PauseDrain, DoseCooldown;
+    [NonSerialized] internal Household House;
+    public double Calm, Fright;
+    bool Has(Card c) => House!=null && House.Cards.Active(c);
     public bool PoorSleep;
     public const int Warning = 35, Critical = 10;
-    public double EffectiveSanity => Clamp(Sanity + Comfort);
+    public double EffectiveSanity => Clamp(Sanity + Comfort + Calm - Fright - (Has(Card.Devil)?15:0));
     public double SleepModifier => PoorSleep ? 1.25 : 1;
 
     public Vitals() : this(100, 100, 100) { }
 
     public bool Valid() => Stamina == Clamp(Stamina) && Hunger == Clamp(Hunger)
         && Thirst == Clamp(Thirst) && Sanity == Clamp(Sanity) && Social == Clamp(Social)
+        && Calm>=0 && Calm<=100 && Fright>=0 && Fright<=10
         && Comfort >= 0 && Comfort <= 25 && LockSeconds >= 0 && LockSeconds <= 20
         && PauseDrain>=0 && PauseDrain<=60 && DoseCooldown>=0 && DoseCooldown<=600
         && SprintSeconds >= 0 && SprintSeconds < 2;
@@ -37,6 +41,10 @@ public sealed class Vitals
     public void Advance(double dt, double hungerRate = 7d/60, double thirstRate = 9d/60)
     {
         if (dt <= 0) return;
+        if (Has(Card.Empress)) thirstRate=0;
+        if (Has(Card.Tower)) hungerRate*=1.5;
+        Calm=Math.Max(0,Calm-dt/60);
+        Fright=Math.Max(0,Fright-dt/12);
         double pressure = CriticalTime(Hunger, hungerRate, dt) * .5
                         + CriticalTime(Thirst, thirstRate, dt);
         if(PauseDrain>0)
@@ -67,12 +75,12 @@ public sealed class Vitals
         SprintSeconds += used;
         int cost = (int)((SprintSeconds + .00001) / 2);
         SprintSeconds = Math.Max(0, SprintSeconds - 2 * cost);
-        Thirst = Clamp(Thirst - cost);
+        if (!Has(Card.Empress)) Thirst = Clamp(Thirst - cost);
         if (Stamina < .0001)
         {
             Stamina = 0;
             LockSeconds = 20;
-            Thirst = Clamp(Thirst - 5);
+            if (!Has(Card.Empress)) Thirst = Clamp(Thirst - 5);
         }
         return true;
     }
