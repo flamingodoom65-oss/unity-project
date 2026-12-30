@@ -76,7 +76,11 @@ front door uses the imported panel and handle. Its hinge state survives sleep li
 
 ## Neighbours and the notebook
 
-Use E on a resident to talk. The building clock runs from 00 to 12. The floor guide by
+Use E on a resident to talk. Pick a response on the left. The speaker's name, portrait
+and words appear along the bottom. The gold line below their words shows your notes
+and changes to trust or social connection. Press E or Esc to leave.
+
+The building clock runs from 00 to 12. The floor guide by
 each stairwell lists visiting hours. Hosts can also be met outside their rooms.
 
 - Look for Mara with her tote in the hall at 00 and near the street door at 01. At home

@@ -47,17 +47,21 @@ public sealed partial class SessionMenu
                     "Recorded as an observation. Ask "+who+" about it.","The notebook beside your laptop keeps your notes.");
                 break;
             case Station.Door:
-                var root = VisitPage(BuildingLife.Name(who).ToUpperInvariant(),468,642);
-                Line(BuildingLife.Hours(who)+"    /    Now "+Minutes(Run.Clock.SecondsToday),106,true);
-                bool refuse=Run.Home.People.Avoids(who);
-                Line(!here ? "No answer. Come back during visiting hours." : refuse ?
-                    Neighbourhood.Line(who,Neighbourhood.Topic.Cold,Day) : Neighbourhood.Welcome(who,Run.Home,Day,watch),57);
+                var choices = new Choices();
+                string hours = BuildingLife.Hours(who)+"    /    Now "+Minutes(Run.Clock.SecondsToday);
+                bool refuse = People.Avoids(who);
                 if (here && !refuse)
-                    ButtonAt(root,"ACCEPT INVITATION",0,-11,338,()=> { point.Door.OpenInward(); Resume(); });
-                else if (Run.Home.Reputation(who)<0) Apology(root,who,-12);
-                else Line("Silence tells me very little.",-13);
-                Line("People keep their own hours. Check the floor guide.",-84);
-                ButtonAt(root,"LEAVE   /   E OR ESC",0,-161,338,Resume);
+                    choices.Add(("ACCEPT INVITATION",()=> { point.Door.OpenInward(); Resume(); }));
+                else OfferApology(choices,who);
+                choices.Add(("LEAVE   /   E OR ESC",Resume));
+                if (here)
+                    TalkTo(who,"AT THE DOOR",refuse ? Neighbourhood.Line(who,Neighbourhood.Topic.Cold,Day) :
+                        Neighbourhood.Welcome(who,Run.Home,Day,watch),
+                        refuse ? "They want some space. I should leave." : "Invited in by "+BuildingLife.Name(who)+".",
+                        choices,hours);
+                else
+                    Dialogue(BuildingLife.Name(who),null,"AT THE DOOR","No answer. Come back during visiting hours.",
+                        "People keep their own hours. Check the floor guide.",choices,hours);
                 break;
             case Station.Host:
                 if (BuildingLife.At(who,watch).Visible) Conversation(who);

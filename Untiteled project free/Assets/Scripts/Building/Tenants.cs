@@ -3,6 +3,31 @@ using static HouseMesh;
 
 public sealed partial class Tenement
 {
+    internal Texture2D PortraitOf(Resident who) => hosts.Find(actor => actor.who == who)?.portrait;
+
+    // This encounter has no figure in the scene. Keep his eyes in the shadow of the brim.
+    Texture2D liftPortrait;
+    internal Texture2D ManByLift()
+    {
+        if(liftPortrait) return liftPortrait;
+        var man=new HouseMesh(transform,"Man by the lift");
+        man.Box(0,2.26f,0,.68f,.55f,1.14f,0x28232a,0,false,.81f);
+        man.Box(0,2.56f,0,.35f,.48f,.36f,0x47312a);
+        man.Box(-.05f,2.83f,0,.52f,.64f,.43f,0x976f54,0,false,1.18f);
+        man.Box(.18f,2.87f,0,.33f,.53f,.62f,Ink);
+        man.Box(-.08f,2.99f,0,.58f,.33f,.60f,0x211c20);
+        man.Box(-.37f,2.78f,0,.12f,.18f,.09f,0x795442,0,false,.52f);
+        man.Box(-.33f,2.63f,0,.05f,.036f,.16f,Ink);
+        man.Box(-.05f,3.10f,0,1.02f,.065f,1.01f,0x17151a);
+        man.Box(0,3.24f,0,.73f,.29f,.71f,0x30292b,0,false,.78f);
+        man.Box(0,3.16f,0,.72f,.06f,.70f,0x76513a);
+        for(int side=-1;side<=1;side+=2)
+            man.Box(0,2.50f,side*.33f,.67f,.42f,.20f,0x3e3535,0,false,.63f);
+        liftPortrait=Headshot.Make("Man by the lift",man);
+        Destroy(man.Node);
+        return liftPortrait;
+    }
+
     void Portrait(Transform room,Resident who,int coat)
     {
         bool old=who==Resident.Victor, iris=who==Resident.Iris, dealer=who==Resident.Darius;
@@ -94,6 +119,7 @@ public sealed partial class Tenement
         actor.sleeve=arm.Node.transform;
         actor.carry=Belongings(actor.sleeve,who);
         if(who==Resident.Elena)parentActor=actor;
+        actor.portrait=Headshot.Make(who.ToString(),body,arm);
         hosts.Add(actor);
         Finish(body);
     }

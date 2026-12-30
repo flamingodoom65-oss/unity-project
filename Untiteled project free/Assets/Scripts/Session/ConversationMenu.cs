@@ -44,14 +44,17 @@ public sealed partial class SessionMenu
         ButtonAt(root,"CLOSE   /   E OR ESC",0,-244,348,Resume);
     }
 
-    void Apology(Transform root, Resident who, int y)
+    void OfferApology(Choices choices, Resident who)
     {
-        ButtonAt(root,"LEAVE AN APOLOGY",0,y,340,()=>
+        if (Run.Home.Reputation(who)>=0) return;
+        choices.Add(("LEAVE AN APOLOGY", ()=>
         {
             bool ok=Run.Home.Apologise(who);
-            Note("A SHORT NOTE",ok?"I left a note. I'll give them some space.":"I already apologised today.",
-                $"{who}   /   Trust {Run.Home.Reputation(who)}","Try again another time.");
-        });
+            Dialogue("A short note",null,"AT THE DOOR",
+                ok?"I left a note. I'll give them some space.":"I already apologised today.",
+                "Try again another time.",new Choices { ("CLOSE   /   E OR ESC",Resume) },
+                $"{who}   /   Trust {Run.Home.Reputation(who)}");
+        }));
     }
 
     void Conversation(Resident who,string words=null,string result=null)
@@ -59,113 +62,113 @@ public sealed partial class SessionMenu
         var home=Run.Home;
         var routine=BuildingLife.At(who,Watch);
         File.Observe(who,Day,Watch);
-        var root=VisitPage(who.ToString().ToUpperInvariant(),620,656);
+        var choices=new Choices();
         bool child=who==Resident.Luca;
-        string company=child ? "With Elena" : $"Trust {home.Reputation(who):+0;-0;0}";
-        Line($"{People.Label(who)}    /    {company}    /    {Relationships.Mood(who,Day,Watch)}",188,true);
-        Line(routine.Activity,151);
         bool refuses=People.Avoids(who);
         bool warning=File.Hostile==(int)who && Day>=3;
         string greeting=Neighbourhood.Welcome(who,home,Day,Watch);
         if (!child && !refuses && File.ReviewLevel>=2 && !People.Chatted(who) &&
             (File.Assignment==(int)who || (Day+Watch+(int)who)%3==0))
             greeting="The district office has been asking about night shifts. Are you still working late?";
-        if (warning) greeting="A warning was slipped under your door. Keep your distance.";
-        Paragraph(words ?? greeting,91,true,68);
-        Line(result ?? (child?"Elena is here with Luca.": "Social  "+(int)Run.Stats.Social+"    /    Conversation today  "+home.SocialGain+" of 6"),30);
+
         if(refuses || warning)
         {
-            Line("They want some space. I should leave.",-47);
-            if(!warning && home.Reputation(who)<0)Apology(root,who,-105);
+            words ??= Neighbourhood.Line(who,Topic.Cold,Day);
+            result ??= warning ? "A warning was slipped under your door. Keep your distance." :
+                "They want some space. I should leave.";
+            if(!warning) OfferApology(choices,who);
         }
         else
         {
-            ButtonAt(root,People.Chatted(who)?"SMALL TALK":"GREET",-141,-31,268,()=>{
+            words ??= greeting;
+            result ??= child ? "Elena is here with Luca." :
+                $"Social  {(int)Run.Stats.Social}    /    Conversation today  {home.SocialGain} of 6";
+            choices.Add((People.Chatted(who)?"SMALL TALK":"GREET",()=>{
                 double before=Run.Stats.Social;
                 bool first=home.Chat(who,Run.Stats);
                 Conversation(who,Neighbourhood.Talk(who,Day,Watch),
                     first?$"Trust +1    /    Social +{Run.Stats.Social-before:0}":"Already caught up today.");
-            });
-            ButtonAt(root,child?"FAMILY GIFT":"OFFER GIFT",141,-31,268,()=>Gifts(who));
+            }));
+            choices.Add((child?"FAMILY GIFT":"OFFER GIFT",()=>Gifts(who,words)));
             if(!child)
             {
-                ButtonAt(root,"ASK ABOUT BUILDING",-141,-89,268,()=>Context(who));
-                ButtonAt(root,"ASK ABOUT PASS",141,-89,268,()=>AskPass(who));
-                ButtonAt(root,"FAVOUR",-141,-147,268,()=>Favour(who));
-                ButtonAt(root,"PERSONAL STORY",141,-147,268,()=>Conversation(who,
+                choices.Add(("ASK ABOUT BUILDING",()=>Context(who)));
+                choices.Add(("ASK ABOUT PASS",()=>AskPass(who)));
+                choices.Add(("FAVOUR",()=>Favour(who,words)));
+                choices.Add(("PERSONAL STORY",()=>Conversation(who,
                     People.Standing[(int)who]==Disposition.Friendly ?
                     Neighbourhood.Line(who,Topic.Later,Day) : Neighbourhood.Line(who,Topic.Talk,Day+1),
-                    People.Standing[(int)who]==Disposition.Friendly?"They opened up.":"Some things take time."));
+                    People.Standing[(int)who]==Disposition.Friendly?"They opened up.":"Some things take time.")));
             }
-            else ButtonAt(root,"ASK ABOUT THE TRAIN",0,-89,385,()=>Conversation(who,Neighbourhood.Line(who,Topic.Context,Day)));
+            else choices.Add(("ASK ABOUT THE TRAIN",()=>Conversation(who,Neighbourhood.Line(who,Topic.Context,Day))));
         }
-        if(who==Resident.Nadia) ButtonAt(root,"SHOP",-141,-231,268,()=>Groceries());
-        bool table=Run.Home.Rules.Modifiers && !refuses && !warning && routine.Where==Place.Home && (who==Resident.Iris || who==Resident.Darius);
-        if(table) ButtonAt(root,who==Resident.Iris?"TAROT":"DICE",-141,-231,268,()=>
+        if(who==Resident.Nadia) choices.Add(("SHOP",()=>Groceries()));
+        if(home.Rules.Modifiers && !refuses && !warning && routine.Where==Place.Home)
         {
-            if(who==Resident.Iris) Tarot(); else Dice();
-        });
-        ButtonAt(root,"LEAVE   /   E OR ESC",table || who==Resident.Nadia?141:0,-231,268,Resume);
+            if(who==Resident.Iris) choices.Add(("TAROT",()=>Tarot()));
+            if(who==Resident.Darius) choices.Add(("DICE",()=>Dice()));
+        }
+        choices.Add(("LEAVE   /   E OR ESC",Resume));
+        TalkTo(who,"TALK",words,result,choices);
     }
 
-    void Gifts(Resident who)
+    void Gifts(Resident who,string words)
     {
-        var root=VisitPage("A SMALL GIFT",572,638);
         bool given=People.Gave(who);
         Product favourite=Neighbourhood.Favourite(who);
-        Line(who==Resident.Luca?"Elena accepts on behalf of the family.":who+"   /   One gift per day",161,true);
-        Paragraph(given?Neighbourhood.Line(who,Topic.Gift,2):
-            "Likes "+Goods.For(favourite).Name.ToLowerInvariant()+". Giving uses one item from your pockets.",102);
-        var choices=new[]{Product.Gift,Product.Healthy,Product.Water};
-        for(int i=0;i<choices.Length;i++)
+        var choices=new Choices();
+        foreach(var item in new[]{Product.Gift,Product.Healthy,Product.Water})
         {
-            var item=choices[i];
             int qty=Run.Home.Stock.InBag(item);
             string label=Goods.For(item).Name+"   x"+qty+"     /     +"+(item==favourite?10:5)+" trust";
-            int y=26-59*i;
-            if(qty==0 || given)Line(label,y);
-            else ButtonAt(root,"GIVE   /   "+label,0,y,476,()=>{
+            if(qty==0 || given) choices.Add((label,null));
+            else choices.Add(("GIVE   /   "+label,()=>{
                 int gain=Run.Home.Give(who,item);
                 Conversation(who,Neighbourhood.Line(who,Topic.Gift,gain==10?0:gain==5?1:2),
                     gain>0?$"Trust +{gain}    /    One {Goods.For(item).Name.ToLowerInvariant()} given":"Item kept.");
-            });
+            }));
         }
-        ButtonAt(root,"BACK",0,-211,310,()=>Conversation(who));
+        choices.Add(("BACK",()=>Conversation(who,words)));
+        string info=who==Resident.Luca?"Elena accepts on behalf of the family.":"One gift per day";
+        TalkTo(who,"A SMALL GIFT",given?Neighbourhood.Line(who,Topic.Gift,2):words,
+            given?"Already given a gift today.":"Likes "+Goods.For(favourite).Name.ToLowerInvariant()+
+                ". Giving uses one item from your pockets.",choices,info);
     }
 
     void Context(Resident who)
     {
         File.Ask(who,false);
-        var root=VisitPage("A QUESTION",514,654);
-        Paragraph(Neighbourhood.Line(who,Topic.Context,Day),119,true);
-        Paragraph(Neighbourhood.Detail(who),50);
-        Line("My impression is in the notebook.",-4);
-        ButtonAt(root,"ASK POLITELY",-144,-80,271,()=>{
+        var choices=new Choices();
+        choices.Add(("ASK POLITELY",()=>{
             File.Ask(who,true);
             Conversation(who,Neighbourhood.Explanation(who),"Explanation recorded. This is not proof.");
-        });
-        ButtonAt(root,"PRY   /   -8 TRUST",144,-80,271,()=>{
+        }));
+        choices.Add(("PRY   /   -8 TRUST",()=>{
             Run.Home.Press(who);
             Conversation(who,Neighbourhood.Line(who,Topic.Boundary,Day),"Trust -8    /    No more conversation today");
-        });
-        ButtonAt(root,"CHANGE THE SUBJECT",0,-178,358,()=>Conversation(who));
+        }));
+        choices.Add(("CHANGE THE SUBJECT",()=>Conversation(who)));
+        TalkTo(who,"A QUESTION",Neighbourhood.Line(who,Topic.Context,Day),
+            "Notebook   /   "+Neighbourhood.Detail(who),choices);
     }
 
-    void Favour(Resident who)
+    void Favour(Resident who,string words)
     {
-        var root=VisitPage("A FAVOUR",524,646);
+        var choices=new Choices();
         bool free=People.Promise<0 && (People.Helped & (1<<(int)who))==0;
         int floor=1+((int)who+2*(Day%2))%4;
-        Line(free?who+"   /   Floor "+floor+" guide":People.Objective,137,true);
-        Paragraph(free ? Neighbourhood.Line(who,Topic.Favour,Day) :
-            People.Promise>=0 ? Neighbourhood.Line((Resident)People.Promise,Topic.Favour,People.Choice) :
-            "You already helped today.",77);
-        Line("Use E at the floor guide beside the stairs.",18);
-        Line("Finish by the end of tomorrow.   +8 trust   /   Miss it   -4",-31,true);
-        if(free) ButtonAt(root,"PROMISE TO HELP",0,-102,366,()=>{
+        if(free) choices.Add(("PROMISE TO HELP",()=>{
             Run.Home.PromiseHelp(who,Day);
             Conversation(who,"Thank you. I'll leave the slip with you.",People.Objective);
-        });
-        ButtonAt(root,"BACK",0,-188,312,()=>Conversation(who));
+        }));
+        choices.Add(("BACK",()=>Conversation(who,words)));
+        // A pending request from someone else belongs in the journal, not this speaker's line.
+        if(free) words=Neighbourhood.Line(who,Topic.Favour,Day);
+        else if(People.Promise==(int)who) words=Neighbourhood.Line(who,Topic.Favour,People.Choice);
+        string info=free?$"Floor {floor} guide   /   by the end of tomorrow":People.Objective;
+        string hint=free || People.Promise>=0 ?
+            $"Use {GameInput.UseName} at the floor guide beside the stairs.   /   +8 trust if delivered, -4 if missed" :
+            "You already helped today.";
+        TalkTo(who,"A FAVOUR",words,hint,choices,info);
     }
 }

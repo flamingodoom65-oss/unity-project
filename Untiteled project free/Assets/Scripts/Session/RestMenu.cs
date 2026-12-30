@@ -28,9 +28,10 @@ public sealed partial class SessionMenu
         }
     }
 
-    void ClearPage()
+    void ClearPage(bool nextIsDialogue=false)
     {
         inspection=null;
+        if (inDialogue != nextIsDialogue) SetDialogue(nextIsDialogue);
         if (!modal) return;
         if (notebookPage && sounds && isActiveAndEnabled) sounds.CloseNotebook();
         notebookPage = null;

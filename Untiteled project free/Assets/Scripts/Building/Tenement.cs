@@ -42,6 +42,8 @@ public sealed partial class Tenement : MonoBehaviour
 
     void OnDestroy()
     {
+        foreach(var actor in hosts) if(actor.portrait) Destroy(actor.portrait);
+        if(liftPortrait) Destroy(liftPortrait);
         foreach(var mesh in batches) if(mesh) Destroy(mesh);
         if(material) Destroy(material);
     }

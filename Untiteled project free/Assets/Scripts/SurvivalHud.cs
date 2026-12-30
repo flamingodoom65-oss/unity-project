@@ -186,6 +186,13 @@ public class SurvivalHud : MonoBehaviour
         }
     }
 
+    internal void ShowReticle(bool visible)
+    {
+        if (!visible) Focus(null);
+        foreach (var mark in marks)
+            if (mark) mark.transform.parent.gameObject.SetActive(visible);
+    }
+
     public void Focus(string prompt)
     {
         if (prompt == current) return;

@@ -42,17 +42,17 @@ internal sealed class HudArt
 
     internal void Corners(RectTransform panel, float size)
     {
-        float x = (panel.sizeDelta.x - size) / 2;
-        float y = (panel.sizeDelta.y - size) / 2;
-        Corner("UpperLeft", -x, y);
-        Corner("UpperRight", x, y);
-        Corner("UpperLeft", -x, -y);
-        Corner("UpperRight", x, -y);
+        Corner("UpperLeft", 0, 1);
+        Corner("UpperRight", 1, 1);
+        Corner("UpperLeft", 0, 0);
+        Corner("UpperRight", 1, 0);
 
-        void Corner(string name, float left, float top)
+        void Corner(string name, int x, int y)
         {
-            var corner = Stamp(panel, name, left, top, size, size);
-            if (corner && top < 0) corner.rectTransform.localScale = new Vector3(1,-1,1);
+            var corner = Stamp(panel, name, (.5f - x) * size, (.5f - y) * size, size, size);
+            if (!corner) return;
+            corner.rectTransform.anchorMin = corner.rectTransform.anchorMax = new Vector2(x,y);
+            if (y == 0) corner.rectTransform.localScale = new Vector3(1,-1,1);
         }
     }
 

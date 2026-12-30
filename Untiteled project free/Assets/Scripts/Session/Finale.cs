@@ -77,28 +77,34 @@ public sealed partial class SessionMenu
 
     void Him(int step)
     {
-        var root=VisitPage("BY THE LIFT",612,674);
-        Cut(root,(int)Card.Moon,0,132,9,FocusColor);
-        string line=step<0?"Optional scene about hopelessness and feeling trapped.\nLeave whenever you like. You can return later.":
-            step==0?Voices[(Day-1)%Voices.Length]:
-            step==1?"I held the door while you went for help.\nYou came back with that lamp. Or was I the one who left?":
-            step==2?"You remember the first morning as well?\nI was sure it was raining. There's dust in the gutter, though.":
-            "We can wait here a little while.\nWhen you get up, take the lamp. Someone on the next\nlanding might need the light.";
-        Paragraph(line,23,true,106);
-        if(step<0) ButtonAt(root,"SIT WITH HIM",0,-82,432,()=>Him(0));
-        else if(step==0)
+        var choices=new Choices();
+        if(step<0)
         {
-            ButtonAt(root,"WHO LEFT THE LIGHT ON?",0,-73,432,()=>Him(1));
-            ButtonAt(root,"WE HAVE MET BEFORE",0,-128,432,()=>Him(2));
+            choices.Add(("SIT WITH HIM",()=>Him(0)));
+            choices.Add(("SKIP   /   BACK TO THE LOBBY",Street));
+            Dialogue("By the lift",null,"THE LOBBY","Optional scene about hopelessness and feeling trapped.",
+                "Leave whenever you like. You can return later.",choices,"The man by the lift");
+            return;
         }
-        else if(step<3) ButtonAt(root,"I CAN ASK SOMEONE TO STAY",0,-94,456,()=>Him(3));
-        else ButtonAt(root,"TAKE THE LAMP AND RETURN",0,-94,456,()=>
+        string line=step==0?Voices[(Day-1)%Voices.Length]:
+            step==1?"I held the door while you went for help. You came back with that lamp. Or was I the one who left?":
+            step==2?"You remember the first morning as well? I was sure it was raining. There's dust in the gutter, though.":
+            "We can wait here a little while. When you get up, take the lamp. Someone on the next landing might need the light.";
+        if(step==0)
+        {
+            choices.Add(("WHO LEFT THE LIGHT ON?",()=>Him(1)));
+            choices.Add(("WE HAVE MET BEFORE",()=>Him(2)));
+        }
+        else if(step<3) choices.Add(("I CAN ASK SOMEONE TO STAY",()=>Him(3)));
+        else choices.Add(("TAKE THE LAMP AND RETURN",()=>
         {
             Record.HeardHim=true;
             if(Book.Remember(Run)) session.SaveCollection();
             Street();
-        });
-        ButtonAt(root,step<3?"SKIP   /   BACK TO THE LOBBY":"LEAVE THE LAMP",0,-212,432,Street);
+        }));
+        choices.Add((step<3?"SKIP   /   BACK TO THE LOBBY":"LEAVE THE LAMP",Street));
+        Dialogue("The man by the lift",building ? building.ManByLift() : null,"REPLY",line.Replace("\n"," "),
+            "You can leave at any time.",choices,"Lobby");
     }
 
     void RunMenu()

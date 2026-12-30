@@ -5,6 +5,7 @@ public sealed partial class Tenement
     sealed class Tenant
     {
         internal Resident who;
+        internal Texture2D portrait;
         internal Transform body, sleeve, left, right, carry;
         internal AudioSource sound;
         internal Transform room;

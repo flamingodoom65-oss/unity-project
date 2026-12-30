@@ -87,6 +87,8 @@ internal sealed class HouseMesh
         }
     }
 
+    internal void DrawIn(Headshot photo, Vector3 offset) => photo.Draw(vertices, colors, indices, offset);
+
     public Mesh Bake(Material material)
     {
         var mesh = new Mesh { name = Node.name };

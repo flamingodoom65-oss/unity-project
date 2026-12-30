@@ -25,7 +25,9 @@ public sealed partial class SessionMenu
             return;
         }
         File.Interview(who,Day,Watch);
-        Statement();
+        TalkTo(who,"POSTAL SEAL",WitnessAccount.Replace("\n"," "),
+            "Compare the signers with the pass notice. The call box on Floor 4 stores dispatch messages.",
+            new Choices { ("CLOSE   /   E OR ESC",Resume) }, File.Ink+" wax   /   Registered signers   /   "+File.Signers);
     }
 
     void Archive()
@@ -40,13 +42,15 @@ public sealed partial class SessionMenu
         Statement();
     }
 
+    string WitnessAccount => File.Witness==Resident.Victor ?
+            "The field pass came back in the morning mail.\nI'd know that seal anywhere. I sorted post for years." :
+            "I was sketching the boxes when the pass came back.\nI drew the seal before the clerk broke it.";
+
     void Statement()
     {
         var root=VisitPage("POSTAL SEAL",552,676);
         Line(File.Witness+"   /   "+(File.Archived?"Signed statement":"Eyewitness account"),149,true);
-        Paragraph(File.Witness==Resident.Victor ?
-            "The field pass came back in the morning mail.\nI'd know that seal anywhere. I sorted post for years." :
-            "I was sketching the boxes when the pass came back.\nI drew the seal before the clerk broke it.",79);
+        Paragraph(WitnessAccount,79);
         Line(File.Ink+" wax   /   Registered signers",12,true);
         Line(File.Signers,-30);
         Paragraph("Compare the signers with the pass notice.\nThe call box on Floor 4 stores dispatch messages.",-102,true);
